@@ -55,7 +55,7 @@ Não abra uma issue pública: o repositório é público. Avise diretamente o re
 | Varredura do site (OWASP ZAP baseline) | `.github/workflows/seguranca-site.yml` | Toda quarta | Visita o site publicado e gera um relatório (Actions > Artifacts). Não abre issues públicas. Primeira execução (25/11/2026): nenhuma falha; os avisos restantes são limites do GitHub Pages ou falsos positivos, explicados um a um em `.zap/rules.tsv`. |
 | Atualização das ações (Dependabot) | `.github/dependabot.yml` | Toda segunda | Abre pull request quando sai versão nova das ações usadas. |
 | Backup semanal criptografado | `.github/workflows/backup-banco.yml` | Todo domingo | Exporta o banco, criptografa com AES-256 e guarda por 30 dias. Precisa de configuração (abaixo). |
-| Manter o Supabase ativo | `.github/workflows/manter-supabase-ativo.yml` | Todo dia | Evita que o plano gratuito pause o banco. Usa só a chave publicável. |
+| Manter o Supabase ativo | `.github/workflows/manter-supabase-ativo.yml` | A cada 4 horas | Evita que o plano gratuito pause o banco: grava a hora numa tabela de uma linha (`batimento`), sem dados da JSP. Usa só a chave publicável. |
 
 Todas as rotinas têm permissão mínima (`contents: read`) e usam as ações fixadas pelo código exato da versão (SHA), não por um nome que possa mudar.
 

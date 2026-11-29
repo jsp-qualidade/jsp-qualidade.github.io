@@ -1,7 +1,9 @@
 # Mantém o banco (Supabase) sempre ativo.
-# O plano gratuito do Supabase pausa o projeto depois de 7 dias sem uso. Esta rotina roda
-# todo dia no GitHub, chama a função public.manter_ativo() (banco/07_manter_ativo.sql) e assim
-# o projeto nunca fica 7 dias parado, mesmo que ninguém use o sistema.
+# O plano gratuito do Supabase pausa o projeto quando ele passa uma semana com pouca atividade
+# no banco (o Supabase fala em "algumas requisições por dia"). Esta rotina roda a cada 4 horas
+# no GitHub (6 vezes por dia) e chama a função public.manter_ativo() (banco/07_manter_ativo.sql).
+# A função grava a hora e uma contagem na tabela public.batimento, uma linha só, sem dados da JSP.
+# Uma leitura simples por dia não bastava: o Supabase avisou em 11/2026 que ia pausar o projeto.
 # O endereço e a chave publicável são lidos do próprio index.html: se o projeto do Supabase
 # mudar, basta atualizar o index.html. Nenhuma chave secreta é usada.
 # Se a chamada falhar, a execução fica vermelha e o GitHub avisa o dono do repositório por e-mail.
@@ -9,7 +11,7 @@ name: Manter o Supabase ativo
 
 on:
   schedule:
-    - cron: "17 11 * * *"   # todo dia às 08:17 (horário de Brasília)
+    - cron: "17 */4 * * *"  # a cada 4 horas (o GitHub pode atrasar algumas execuções)
   workflow_dispatch:         # botão "Run workflow" para rodar na hora
   push:                      # roda também quando esta rotina é alterada
     branches: [main]
