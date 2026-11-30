@@ -79,7 +79,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 
 ## Pendências
 
-- Conferido em 30/11/2026, tudo funcionando: CAPTCHA do Turnstile ativo no Supabase (login sem token é recusado, e a chave secreta é aceita pela Cloudflare); verificação em duas etapas (TOTP) ativa na conta de administrador, e o banco recusa essa conta sem o segundo passo; segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE` cadastrados, com o backup de 29/11 gerado e guardado em Actions > Artifacts. Falta só testar uma restauração do backup (precisa da frase, que fica com o Rafael).
+- Conferido em 30/11/2026, tudo funcionando: CAPTCHA do Turnstile ativo no Supabase (login sem token é recusado, e a chave secreta é aceita pela Cloudflare); verificação em duas etapas (TOTP) ativa na conta de administrador, e o banco recusa essa conta sem o segundo passo; segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE` cadastrados, com o backup de 29/11 gerado e guardado em Actions > Artifacts. Em 30/11/2026 o Rafael baixou o backup de 29/11, descriptografou com a frase e conferiu as tabelas e os dados (passo a passo: Actions > Backup semanal do banco > Artifacts; extrair o .zip; `gpg --pinentry-mode loopback -o backup.sql.gz -d <arquivo>.gpg`; `gzip -d`; apagar tudo depois). Não foi testada a restauração num projeto novo.
 - Ofertas que ficaram sem resposta: incluir os slides 28 a 33 no roteiro (Word); gerar o manual por perfil em PDF/Word; tabela de boas práticas e referências pedidas pelo professor.
 - Acompanhar se o Supabase volta a avisar sobre pausa (o GitHub pula parte das execuções a cada 4 horas).
 - **Só depois da apresentação à JSP:** transferir o banco e o repositório para a pessoa responsável na JSP e limpar os dados de demonstração.
