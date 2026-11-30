@@ -23,7 +23,7 @@
 .tconcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .tconc{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:12px 14px}
 .tconc h3{margin:0 0 4px}.tconc p{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
-.tbloco{padding:0}.tbloco+.tbloco{margin-top:10px}
+details.card.tbloco{padding:0}.tbloco+.tbloco{margin-top:10px}
 .tbloco>summary{cursor:pointer;padding:14px 18px;font-weight:650}
 .tbloco-c{padding:4px 18px 18px;min-width:0}
 .tcom{margin-top:16px}.tcom>div{min-width:0}
@@ -51,7 +51,17 @@
 .rgf.a{background:var(--ok-soft);color:var(--ok)}.rgf.m{background:var(--warn-soft);color:var(--warn)}.rgf.r{background:var(--nc-soft);color:var(--nc);flex:1.4}
 .rgf.on{border-color:currentColor}.rgf em{font-style:normal;font-weight:800;font-size:15px;margin-top:4px}
 .terro{color:var(--nc);font-size:13px;margin:6px 0 0}
-@media (max-width:820px){.thub{grid-template-columns:1fr}.trilha{grid-template-columns:repeat(2,minmax(0,1fr))}.trilha li:nth-child(3)::before{display:none}.regua{flex-direction:column}.fx{white-space:normal;font-size:16px}.fxr{margin-left:0;margin-top:4px}.tcom{grid-template-columns:1fr}}
+.pbigs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.pleg{margin:14px 0 4px}
+.pbar{height:18px;background:var(--line2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--nc)}
+.pbar i:not([style="width:0%"]){min-width:2px}
+.plog{position:relative;height:42px;margin:6px 28px 0}
+.plog::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}
+.plog span{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.plog span::before{content:"";position:absolute;left:50%;top:-15px;width:1px;height:10px;background:var(--muted)}
+.plog b{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:var(--nc);border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--nc);transform:translateX(-50%);z-index:1}
+@media (max-width:820px){.pbigs{grid-template-columns:1fr}.plog span:nth-of-type(even){display:none}.thub{grid-template-columns:1fr}.trilha{grid-template-columns:repeat(2,minmax(0,1fr))}.trilha li:nth-child(3)::before{display:none}.regua{flex-direction:column}.fx{white-space:normal;font-size:16px}.fxr{margin-left:0;margin-top:4px}.tcom{grid-template-columns:1fr}}
 @media print{.tsecs,.tnav{display:none!important}}
 </style>
 <meta name="theme-color" content="#0F2A44">
@@ -2645,6 +2655,80 @@ function nbrBind(){
 /* ---------- página ---------- */
 const TPAG={nbr:{conceito:nbrConceito,formulas:nbrFormulas,exemplo:nbrExemplo,sim:nbrSim}};
 const TBIND={nbr:nbrBind};
+/* ---------- PPM ---------- */
+const PPM_MAX=1e12,PPM_EX={t:1200,nc:16};
+let ppmSim={t:"",nc:""};
+// aceita só inteiros; o ponto vale como separador de milhar ("1.200")
+function ppmInteiro(txt){const s=String(txt??"").trim();if(!s)return {vazio:true};if(!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(s))return {erro:true};const v=Number(s.replace(/\./g,""));return v>PPM_MAX?{grande:true}:{v}}
+function ppmEntrada(totalStr,ncStr){
+  const le=(txt,campo,nome)=>{const r=ppmInteiro(txt);
+    return r.vazio?{ok:false,campo,vazio:true,msg:`Informe ${nome}.`}:r.erro?{ok:false,campo,msg:`${nome[0].toUpperCase()+nome.slice(1)}: use um número inteiro, sem sinal e sem casas decimais.`}:r.grande?{ok:false,campo,msg:"Use um número de até 1 trilhão."}:{ok:true,v:r.v}};
+  const a=le(totalStr,"t","o total de peças");if(!a.ok)return a;
+  if(a.v<1)return {ok:false,campo:"t",msg:"O total precisa ser de pelo menos 1 peça."};
+  const b=le(ncStr,"nc","a quantidade de peças defeituosas");if(!b.ok)return b;
+  if(b.v>a.v)return {ok:false,campo:"nc",msg:"As peças defeituosas não podem passar do total."};
+  const t=a.v,nc=b.v;
+  return {ok:true,t,nc,ppm:ppmDe(nc,t),pct:nc/t*100,umEm:nc?t/nc:null};
+}
+// valores pequenos mantêm casas decimais para não aparecerem como 0
+const peqTxt=(v,casas)=>v===0?"0":v<0.01?v.toLocaleString("pt-BR",{maximumSignificantDigits:2}):v.toLocaleString("pt-BR",{maximumFractionDigits:casas});
+const ppmTxt=v=>v<10?peqTxt(v,2):ppmFmt(v);
+const pctTxt=v=>peqTxt(v,2)+"%";
+const ppmNum=v=>v.toLocaleString("pt-BR");
+function ppmVisual(r){
+  const barra=(w,rot)=>`<div class="pbar" role="img" aria-label="${esc(rot)}"><i style="width:${w}%"></i></div>`;
+  let h=`<p class="small muted pleg">A barra inteira é o total; o trecho vermelho são as defeituosas.</p>${barra(r.pct,pctTxt(r.pct)+" do total")}`;
+  if(r.nc&&r.pct<25){const janela=r.pct*4;h+=`<p class="small muted pleg">Ampliação: os primeiros ${pctTxt(janela)} da barra acima.</p>${barra(25,"Trecho ampliado")}`}
+  if(r.nc){const pos=Math.max(0,Math.min(100,Math.log10(r.ppm)/6*100));
+    h+=`<p class="small muted pleg">Onde fica numa escala de 1 a 1.000.000 PPM (cada marca vale 10 vezes a anterior).${r.ppm<1?" O valor está abaixo de 1 PPM.":""}</p>
+    <div class="plog" role="img" aria-label="${ppmTxt(r.ppm)} PPM na escala logarítmica"><b style="left:${pos}%"></b>${["1","10","100","1 mil","10 mil","100 mil","1 milhão"].map((l,i)=>`<span style="left:${i/6*100}%">${l}</span>`).join("")}</div>`}
+  return h;
+}
+function ppmResultado(){
+  const r=ppmEntrada(ppmSim.t,ppmSim.nc);
+  if(!r.ok)return r.vazio?`<p class="muted">${r.msg}</p>`:`<p class="terro" role="alert">${r.msg}</p>`;
+  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${ppmTxt(r.ppm)}</div></div><div><div class="l">Percentual</div><div class="v">${pctTxt(r.pct)}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+peqTxt(r.umEm,r.umEm<10?1:0):"nenhuma"}</div></div></div>
+  <p class="tlead">${r.nc?`Foram ${ppmNum(r.nc)} defeituosa(s) em ${ppmNum(r.t)}. Na mesma proporção, seriam ${ppmTxt(r.ppm)} a cada 1.000.000 de peças.`:`Nenhuma não conforme observada nesta contagem de ${ppmNum(r.t)} peça(s). <b>Isso não garante processo sem defeito:</b> em outra contagem, ou numa maior, elas podem aparecer.`}</p>
+  ${ppmVisual(r)}`;
+}
+function ppmConceito(){
+  return `<div class="card"><h2>O que é PPM</h2><p class="tlead">PPM significa <b>partes por milhão</b>. No controle de qualidade, diz quantas peças não conformes haveria em um milhão de peças, mantida a proporção que foi observada. É a mesma ideia da porcentagem, em uma escala que mostra bem os valores pequenos: 1% equivale a 10.000 PPM.</p></div>
+  ${tconc([
+    ["Por que usar","Quando poucas peças saem não conformes, a porcentagem vira uma sequência de zeros. 0,005% é mais fácil de ler como 50 PPM."],
+    ["Como compara","Permite comparar lotes, meses e produtos de tamanhos diferentes, porque tudo é levado para a mesma base de um milhão."],
+    ["Como interpretar","Quanto menor, menor a proporção de não conformes no que foi contado. Olhe sempre junto o total contado: 0 em 10 peças diz muito menos que 0 em 100.000."],
+    ["Para que acompanhar","A evolução no tempo mostra se uma ação funcionou e onde estão as maiores oportunidades de melhoria."],
+    ["No sistema","É calculado nas inspeções 100% e aparece no lote e no Painel, por produto e por mês. Conta <b>peças</b>: uma peça com dois defeitos conta uma vez."],
+    ["O que não é","Não é DPMO, que conta defeitos por milhão de oportunidades. O sistema não calcula DPMO."]
+  ])}
+  <div class="banner warn" style="margin-top:14px"><span>O PPM é a <b>proporção observada</b> na população ou na amostra informada. Sozinho, não é previsão do desempenho futuro do processo.</span></div>`;
+}
+function ppmFormulas(){
+  return `<div class="card"><h2>Fórmula usada pelo sistema</h2><div class="fxs">${fx(`PPM = ${frac("<i>NC</i>","<i>T</i>")} × 1.000.000`,"PPM é igual a NC dividido por T, vezes um milhão")}${fx(`Percentual = ${frac("<i>NC</i>","<i>T</i>")} × 100`,"Percentual é igual a NC dividido por T, vezes cem")}</div>
+  ${vars([["NC","peças não conformes (na inspeção 100%, as peças trocadas)"],["T","total de peças inspecionadas ou produzidas; precisa ser maior que zero"],["1.000.000","a base de comparação: um milhão de peças"]])}
+  <p class="hint">Relação útil: 1% = 10.000 PPM.</p></div>
+  <div class="card"><h2>Nível sigma, mostrado junto no Painel</h2><div class="fxs">${fx(`σ = <i>z</i>(1 − ${frac("PPM","1.000.000")}) + 1,5`,"Nível sigma é o valor z de um menos PPM dividido por um milhão, mais um vírgula cinco")}</div>
+  ${vars([["z(p)","valor da distribuição normal padrão que deixa a proporção p abaixo dele"],["1,5","deslocamento adotado pela convenção Seis Sigma. É uma convenção, não uma lei estatística"]])}
+  <p class="small" style="margin-top:10px">Valores negativos aparecem como 0. <b>Com zero não conformes, o sistema mostra “&gt; 6” para qualquer total</b>, mesmo com 10 peças. Isso não prova que o processo é 6 sigma. O nível sigma também supõe que a proporção observada representa um processo estável com distribuição normal.</p></div>`;
+}
+function ppmExemplo(){
+  const r=ppmEntrada(String(PPM_EX.t),String(PPM_EX.nc));
+  return `<div class="card"><div class="row tcab"><h2>Inspeção 100% de um lote</h2>${seloEx()}</div><ol class="tpassos"><li>O lote de <b>${ppmNum(r.t)}</b> peças foi inspecionado por inteiro.</li><li>Foram encontradas <b>${r.nc}</b> peças não conformes.</li></ol>
+  <div class="fxs">${fx(`PPM = ${frac(r.nc,ppmNum(r.t))} × 1.000.000 = <b id="ppmExV">${ppmTxt(r.ppm)}</b>`,`PPM é igual a ${r.nc} dividido por ${r.t}, vezes um milhão, igual a ${ppmTxt(r.ppm)}`)}${fx(`Percentual = ${frac(r.nc,ppmNum(r.t))} × 100 = ${pctTxt(r.pct)}`,`Percentual igual a ${pctTxt(r.pct)}`)}</div>
+  <p class="tlead">Neste lote, a proporção foi de 1 não conforme a cada ${peqTxt(r.umEm,0)} peças. O nível sigma que o sistema mostraria é ${sigFmt(sigmaDe(r.ppm))}.</p>${ppmVisual(r)}
+  <p class="hint">A conclusão vale para este lote. Para falar do processo, acompanhe vários lotes ao longo do tempo.</p></div>`;
+}
+function ppmCalc(){
+  return `<div class="card"><div class="row tcab"><h2>Calculadora de PPM</h2>${seloEx("Simulação: nada é gravado")}</div>
+  <div class="grid g2"><label class="f">Total de peças produzidas ou inspecionadas<input id="ppmT" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.t)}" placeholder="Ex.: 1.200"></label><label class="f">Peças defeituosas<input id="ppmNC" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.nc)}" placeholder="Ex.: 16"></label></div>
+  <div id="ppmRes" aria-live="polite">${ppmResultado()}</div></div>
+  <div class="banner warn" style="margin-top:14px" id="ppmAviso"><span>O resultado é a <b>proporção observada</b> no total informado. Sozinho, não é previsão do desempenho futuro do processo.</span></div>`;
+}
+function ppmBind(){
+  [["ppmT","t"],["ppmNC","nc"]].forEach(([id,k])=>{const el=$("#"+id);if(el)el.oninput=e=>{ppmSim[k]=e.target.value;$("#ppmRes").innerHTML=ppmResultado()}});
+}
+TPAG.ppm={conceito:ppmConceito,formulas:ppmFormulas,exemplo:ppmExemplo,sim:ppmCalc};TBIND.ppm=ppmBind;
+
 // abre direto as regras de comutação (botão do Painel)
 function abrirComutacao(){tsec.nbr="formulas";tabre.com=true;go("teoria","nbr");$("#tb_com")?.scrollIntoView({block:"start"})}
 function pgTeoria(){

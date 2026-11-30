@@ -200,6 +200,45 @@ def t_nbr_exemplo(pg):
     assert len(set(pg.evaluate("()=>nbrCasos().map(x=>x.res)"))) > 1, "o exemplo deveria mostrar decisões diferentes"
 
 
+# ---------- PPM ----------
+@teste
+def t_ppm_calculo(pg):
+    c = lambda t, nc: pg.evaluate("([t,n])=>{const r=ppmEntrada(t,n);return {...r,txt:r.ok?ppmTxt(r.ppm):null}}", [t, nc])
+    r = c("1200", "16"); assert abs(r["ppm"] - 13333.333333) < 1e-3 and r["txt"] == "13.333", r
+    igual(c("1000000", "1")["txt"], "1", "1 em um milhão")
+    igual(c("2000000", "1")["txt"], "0,5", "0,5 PPM")
+    igual(c("1000000000000", "1")["txt"], "0,000001", "valor minúsculo não vira 0")
+    igual(c("10", "10")["txt"], "1.000.000", "tudo defeituoso")
+    z = c("10", "0"); assert z["ppm"] == 0 and z["umEm"] is None, z
+    igual(c("1.200", "16")["t"], 1200, "separador de milhar")
+
+
+@teste
+def t_ppm_entradas(pg):
+    for t, n, campo in [("", "1", "t"), ("100", "", "nc"), ("-1", "0", "t"), ("100", "-1", "nc"), ("1,5", "0", "t"), ("100", "1.5", "nc"), ("abc", "0", "t"),
+                        ("1e9", "0", "t"), ("0", "0", "t"), ("10", "11", "nc"), ("1000000000001", "0", "t"), ("9" * 20, "0", "t"), ("12.00", "1", "t")]:
+        r = pg.evaluate("([t,n])=>ppmEntrada(t,n)", [t, n])
+        assert r["ok"] is False and r["campo"] == campo and r["msg"], (t, n, r)
+
+
+@teste
+def t_ppm_tela(pg):
+    antes = pg.evaluate("JSON.stringify(S)")
+    ir(pg, "ppm", "sim")
+    assert "proporção observada" in texto(pg, "#ppmAviso")
+    pg.fill("#ppmT", "1200"); pg.fill("#ppmNC", "16")
+    r = texto(pg, "#ppmRes"); assert "13.333" in r and "1,33%" in r and "1 a cada 75" in r, r
+    assert "sigma" not in r.lower() and "σ" not in r, r
+    pg.fill("#ppmNC", "0"); assert "não garante processo sem defeito" in texto(pg, "#ppmRes")
+    pg.fill("#ppmNC", "1300")
+    assert pg.evaluate("!document.querySelector('#ppmRes .bigs')&&!!document.querySelector('#ppmRes .terro')")
+    ir(pg, "ppm", "exemplo")
+    igual(texto(pg, "#ppmExV"), pg.evaluate("ppmFmt(ppmDe(16,1200))"), "exemplo")
+    for sec in ["conceito", "formulas"]:
+        ir(pg, "ppm", sec); assert len(texto(pg, "#tcorpo")) > 300, sec
+    igual(pg.evaluate("JSON.stringify(S)"), antes, "nada gravado")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
