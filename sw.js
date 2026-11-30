@@ -6,8 +6,8 @@
 // demorar mais de 4 segundos, abre a última cópia guardada. Assim toda mudança
 // publicada no GitHub chega aos aparelhos na próxima abertura com internet.
 // Fontes, ícones e imagens do manual: usa a cópia guardada e atualiza em seguida.
-const CACHE = "jsp-qualidade-v1";
 const BASE = new URL("./", self.location).pathname; // "/" no sistema, "/piloto/" no piloto
+const CACHE = "jsp-qualidade-v1@" + BASE; // um cache por endereço: o sistema e o piloto não apagam a cópia um do outro
 const INICIAIS = ["./", "fontes/ibm-plex-sans-latin-400-normal.woff2", "fontes/ibm-plex-sans-latin-500-normal.woff2",
   "fontes/ibm-plex-sans-latin-600-normal.woff2", "icones/icone-192.png", "manifest.webmanifest"];
 
@@ -16,7 +16,7 @@ self.addEventListener("install", e => {
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && (k.endsWith("@" + BASE) || !k.includes("@"))).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
