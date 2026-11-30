@@ -81,7 +81,7 @@ Uma linha abaixo mostra onde cada método aparece no sistema (inspeção do lote
 
 **Exemplo.** Caso base: N = 500, nível II, NQA 1,0, normal. Depois, uma tabela muda um parâmetro por vez (lote, nível, NQA, regime) e mostra letra, n, Ac, Re e o resultado para o mesmo d. Todos os valores são calculados na hora por `samplingPlan`, nunca digitados no texto.
 
-**Simulação.** O simulador atual inteiro, com os mesmos campos, o mesmo quadro de resultado, as mesmas observações (seta, amostra igual ao lote) e a lista "Como o sistema chega ao plano". Acrescentar:
+**Simulação.** O simulador atual inteiro, com os mesmos campos, o mesmo quadro de resultado, as mesmas observações (seta, amostra igual ao lote) e a lista "Como o sistema chega ao plano". **Decisão de construção:** o passo 5 dessa lista hoje só fala em aceitar e rejeitar; ele ganha o terceiro caso da atenuada, para não contradizer o veredito ao lado. É só texto. Acrescentar:
 - uma trilha visual: N → letra → n → Ac e Re;
 - o campo opcional "Peças não conformes encontradas (d)", inteiro de 0 a n. Com ele, aparece uma régua de 0 a n com as faixas de aceitação e rejeição e o veredito em texto (aceitar, rejeitar ou, na atenuada, aceitar e voltar ao normal);
 - a frase que explica o veredito com os números usados.
@@ -130,7 +130,7 @@ Critérios numéricos a escrever: comparações estritas (um ponto exatamente na
 
 Nelson indica os testes para cartas X̄ e de valores individuais, supondo distribuição normal. **Usar as regras 2 e 3 na carta R é uma escolha do sistema, fora dessa referência**, e a amplitude não tem distribuição simétrica. A tela deve identificar isso. O comportamento não muda. Não citar probabilidade combinada de alarme falso, porque o conjunto do sistema não é o conjunto que Nelson calculou.
 
-Para cada regra: nome, o que representa, como ver no gráfico, o que pode indicar (como hipóteses a investigar) e um gráfico ilustrativo. Cada série ilustrativa é fixa, marcada como exemplo, e os pontos destacados vêm do mesmo motor de cálculo. Um teste confere que cada série dispara a sua regra e nenhuma outra, com os limites do exemplo informados ao motor. Na tela de Pesagem, a linha "Regras: ISO 8258: …" passa a citar a mesma referência do módulo e ganha um link para a seção Sinais.
+Para cada regra: nome, o que representa, como ver no gráfico, o que pode indicar (como hipóteses a investigar) e um gráfico ilustrativo. Cada série ilustrativa é fixa, marcada como exemplo, e os pontos destacados vêm do mesmo motor de cálculo. Um teste confere que cada série dispara a sua regra e nenhuma outra, com os limites do exemplo informados ao motor. A ISO 8258 não é apagada. **Decisão de construção:** a linha "Regras" da Pesagem (que ganha um link para a seção Sinais), o tópico do manual que cita "regras da ISO 8258", os dois comentários do código e a lista de bases teóricas do `CLAUDE.md` passam a usar a mesma referência: "testes de Nelson (1984), com a numeração citada no material da disciplina como ISO 8258". A tela não deve dizer que Nelson substitui a norma.
 
 **Exemplo.** 20 subgrupos de n = 5, fixos e marcados como fictícios, com a conta aberta de um subgrupo, de X̿, de R̄ e dos limites, e as duas cartas. Todos os números saem do motor de cálculo.
 
@@ -166,7 +166,11 @@ Para cada regra: nome, o que representa, como ver no gráfico, o que pode indica
 
 No registro feito pela Tela do operador (`opRegistrar`), o resultado é `d <= Ac ? "A" : "R"`. O formulário antigo (`pgNova`) tem o terceiro caso: na atenuada, com Ac < d < Re, o lote é **aceito** e a série volta ao normal ("AR"). Pelo código, um lote nessa faixa registrado pelo operador fica **rejeitado**. Pelo `render()`, o formulário antigo não é aberto para nenhum perfil. Isso foi visto na leitura do código e não foi reproduzido na tela.
 
-Este trabalho não muda essa lógica. A teoria e o simulador seguem a regra da norma. Recomendação: corrigir numa mudança separada, com teste próprio, se o Rafael aprovar. Se não for corrigido antes da publicação, o texto do módulo não deve afirmar que o registro do operador aplica o terceiro caso.
+A teoria e o simulador seguem a regra da norma. Textos que serão mantidos já dizem que o sistema aplica as regras automaticamente e mostram o terceiro caso. Publicar a nova área sem resolver isso faria o simulador dizer "aceitar" onde o registro do operador diz "rejeitar".
+
+**Decisão pendente (só o Rafael pode tomar):**
+- **Corrigir antes (recomendado):** mudança separada, com teste próprio, num commit só dela, publicada antes ou junto da nova área. Lotes já registrados não são alterados.
+- **Não corrigir agora:** o simulador e a seção de fórmulas mostram um aviso de que o registro pela Tela do operador ainda marca essa faixa como rejeitado, e o texto "O sistema aplica as regras automaticamente" ganha a mesma ressalva.
 
 ## Como validar
 
@@ -184,7 +188,7 @@ Antes de mexer, gravar a referência: saída de `samplingPlan` para uma grade de
 
 ## Entrega
 
-Desenvolver no ramo `teoria-e-simulacoes` (cópia isolada em `.worktrees/`). Depois dos testes: juntar na `main` e enviar, gerar o piloto (`python ferramentas/gerar_piloto.py piloto --site` e a cópia em `01_Sistema`), refazer as capturas e copiar os arquivos para `01_Sistema` e `08_Codigo_fonte` em `C:\Users\rafae\OneDrive\Projeto_JSP_Qualidade`.
+Desenvolver no ramo `teoria-e-simulacoes` (cópia isolada em `.worktrees/`). **Aprovar este desenho inclui publicar no site depois que todos os testes passarem** (regra do `CLAUDE.md`: enviar direto para a `main`). Se algum teste falhar, nada é publicado. Depois dos testes: juntar na `main` e enviar, gerar o piloto (`python ferramentas/gerar_piloto.py piloto --site` e a cópia em `01_Sistema`), refazer as capturas e copiar os arquivos para `01_Sistema` e `08_Codigo_fonte` em `C:\Users\rafae\OneDrive\Projeto_JSP_Qualidade`.
 
 ## O que fica a critério de quem construir
 
