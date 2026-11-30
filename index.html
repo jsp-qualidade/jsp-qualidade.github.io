@@ -3798,22 +3798,19 @@ const kgFmt=(v,d=3)=>v==null||!isFinite(v)?"—":v.toLocaleString("pt-BR",{minim
 const pesoSpec=tipo=>{const q=ftpParam(prod(PESO_PROD),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
 const pesoValido=(v,sp)=>v!=null&&isFinite(v)&&v>0&&(sp.min==null||v>=sp.min*.5)&&(sp.max==null||v<=sp.max*1.5)&&v<20;
 const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
-// Subgrupos em ordem cronológica, X̄ e R de cada um, fase dos limites e sinais de causa especial
-function cepDados(tipo){
-  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo);
-  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===PESO_PROD).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
-  const sgs=regs.map((r,i)=>{const vals=(r.valores||[]).map(Number);const ok=vals.filter(v=>pesoValido(v,sp));
-    const comp=(r.valores||[]).length===n&&ok.length===n;
-    return {r,seq:i+1,vals,comp,inval:(r.valores||[]).length-ok.length,xb:comp?media(ok):null,R:comp?Math.max(...ok)-Math.min(...ok):null}});
-  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id==="base_"+tipo&&r.kind==="base");
-  const elig=comp.filter(s=>!s.r.foraBase&&(!base?.inicioEm||s.r.em>=base.inicioEm));
+// Motor da carta X̄-R, sem acesso aos dados salvos: usado pela Pesagem e por Teoria e Simulações.
+// comp = subgrupos completos em ordem, cada um {r:{id,em,foraBase},seq,xb,R}; recebem os sinais em sx (carta X̄) e sr (carta R).
+// op.inicioEm = início da base redefinida; op.limites = limites já prontos (não calcula, só avalia os sinais).
+function cepCalc(comp,K,op={}){
+  const {inicioEm,limites}=op;
+  const elig=comp.filter(s=>!s.r.foraBase&&(!inicioEm||s.r.em>=inicioEm));
   const fase=elig.length>=CEP_KBASE?"estab":elig.length>=CEP_KMIN?"prov":"form";
   const usados=fase==="estab"?elig.slice(0,CEP_KBASE):fase==="prov"?elig:[];
-  let L=null;
-  if(usados.length){const xbb=media(usados.map(s=>s.xb)),rb=media(usados.map(s=>s.R));
+  let L=limites||null;
+  if(!L&&usados.length){const xbb=media(usados.map(s=>s.xb)),rb=media(usados.map(s=>s.R));
     L={lc:xbb,lsc:xbb+K.A2*rb,lic:xbb-K.A2*rb,rlc:rb,rlsc:K.D4*rb,rlic:K.D3*rb,sig:rb/K.d2,k:usados.length,de:usados[0].seq,ate:usados[usados.length-1].seq,ids:new Set(usados.map(s=>s.r.id))}}
   // sinais: carta X̄ (regras 1,2,3,5,6) e carta R (regras 1,2,3); avaliados nos subgrupos completos a partir do início da base
-  const aval=comp.filter(s=>!base?.inicioEm||s.r.em>=base.inicioEm);
+  const aval=comp.filter(s=>!inicioEm||s.r.em>=inicioEm);
   const sinais=[];comp.forEach(s=>{s.sx=[];s.sr=[]});
   if(L){const sx=(L.lsc-L.lc)/3;
     const lado=(v,c)=>v>c?1:v<c?-1:0;
@@ -3826,6 +3823,17 @@ function cepDados(tipo){
     regras(aval,s=>s.xb,L.lc,L.lsc,L.lic,true,"sx");regras(aval,s=>s.R,L.rlc,L.rlsc,L.rlic,false,"sr");
     aval.forEach(s=>{s.sx.forEach(r=>sinais.push({s,carta:"X̄",r}));s.sr.forEach(r=>sinais.push({s,carta:"R",r}))})}
   const recentes=aval.slice(-CEP_RECENTES),instavel=!!L&&recentes.some(s=>s.sx.length||s.sr.length);
+  return {elig,fase,L,sinais,instavel,recentes};
+}
+// Subgrupos em ordem cronológica, X̄ e R de cada um, fase dos limites e sinais de causa especial
+function cepDados(tipo){
+  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo);
+  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===PESO_PROD).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
+  const sgs=regs.map((r,i)=>{const vals=(r.valores||[]).map(Number);const ok=vals.filter(v=>pesoValido(v,sp));
+    const comp=(r.valores||[]).length===n&&ok.length===n;
+    return {r,seq:i+1,vals,comp,inval:(r.valores||[]).length-ok.length,xb:comp?media(ok):null,R:comp?Math.max(...ok)-Math.min(...ok):null}});
+  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id==="base_"+tipo&&r.kind==="base");
+  const {elig,fase,L,sinais,instavel,recentes}=cepCalc(comp,K,{inicioEm:base?.inicioEm});
   const todosV=sgs.flatMap(s=>s.vals.filter(v=>pesoValido(v,sp)));
   return {tipo,n,K,sp,sgs,comp,base,elig,fase,L,sinais,instavel,recentes,
     kpi:{med:todosV.length,sg:comp.length,inc:sgs.length-comp.length,xbb:comp.length?media(comp.map(s=>s.xb)):null,rb:comp.length?media(comp.map(s=>s.R)):null,max:todosV.length?Math.max(...todosV):null,min:todosV.length?Math.min(...todosV):null}};

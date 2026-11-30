@@ -70,6 +70,32 @@ def t_operador_normal(pg):
         assert "volta ao regime normal" not in quadro + telas["res"]
 
 
+# ---------- motor X-R ----------
+@teste
+def t_cep_igual(pg):
+    r = pg.evaluate(JS_CEP)
+    for caso, ref in REF["cep"].items():
+        igual(r[caso], ref, f"cepDados {caso}")
+
+
+def limites_independentes(grupos, A2, D3, D4, d2):
+    xb = [sum(g) / len(g) for g in grupos]
+    am = [max(g) - min(g) for g in grupos]
+    X, R = sum(xb) / len(xb), sum(am) / len(am)
+    return {"lc": X, "lsc": X + A2 * R, "lic": X - A2 * R, "rlc": R, "rlsc": D4 * R, "rlic": D3 * R, "sig": R / d2}
+
+
+# 20 subgrupos de n = 5 usados só na conferência do motor
+GRUPOS = [[round(10 + ((i * 7 + j * 3) % 11 - 5) / 20, 2) for j in range(5)] for i in range(20)]
+
+
+@teste
+def t_cep_manual(pg):
+    L = pg.evaluate("""(G)=>cepCalc(G.map((v,i)=>({r:{id:"g"+i,em:String(i).padStart(3,"0")},seq:i+1,xb:media(v),R:Math.max(...v)-Math.min(...v)})),CEP_K[5]).L""", GRUPOS)
+    for k, v in limites_independentes(GRUPOS, .577, 0, 2.114, 2.326).items():
+        assert abs(L[k] - v) < 1e-9, (k, L[k], v)
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
