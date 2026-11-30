@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>JSP · Inspeção por Amostragem e Análise de Falhas · Piloto</title>
-<link rel="icon" type="image/png" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <style>@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fontes/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fontes/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fontes/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}</style>
 <meta name="theme-color" content="#0F2A44">
 <!-- @supabase/supabase-js 2.117.3 (MIT) embutido para funcionar sem depender de CDN -->
@@ -203,6 +203,7 @@ body.hasbar .page{padding-bottom:110px}
 .pcempty{border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:13px}
 .iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:7px;width:32px;height:32px;display:grid;place-items:center;color:var(--muted);flex:none}
 .iconbtn:hover{color:var(--nc);border-color:var(--nc)}
+@media (min-width:821px){dialog.qdlg{width:min(500px,94vw)}}.qdlg .sheet-h{padding:20px 20px 8px}.qdlg .sheet-h b{font-size:17px;line-height:1.35}.qdlg .sheet-b{padding:0 20px 14px}.qdlg .sheet-b p{margin:0 0 10px;line-height:1.55;color:var(--ink2)}.qdlg .sheet-b label.f{margin-top:4px}.qdlg .sheet-f{justify-content:flex-end}.qdlg .sheet-f .btn{padding:11px 20px;font-size:14px;min-width:120px;justify-content:center}.btn.danger.cheio{background:var(--nc);border-color:var(--nc);color:#fff}.btn.danger.cheio:hover{filter:brightness(.92);color:#fff}
 dialog.sheetdlg{padding:0;width:min(720px,96vw);max-height:88vh;overflow:hidden}
 .sheet{display:flex;flex-direction:column;max-height:88vh}
 .sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 10px}
@@ -305,7 +306,8 @@ dialog.sheetdlg{padding:0;width:min(720px,96vw);max-height:88vh;overflow:hidden}
 .c100ok{background:var(--ok);border-color:var(--ok)!important;color:#fff;min-width:220px}.c100nc{background:var(--nc-soft);border-color:var(--nc)!important;color:var(--nc)}
 .destino.ok{border-left:4px solid var(--ok)}.destino.nc{border-left:4px solid var(--nc)}.destino.info{border-left:4px solid var(--info)}
 .banner.ok{background:var(--ok-soft);border-color:#B7DEC8;color:var(--ok)}.banner.nc{background:var(--nc-soft);border-color:#F1C3BC;color:var(--nc)}
-ol.tl{list-style:none;margin:0;padding:0}ol.tl li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13px}ol.tl .tl-t{color:var(--muted);white-space:nowrap;min-width:92px}
+ol.tl{list-style:none;margin:0;padding:0}oldetails.hist>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:3px;padding-right:28px;position:relative}details.hist>summary::-webkit-details-marker{display:none}details.hist>summary h2{margin:0}details.hist>summary::after{content:"";position:absolute;right:4px;top:6px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}details.hist[open]>summary::after{transform:rotate(225deg);top:10px}details.hist[open]>summary{margin-bottom:10px}details.hist>summary:hover h2{color:var(--brand)}
+.tl li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13px}ol.tl .tl-t{color:var(--muted);white-space:nowrap;min-width:92px}
 @media(max-width:820px){.dopts{grid-template-columns:1fr}.c100btns button{flex:1 1 100%}}
 
 /* ---------- Tela do operador ---------- */
@@ -585,6 +587,7 @@ body.loginmode .login{width:min(420px,100%)}body.loginmode .login .card{padding:
 <div class="actionbar" id="actionbar" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
+<dialog id="dlgQ"></dialog>
 
 <script>
 /* =========================================================================
@@ -1068,7 +1071,7 @@ async function loadPendentes(){
   if(!sb||colab?.papel!=="admin"){pendentes=[];return}
   try{const {data,error}=await sb.rpc("acessos_pendentes");if(error)throw error;pendentes=data||[]}catch(e){}
 }
-async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!confirm(`Há ${fila} alteração(ões) ainda não enviada(s) ao banco. Se sair agora, elas continuam guardadas neste aparelho e são enviadas no próximo acesso com esta mesma conta. Sair mesmo assim?`)){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
+async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso com esta mesma conta.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
 function updateDbStatus(){
   const dot=$("#dbdot"),st=$("#dbstatus");if(!dot)return;
   const fila=(S.meta.fila||[]).length;
@@ -1135,6 +1138,24 @@ const resPill=r=>r==="A"?'<span class="pill ok">Aceito</span>':r==="AR"?'<span c
 const regPill=r=>`<span class="pill ${r==="T"?"nc":r==="R"?"ok":"brand"}">${REG[r]||"—"}</span>`;
 const invStatus={aberta:"Aberta",andamento:"Em andamento",concluida:"Concluída"};
 const invPill=s=>`<span class="pill ${s==="concluida"?"ok":s==="andamento"?"warn":"nc"}">${invStatus[s]||"Aberta"}</span>`;
+// Janelas de confirmação e de texto no estilo do sistema (substituem confirm/prompt/alert do navegador).
+// A primeira linha (até a linha em branco) vira o título; o resto vira o texto.
+function janela(o){return new Promise(res=>{const d=$("#dlgQ");d.className="sheetdlg qdlg";let feito=false;
+  const paras=String(o.texto||"").split(/\n\n+/).filter(Boolean).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("");
+  d.innerHTML=`<div class="sheet"><div class="sheet-h"><b>${esc(o.titulo)}</b><button class="iconbtn" data-q="x" aria-label="Fechar">✕</button></div>
+    <div class="sheet-b">${paras}${o.campo?`<label class="f">${esc(o.campo.rotulo||"Resposta")}<input id="dqIn" autocomplete="off" ${o.campo.numero?'inputmode="numeric"':""} value="${esc(o.campo.valor||"")}" placeholder="${esc(o.campo.dica||"")}"></label>`:""}</div>
+    <div class="sheet-f">${o.soOk?"":`<button class="btn" data-q="c">${esc(o.cancelar||"Cancelar")}</button>`}<button class="btn ${o.perigo?"danger cheio":"primary"}" data-q="ok">${esc(o.botao||"OK")}</button></div></div>`;
+  const inp=d.querySelector("#dqIn"),fim=v=>{if(feito)return;feito=true;d.close();res(v)},nao=()=>fim(o.campo?null:false);
+  d.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>b.dataset.q==="ok"?fim(o.campo?inp.value:true):nao());
+  if(inp)inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fim(inp.value)}};
+  d.oncancel=e=>{e.preventDefault();nao()};
+  d.showModal();setTimeout(()=>(inp||d.querySelector('[data-q="ok"]')).focus(),50)})}
+const VERBO_PERIGO=/^(Excluir|Remover|Apagar|Descartar|Limpar|Recusar|Desativar|Tirar)\b/;
+function partes(msg){const [t,...r]=String(msg).split(/\n\n/);return {titulo:t,texto:r.join("\n\n")}}
+function pergunta(msg,o={}){const {titulo,texto}=partes(msg),v=(titulo.match(/^(\p{Lu}\p{Ll}+r)\b/u)||[])[1];
+  return janela({titulo,texto,botao:o.botao||v||"Confirmar",perigo:o.perigo??VERBO_PERIGO.test(titulo)})}
+function pedeTexto(msg,o={}){const {titulo,texto}=partes(msg);return janela({titulo,texto,botao:o.botao||"Confirmar",perigo:o.perigo,campo:{rotulo:o.rotulo,valor:o.valor,dica:o.dica,numero:o.numero}})}
+function aviso(msg){const {titulo,texto}=partes(msg);return janela({titulo,texto,botao:"Entendi",soOk:true})}
 function askReason(o,done){
   const dlg=$("#dlg");dlg.className="sheetdlg";
   dlg.innerHTML=`<div class="sheet"><div class="sheet-h"><div><b>${esc(o.titulo)}</b><div class="muted small" style="margin-top:4px">${esc(o.texto)}</div></div><button class="iconbtn" id="rsX" aria-label="Fechar">✕</button></div>
@@ -1296,7 +1317,7 @@ async function mfaCardRender(){const box=$("#mfaBox");if(!box)return;
   let f;try{const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;f=data}catch(e){box.innerHTML='<span class="small" style="color:var(--nc)">Não foi possível consultar a verificação em duas etapas.</span>';return}
   const ativo=(f.totp||[]).find(x=>x.status==="verified"),adm=colab?.papel==="admin";mfaAtivo=!!ativo;
   if(ativo){box.innerHTML=`<p class="small" style="margin:0 0 10px"><span class="pill ok">Ativada</span> Ao entrar, o sistema pede o código do aplicativo autenticador além da senha.</p><div class="row"><button class="btn sm" id="mfaOff">Desativar</button></div>`;
-    $("#mfaOff").onclick=async()=>{if(!confirm(adm?"A verificação em duas etapas é obrigatória para administradores. Desativar mesmo assim?":"Desativar a verificação em duas etapas?"))return;
+    $("#mfaOff").onclick=async()=>{if(!await pergunta(adm?"A verificação em duas etapas é obrigatória para administradores. Desativar mesmo assim?":"Desativar a verificação em duas etapas?",{botao:"Desativar",perigo:true}))return;
       const {error}=await sb.auth.mfa.unenroll({factorId:ativo.id});if(error){toast("Não foi possível desativar: "+error.message);return}
       try{await sb.auth.refreshSession()}catch(e){}mfaAtivo=false;toast("Verificação em duas etapas desativada.");render()};return}
   box.innerHTML=`<p class="small muted" style="margin:0 0 10px">Protege a conta mesmo se a senha vazar: além da senha, o login pede um código de 6 dígitos gerado no celular por um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar).${adm?" <b>Obrigatória para administradores.</b>":""}</p><div class="row"><button class="btn primary sm" id="mfaOn">Ativar</button></div>`;
@@ -1535,9 +1556,9 @@ function pgNova(){
   $$("[data-ns]").forEach(i=>{i.oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"");d.ns[i.dataset.ns]=e.target.value;saveDraftSoon()};i.onchange=e=>setNs(i.dataset.ns,Math.floor(+e.target.value)||0)});
   $$("[data-fdef]").forEach(b=>b.onclick=()=>keepY(()=>{const k=b.dataset.fdef;d.defs=d.defs.includes(k)?d.defs.filter(z=>z!==k):d.defs.concat(k)}));
   $$("[data-edpc]").forEach(b=>b.onclick=()=>{const pc=d.pecas.find(x=>x.id===b.dataset.edpc);pickFailures(pc,defs,d.pecas.indexOf(pc)+1,()=>keepY(()=>{}))});
-  $$("[data-rmpc]").forEach(b=>b.onclick=()=>{if(confirm("Remover esta peça não conforme?"))keepY(()=>{d.pecas=d.pecas.filter(x=>x.id!==b.dataset.rmpc)})});
+  $$("[data-rmpc]").forEach(b=>b.onclick=async()=>{if(await pergunta("Remover esta peça não conforme?"))keepY(()=>{d.pecas=d.pecas.filter(x=>x.id!==b.dataset.rmpc)})});
   $$("[data-cav]").forEach(i=>i.oninput=()=>{d.pecas.find(x=>x.id===i.dataset.cav).cav=i.value});
-  $("#clr").onclick=()=>{if(draftHasContent(draft)&&!confirm("Limpar tudo o que foi preenchido nesta inspeção?"))return;draft=newDraft();draftRestored=false;pgNova();window.scrollTo(0,0)};
+  $("#clr").onclick=async()=>{if(draftHasContent(draft)&&!await pergunta("Limpar tudo o que foi preenchido nesta inspeção?"))return;draft=newDraft();draftRestored=false;pgNova();window.scrollTo(0,0)};
   if($("#rascX"))$("#rascX").onclick=()=>{draftRestored=false;$("#rascB").remove()};
   if($("#save"))$("#save").onclick=async()=>{
     if(d.editOf&&!d._motivo){askReason({titulo:"Motivo da correção",texto:"Explique o que foi corrigido nesta inspeção.",botao:"Salvar correção"},m=>{d._motivo=m;$("#save").click()});return}
@@ -1586,10 +1607,13 @@ function destinoCard(x,ls){
       h+=`<h3 style="margin:14px 0 8px">Inspeção 100% ${c.status==="concluida"?"· concluída":"· em andamento"}</h3><div class="grid g4 kpis"><div class="kpi"><div class="l">Inspecionadas</div><div class="v">${k.t}</div><div class="s">lote N = ${x.N}</div></div><div class="kpi"><div class="l">${c.modo==="qtd"?"Conformes":"Aprovadas"}</div><div class="v" style="color:var(--ok)">${k.a}</div><div class="s">${c.status==="concluida"&&c.resultado==="A"?"liberadas":"liberáveis"}</div></div><div class="kpi"><div class="l">${c.subst!=null||c.modo==="qtd"?"Não conformes trocadas":"Reprovadas"}</div><div class="v" style="color:var(--nc)">${k.r}</div><div class="s">${c.subst!=null||c.modo==="qtd"?"substituídas por peças boas":"segregadas (FS 342)"}</div></div><div class="kpi"><div class="l">PPM · nível sigma</div><div class="v">${ppmFmt(ppmDe(k.r,k.t))}</div><div class="s">${sigFmt(sigmaDe(ppmDe(k.r,k.t)))} σ</div></div>${c.modo==="qtd"?"":`<div class="kpi"><div class="l">% reprovada</div><div class="v">${k.t?pctFmt(k.r/k.t*100):"0"}%</div><div class="s">NQA ${NQA[x.nqa]}%</div></div>`}</div>
        ${c.qtd&&Object.keys(c.qtd).length?`<p class="small" style="margin-top:10px"><b>Defeitos nas peças reprovadas:</b> ${Object.entries(c.qtd).filter(([,v])=>v==null||+v>0).map(([d,v])=>esc(DEF[d]?.nome||d)+(v==null?"":": "+v)+((c.novos||[]).includes(d)?" (defeito novo)":"")).join(" · ")}</p>`:""}${c.status==="concluida"?`<div class="banner ${c.resultado==="A"?"ok":"nc"}" style="margin-top:10px"><span><b>${c.subst!=null?"Resultado":"Critério da decisão final"}:</b> ${esc(c.criterio)}. ${c.subst!=null?"":c.resultado==="A"?"Lote aceito: liberar só as peças aprovadas.":"Lote rejeitado: o lote não é liberado."}${c.parcial?" "+esc(c.parcial)+".":""}</span></div>`:`<p class="noprint" style="margin-top:10px"><span class="muted small">Aguardando o operador concluir a inspeção 100%.</span> <button class="btn sm" id="cemB2">Registrar por aqui</button></p>`}`}
     h+=`</div>`}
-  const hs=lotHistory(x);
-  if(hs.length>1)h+=`<div class="card"><h2>Histórico do lote</h2><ol class="tl">${hs.map(([t,txt,por])=>`<li><span class="tl-t">${new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span><span>${esc(txt)}${por?` <span class="muted small">· ${esc(por)}</span>`:""}</span></li>`).join("")}</ol></div>`;
   return h;
 }
+// Histórico do lote: fica no fim da página, recolhido (abre sozinho na impressão).
+function histCard(x){const hs=lotHistory(x);if(hs.length<2)return "";
+  const dt=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),ult=hs[hs.length-1];
+  return `<details class="card hist"><summary><h2>Histórico do lote</h2><span class="muted small">${hs.length} registros · último em ${dt(ult[0])}: ${esc(ult[1])}</span></summary><ol class="tl">${hs.map(([t,txt,por])=>`<li><span class="tl-t">${dt(t)}</span><span>${esc(txt)}${por?` <span class="muted small">· ${esc(por)}</span>`:""}</span></li>`).join("")}</ol></details>`}
+addEventListener("beforeprint",()=>document.querySelectorAll("details.hist").forEach(d=>d.open=true));
 function pgInspecao(){
   const x=S.inspecoes.find(i=>i.id===route.id);if(!x){go("inspecoes");return}
   head("Inspeções · "+fmtD(x.data),"Lote "+(x.lote||"—"),`<button class="btn" onclick="window.print()">Imprimir relatório</button>${isAdmin()?`<button class="btn danger" id="delI">Excluir</button>`:""}`);
@@ -1609,6 +1633,7 @@ function pgInspecao(){
   if(ls.k==="final"&&ls.st==="R"){const r=x.reacao||{};h+=`<div class="card"><h2>Plano de reação ao lote rejeitado</h2><p class="muted" style="margin-bottom:8px">${esc(REACT[x.ponto]||"")} ${x.disp?"":"Lotes rejeitados só podem ser reapresentados após o reexame de todas as unidades (NBR 5426, 4.12.4)."}</p>${REACTION_STEPS.filter(([k])=>!x.disp||!["cem","arvore","reap"].includes(k)).map(([k,t])=>`<label class="chk"><input type="checkbox" data-rx="${k}" ${r[k]?"checked":""}> <span>${t}${r[k+"_em"]?` <span class="muted small">· ${new Date(r[k+"_em"]).toLocaleString("pt-BR")}</span>`:""}</span></label>`).join("")}
     <div class="row noprint" style="margin-top:12px">${reaps.length?`<span class="muted small">Reapresentações: ${reaps.map(i=>`<a href="#inspecao/${i.id}">${fmtD(i.data)} ${i.result==="R"?"(rejeitado)":"(aceito)"}</a>`).join(", ")}</span>`:""}</div></div>`}
   if(invs.length)h+=`<div class="card"><h2>Árvores de falha deste lote</h2><div class="tw"><table class="t"><thead><tr><th>Defeito</th><th>Origem localizada</th><th>Causa provável</th><th>Responsável</th><th>Status</th></tr></thead><tbody>${invs.map(v=>`<tr class="click" data-inv="${v.id}"><td>${esc(DEF[v.defeito]?.nome)}</td><td>${esc(originLabel(v))}</td><td class="small">${esc(probable(v).map(c=>c.nome).join("; ")||"—")}</td><td>${esc(acaoRec(v).resp||"—")}</td><td>${invPill(v.conclusao?.status)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  h+=histCard(x);
   setPage(h);
   const pendLot=invs.filter(v=>!treeFilled(v));
   if(pendLot.length&&(ls.k!=="final"||ls.auto))setBar(`<div class="bar-info"><span class="bar-plan">${pendLot.length} árvore(s) de falha deste lote sem preencher</span><span class="bar-hint">${ls.k==="cem"?"Depois volte à inspeção 100%":x.result==="R"?"Depois delas vem a decisão do lote":"Lote aceito: registre a causa da falha encontrada"}</span></div><button class="btn primary" data-goinv="${pendLot[0].id}">Preencher árvores</button>`);
@@ -1836,6 +1861,28 @@ function opBind(){
 const opTop=()=>(route.p!=="ajuda"?`<button class="btn" id="opManual"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg>Manual</button>`:"")+(route.p!=="operador"?`<button class="btn" id="opHome"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button>`:"")+(soOperador()?`<button class="btn" id="opSair">Sair</button>`:`<button class="btn" id="opVolta">Voltar ao sistema</button>`);
 
 /* ---------- Início do operador ---------- */
+// Aplicativo instalável (tablet da linha): manifest.webmanifest + sw.js. Só no site publicado (https);
+// o arquivo aberto direto do computador (file://) não instala nem guarda cópia.
+let instalarEv=null;
+const instalado=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ehIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(location.protocol==="https:"&&"serviceWorker" in navigator){
+  const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l);
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();instalarEv=e;if(route?.p==="operador")render()});
+  addEventListener("appinstalled",()=>{instalarEv=null;toast("Pronto. Agora abra pelo ícone JSP Qualidade na tela inicial.");if(route?.p==="operador")render()});
+}
+function instalarCard(){
+  if(location.protocol!=="https:"||instalado()||localStorage.getItem("jsp-instalar-fechado"))return "";
+  const topo=`<div class="opinst info" id="instCard"><div class="opinst-t"><span>Instale o sistema neste aparelho</span></div><p>Ele ganha um ícone na tela inicial, abre em tela cheia e continua abrindo mesmo se a internet cair.</p>`;
+  if(instalarEv)return topo+`<div class="opinst-b"><button class="opbtn" id="instOk">Instalar</button><button class="opbtn ghost" id="instNao">Agora não</button></div></div>`;
+  if(ehIOS)return topo.replace("</p>"," No iPad ou iPhone, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>")+`<div class="opinst-b"><button class="opbtn ghost" id="instNao">Entendi</button></div></div>`;
+  return "";
+}
+function instalarBind(){
+  if($("#instOk"))$("#instOk").onclick=async()=>{const e=instalarEv;if(!e)return;instalarEv=null;e.prompt();try{await e.userChoice}catch(x){}render()};
+  if($("#instNao"))$("#instNao").onclick=()=>{localStorage.setItem("jsp-instalar-fechado","1");$("#instCard")?.remove()};
+}
 function pgOperador(){
   if(!OP&&S.meta.opRascunho)OP=S.meta.opRascunho;
   head("Tela do operador","Olá"+(colab?.nome?", "+colab.nome.split(" ")[0]:"")+"!",opTop());
@@ -1846,15 +1893,16 @@ function pgOperador(){
   h+=`<button class="opbig" id="opNew"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova inspeção</button>`;
   h+=`<button class="opbig ghost oc" id="opOcorr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Registrar ocorrência<small>Viu um defeito fora da inspeção?</small></button>`;
   h+=`<button class="opbig ghost peso" id="opPeso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20l2.5-9h9L19 20"/><circle cx="12" cy="7" r="3"/></svg>Registrar pesagem<small>Peso seco ou úmido · 5 peças</small></button>`;
+  h+=instalarCard();
   h+=`<h2 class="opsec">Avisos da Qualidade${av.length?` <span class="nbadge">${av.length}</span>`:""}</h2>`;
   h+=av.length?av.map(x=>opInstrCard(x,true)).join(""):`<p class="muted">Nenhum aviso. Quando a Qualidade decidir um lote, o que fazer aparece aqui.</p>`;
   h+=`<h2 class="opsec">Inspeções recentes</h2>`;
   h+=rec.length?`<div class="oplist">${rec.slice(0,15).map(x=>`<button class="oprow" data-oplote="${x.id}"><span><b>Lote ${esc(x.lote||"—")}</b><small>${esc(POINTS[x.ponto]?.nome||"")} · ${fmtD(x.data)} · ${x.d} de ${x.n} não conformes</small></span>${statusPill(x)}</button>`).join("")}</div>`:`<p class="muted">Nenhuma inspeção nos últimos 14 dias.</p>`;
   const ocs=ocGrupos(14);
   if(ocs.length)h+=`<h2 class="opsec">Ocorrências recentes</h2><div class="oplist">${ocs.slice(0,10).map(g=>{const oc=g[0].oc||{},ok=g.every(treeFilled);return `<button class="oprow" data-opoc="${g[0].ocId}"><span><b>${esc(g.map(v=>DEF[v.defeito]?.nome||v.defeito).join(" · "))}</b><small>Lote ${esc(oc.lote||"—")} · ${esc(POINTS[oc.ponto]?.nome||"")} · ${fmtD(oc.data)} · ${oc.qtd} peça(s)</small></span><span class="pill ${ok?"ok":"warn"}">${ok?"Enviada":"Faltam perguntas"}</span></button>`}).join("")}</div>`;
-  setPage(h+`</div>`);opBind();
+  setPage(h+`</div>`);opBind();instalarBind();
   $("#opOcorr").onclick=()=>{OC=ocNovo();go("opocorr")};$("#opPeso").onclick=()=>go("oppeso","seco");
-  $("#opNew").onclick=()=>{if(opTem(OP)&&!confirm("Descartar a inspeção em andamento e começar outra?"))return;OP=opNovo();setMeta("opRascunho",null);go("opnova")};
+  $("#opNew").onclick=async()=>{if(opTem(OP)&&!await pergunta("Descartar a inspeção em andamento e começar outra?"))return;OP=opNovo();setMeta("opRascunho",null);go("opnova")};
   if($("#opCont"))$("#opCont").onclick=()=>go("opnova");
   if($("#opDesc"))$("#opDesc").onclick=()=>{OP=null;setMeta("opRascunho",null);render()};
 }
@@ -2129,8 +2177,8 @@ function pgFalha(){
   const valid=()=>f.nome.trim().length>=3&&f.pts.length>0;
   const bar=()=>{setBar(ed?`<div class="bar-info"><span class="bar-hint">${valid()?"":"Informe o nome e pelo menos um ponto de detecção"}</span></div>${!isNew&&orig._mod?`<button class="btn" id="flRest">Restaurar original da FS 070</button>`:""}${!isNew&&orig._custom&&!u.insp&&!u.arv?`<button class="btn danger" id="flDel">Excluir</button>`:""}<button class="btn primary" id="flSave" ${valid()?"":"disabled"}>${isNew?"Adicionar falha":"Salvar falha"}</button>`:"");
     if($("#flSave"))$("#flSave").onclick=salvar;
-    if($("#flRest"))$("#flRest").onclick=async()=>{if(!confirm("Voltar esta falha ao texto original da FS 070?"))return;await remove("falhas",route.id,{excluidoMotivo:"Restaurada ao original"});fdraft=null;toast("Falha restaurada.");go("cadastros")};
-    if($("#flDel"))$("#flDel").onclick=async()=>{if(!confirm("Excluir a falha "+orig.nome+"?"))return;await remove("falhas",route.id,{excluidoMotivo:"Excluída no cadastro"});fdraft=null;toast("Falha excluída.");go("cadastros")}};
+    if($("#flRest"))$("#flRest").onclick=async()=>{if(!await pergunta("Voltar esta falha ao texto original da FS 070?"))return;await remove("falhas",route.id,{excluidoMotivo:"Restaurada ao original"});fdraft=null;toast("Falha restaurada.");go("cadastros")};
+    if($("#flDel"))$("#flDel").onclick=async()=>{if(!await pergunta("Excluir a falha "+orig.nome+"?"))return;await remove("falhas",route.id,{excluidoMotivo:"Excluída no cadastro"});fdraft=null;toast("Falha excluída.");go("cadastros")}};
   async function salvar(){if(!valid())return;const id=isNew?"f_"+uid().replace(/-/g,"").slice(0,10):route.id;
     await persist("falhas",{id,nome:f.nome.trim(),grupo:f.grupo,pts:f.pts.slice(),naoSeg:f.naoSeg.filter(k=>f.pts.includes(k)),spec:f.spec.trim(),src:f.src.trim(),ativo:!!f.ativo});
     fdraft=null;toast(isNew?"Falha cadastrada.":"Falha atualizada.");cadTab="falhas";go("cadastros")}
@@ -2379,16 +2427,16 @@ function pgCausa(){
   $("#cS").onclick=async()=>{
     if(!C.df){toast("Escolha a falha.");$("#c_df").focus();return}if(!C.st){toast("Escolha a etapa do processo.");$("#c_st").focus();return}
     if(!C.nome.trim()){toast("Descreva a causa.");$("#c_nome").focus();return}if(!C.acao.trim()){toast("Descreva a ação de reação.");$("#c_acao").focus();return}
-    if(CAUSES.some(x=>x.id!==C.id&&x.defs.includes(C.df)&&x.nome.trim().toLowerCase()===C.nome.trim().toLowerCase())&&!confirm("Essa falha já tem uma causa com esse nome. Salvar mesmo assim?"))return;
+    if(CAUSES.some(x=>x.id!==C.id&&x.defs.includes(C.df)&&x.nome.trim().toLowerCase()===C.nome.trim().toLowerCase())&&!await pergunta("Essa falha já tem uma causa com esse nome. Salvar mesmo assim?",{botao:"Salvar mesmo assim"}))return;
     const rec={...C,nome:C.nome.trim(),acao:C.acao.trim(),evid:C.evid.map(e=>[(e[0]||"").trim(),(e[1]||"").trim()]).filter(e=>e[0]||e[1]).map(e=>[e[0]||e[1],e[1]]),removida:false};delete rec.df;delete rec._for;
     if(isNew)await saveCause({...rec,defs:[C.df]},"incluída");
     else if(outras.length)await splitCause(orig,df0,rec,"alterada para "+(DEF[df0]?.nome||df0));
     else await saveCause({...rec,defs:[C.df]},"alterada");
     toast(isNew?"Causa incluída na árvore de “"+DEF[C.df].nome+"”.":"Causa salva.");sair()};
   if($("#cDel"))$("#cDel").onclick=async()=>{
-    if(outras.length){if(!confirm(`Tirar a causa “${orig.nome}” da falha “${DEF[df0].nome}”?\n\nEla continua valendo para: ${outras.map(k=>DEF[k]?.nome).join(", ")}.`))return;await saveCause({...orig,defs:outras},"removida da falha "+DEF[df0].nome);toast("Causa removida desta falha.");sair();return}
-    if(!confirm(`Remover a causa “${orig.nome}”?\n\nEla deixa de aparecer nas árvores novas. Pode ser restaurada depois, em “Causas removidas”.`))return;await saveCause({...orig,removida:true},"removida");toast("Causa removida.");sair()};
-  if($("#cOrig"))$("#cOrig").onclick=async()=>{if(!confirm("Descartar as alterações da JSP e voltar ao texto original desta causa?"))return;await remove("causas",C.id);rebuildCauses();toast("Texto original restaurado.");sair()};
+    if(outras.length){if(!await pergunta(`Tirar a causa “${orig.nome}” da falha “${DEF[df0].nome}”?\n\nEla continua valendo para: ${outras.map(k=>DEF[k]?.nome).join(", ")}.`))return;await saveCause({...orig,defs:outras},"removida da falha "+DEF[df0].nome);toast("Causa removida desta falha.");sair();return}
+    if(!await pergunta(`Remover a causa “${orig.nome}”?\n\nEla deixa de aparecer nas árvores novas. Pode ser restaurada depois, em “Causas removidas”.`))return;await saveCause({...orig,removida:true},"removida");toast("Causa removida.");sair()};
+  if($("#cOrig"))$("#cOrig").onclick=async()=>{if(!await pergunta("Descartar as alterações da JSP e voltar ao texto original desta causa?"))return;await remove("causas",C.id);rebuildCauses();toast("Texto original restaurado.");sair()};
 }
 let sim={N:"500",nivel:"II",nqa:"10",reg:"N"},ptab="sim";
 function regimeDiagram(){
@@ -2489,7 +2537,7 @@ function pgDados(){
       const L=(data||[]).filter(r=>r.dados&&r.dados.id);
       if(!L.length){el.innerHTML='<span class="muted small">Nenhuma inspeção excluída.</span>';return}
       el.innerHTML=`<div class="tw"><table class="t"><thead><tr><th>Lote</th><th>Data do lote</th><th>Ponto</th><th>Resultado</th><th>Excluída em</th><th>Por</th><th>Motivo</th><th></th></tr></thead><tbody>${L.map((r,i)=>{const x=r.dados;return `<tr><td><b>${esc(x.lote||"—")}</b></td><td>${fmtD(x.data)}</td><td>${esc(POINTS[x.ponto]?.nome||"")}</td><td>${resPill(x.result)}</td><td>${new Date(x.excluidoEm||r.atualizado_em).toLocaleString("pt-BR")}</td><td class="small">${esc(x.excluidoPor||r.atualizado_por||"")}</td><td class="small">${esc(x.excluidoMotivo||"—")}</td><td><button class="btn sm" data-rest="${i}">Restaurar</button></td></tr>`}).join("")}</tbody></table></div>`;
-      $$("[data-rest]").forEach(b=>b.onclick=async()=>{const x={...L[+b.dataset.rest].dados};if(!confirm("Restaurar a inspeção do lote "+(x.lote||"")+"?"))return;b.disabled=true;
+      $$("[data-rest]").forEach(b=>b.onclick=async()=>{const x={...L[+b.dataset.rest].dados};if(!await pergunta("Restaurar a inspeção do lote "+(x.lote||"")+"?"))return;b.disabled=true;
         const limpa=o=>{const c={...o};delete c.excluidoEm;delete c.excluidoPor;delete c.excluidoMotivo;return c};
         try{const {data:vs}=await sb.from("investigacoes").select("id,dados").eq("excluido",true).eq("dados->>inspecaoId",x.id);
           await persist("inspecoes",limpa(x));for(const v of (vs||[]))if(v.dados&&v.dados.id)await persist("investigacoes",limpa(v.dados));
@@ -2497,15 +2545,15 @@ function pgDados(){
     $("#lixoLoad").onclick=loadLixo}
   $("#bk").onclick=()=>download(`JSP_backup_${today()}.json`,JSON.stringify(snapshot(),null,1),"application/json");
   $("#imp").onclick=()=>$("#impF").click();
-  $("#impF").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.inspecoes)throw 0;const n=await mergeIn(j);toast(n+" registro(s) importado(s).");render()}catch(err){alert("Arquivo inválido: use um backup exportado por este sistema.")}};
+  $("#impF").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.inspecoes)throw 0;const n=await mergeIn(j);toast(n+" registro(s) importado(s).");render()}catch(err){aviso("Arquivo inválido\n\nUse um arquivo de backup exportado por este sistema.")}};
   $$("[data-x]").forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==="I"){go("inspecoes");setTimeout(()=>$("#exI").click(),50)}else if(k==="V"){go("investigacoes");setTimeout(()=>$("#exV").click(),50)}else{go("biblioteca");setTimeout(()=>$("#exB").click(),50)}});
   $("#demoOn").onclick=loadDemo;
-  $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!confirm(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
+  $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
     for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
     for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
     const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
     if(draft?.demo)draft=null;toast("Dados DEMO removidos.");render()};
-  $("#wipe").onclick=async()=>{if(!confirm(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&prompt('Digite APAGAR para confirmar')!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
+  $("#wipe").onclick=async()=>{if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
 /* =========================================================================
    CADASTROS: produtos (com FTP), máquinas e usuários
@@ -2544,7 +2592,7 @@ function pgCadastros(){
   $$("[data-delp]").forEach(b=>b.onclick=()=>delProduto(b.dataset.delp));
   $$("[data-edm]").forEach(b=>b.onclick=()=>{maqEdit=b.dataset.edm;pgCadastros();window.scrollTo(0,0)});
   $$("[data-delm]").forEach(b=>b.onclick=async()=>{const q=S.maquinas.find(x=>x.id===b.dataset.delm);const np=S.produtos.filter(p=>p.maquina===q.codigo);
-    if(!confirm(`Excluir a máquina ${q.codigo}?`+(np.length?`\n\n${np.length} produto(s) usam esta máquina como padrão e ficarão sem máquina padrão.`:"")+"\n\nAs inspeções já registradas mantêm a máquina informada."))return;
+    if(!await pergunta(`Excluir a máquina ${q.codigo}?`+(np.length?`\n\n${np.length} produto(s) usam esta máquina como padrão e ficarão sem máquina padrão.`:"")+"\n\nAs inspeções já registradas mantêm a máquina informada."))return;
     for(const p of np){p.maquina="";await persist("produtos",p)}await remove("maquinas",q.id);if(maqEdit===q.id)maqEdit=null;toast("Máquina excluída.");pgCadastros()});
   if($("#mq_canc"))$("#mq_canc").onclick=()=>{maqEdit=null;pgCadastros()};
   if($("#mq_save"))$("#mq_save").onclick=async()=>{const cod=$("#mq_cod").value.trim();if(!cod){toast("Informe a identificação da máquina.");return}
@@ -2564,19 +2612,19 @@ function pgCadastros(){
         b.disabled=true;const {error}=await sb.from("colaboradores").update(upd).eq("email",e);if(error){b.disabled=false;toast("Não foi possível salvar: "+error.message);return}
         cbEdit=null;toast("Cadastro atualizado.");if(e===(user.email||"").toLowerCase()&&colab)colab.nome=upd.nome;loadC()});
       $$("[data-cbt]").forEach(b=>b.onclick=async()=>{await sb.from("colaboradores").update({ativo:b.dataset.on==="1"}).eq("email",b.dataset.cbt);loadC()});
-      $$("[data-cbdel]").forEach(b=>b.onclick=async()=>{const e=b.dataset.cbdel;if(!confirm("Excluir o usuário "+e+"?\n\nA conta de acesso é apagada e a pessoa sai da lista. As inspeções que ela registrou continuam guardadas."))return;
+      $$("[data-cbdel]").forEach(b=>b.onclick=async()=>{const e=b.dataset.cbdel;if(!await pergunta("Excluir o usuário "+e+"?\n\nA conta de acesso é apagada e a pessoa sai da lista. As inspeções que ela registrou continuam guardadas."))return;
         const {error}=await sb.rpc("excluir_usuario",{p_email:e});if(error){toast("Não foi possível excluir: "+error.message);return}toast("Usuário excluído.");loadC();loadF()})};
     const loadF=async()=>{await loadPendentes();renderNav();const el=$("#filaList");if(!el)return;
       if(!pendentes.length){el.innerHTML='<span class="muted">Nenhum pedido aguardando.</span>';return}
       el.innerHTML=`<div class="fila">${pendentes.map((p,i)=>`<div class="filarow"><div class="filainfo"><b>${esc(p.nome||p.email)}</b>${p.nome?`<span class="small">${esc(p.email)}</span>`:""}<span class="small muted">Pedido em ${new Date(p.criado_em).toLocaleString("pt-BR")} · ${p.confirmado?'<span style="color:var(--ok)">e-mail confirmado</span>':'<span style="color:var(--warn)">e-mail ainda não confirmado</span>'}</span></div><div class="filaact"><input data-fnome="${i}" placeholder="Nome (opcional)" value="${esc(p.nome||"")}"><select data-fpapel="${i}">${papelOpts("inspetor")}</select><button class="btn sm primary" data-faceitar="${i}">Aceitar</button><button class="btn sm danger" data-frecusar="${i}">Recusar</button></div></div>`).join("")}</div>`;
-      const act=async(i,ativo)=>{const p=pendentes[i];if(!ativo&&!confirm("Recusar o acesso de "+p.email+"?"))return;const {error}=await sb.from("colaboradores").upsert({email:p.email,nome:($(`[data-fnome="${i}"]`)?.value||"").trim()||null,papel:ativo?$(`[data-fpapel="${i}"]`).value:"inspetor",ativo});if(error){toast("Não foi possível salvar: "+error.message);return}toast(ativo?"Acesso liberado para "+p.email+".":"Pedido recusado.");loadF();loadC()};
+      const act=async(i,ativo)=>{const p=pendentes[i];if(!ativo&&!await pergunta("Recusar o acesso de "+p.email+"?"))return;const {error}=await sb.from("colaboradores").upsert({email:p.email,nome:($(`[data-fnome="${i}"]`)?.value||"").trim()||null,papel:ativo?$(`[data-fpapel="${i}"]`).value:"inspetor",ativo});if(error){toast("Não foi possível salvar: "+error.message);return}toast(ativo?"Acesso liberado para "+p.email+".":"Pedido recusado.");loadF();loadC()};
       $$("[data-faceitar]").forEach(b=>b.onclick=()=>act(+b.dataset.faceitar,true));$$("[data-frecusar]").forEach(b=>b.onclick=()=>act(+b.dataset.frecusar,false))};
     loadF();loadC();$("#cbAdd").onclick=async()=>{const email=$("#cbEmail").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){toast("Informe um e-mail válido.");return}const {error}=await sb.from("colaboradores").upsert({email,nome:$("#cbNome").value.trim(),papel:$("#cbPapel").value,ativo:true});if(error){toast("Não foi possível incluir: "+error.message);return}$("#cbEmail").value="";$("#cbNome").value="";toast("Colaborador incluído.");loadC()}}
 
   }
 }
 async function delProduto(id){const p=prod(id);if(!p)return;const ni=S.inspecoes.filter(x=>x.productId===id).length;
-  if(!confirm(`Excluir o produto ${p.id} · ${p.nome}?`+(ni?`\n\nAs ${ni} inspeção(ões) já registradas deste produto continuam guardadas no histórico.`:"")+"\n\nA FTP e as pré-definições deste produto serão apagadas."))return;
+  if(!await pergunta(`Excluir o produto ${p.id} · ${p.nome}?`+(ni?`\n\nAs ${ni} inspeção(ões) já registradas deste produto continuam guardadas no histórico.`:"")+"\n\nA FTP e as pré-definições deste produto serão apagadas."))return;
   await remove("produtos",id);if(draft?.productId===id)draft=null;toast("Produto excluído.");cadTab="produtos";go("cadastros")}
 function pgProduto(){
   const isNew=route.id==="novo",orig=isNew?null:prod(route.id);if((!isNew&&!orig)||(isNew&&!isGestor())){go("cadastros");return}
@@ -2614,7 +2662,7 @@ function pgProduto(){
   $$("[data-pp]").forEach(el=>el.onchange=()=>{const k=el.dataset.pp,f=el.dataset.f;P.preset=P.preset||{};const ps={...presetOf(P,k)};
     ps[f]=el.value===""||(f==="N"&&!(+el.value>0))?null:Math.max(f==="N"?1:0,+el.value);ps.nivel="II";if(f==="nqa")ps.proposta=false;P.preset[k]=ps;const y=window.scrollY;pgProduto();window.scrollTo(0,y)});
   $$("[data-fp]").forEach(el=>el.oninput=()=>{P.ftp.params[+el.dataset.fp][el.dataset.ff]=el.value});
-  $$("[data-fpdel]").forEach(b=>b.onclick=()=>{const q=P.ftp.params[+b.dataset.fpdel];if(!confirm(`Remover o parâmetro “${q.nome}”?`))return;P.ftp.params.splice(+b.dataset.fpdel,1);const y=window.scrollY;pgProduto();window.scrollTo(0,y)});
+  $$("[data-fpdel]").forEach(b=>b.onclick=async()=>{const q=P.ftp.params[+b.dataset.fpdel];if(!await pergunta(`Remover o parâmetro “${q.nome}”?`))return;P.ftp.params.splice(+b.dataset.fpdel,1);const y=window.scrollY;pgProduto();window.scrollTo(0,y)});
   $("#np_ok").onclick=()=>{const n=$("#np_n").value.trim();if(!n){toast("Informe o nome do parâmetro.");return}P.ftp.params.push({id:"x_"+uid().slice(0,8),grupo:$("#np_g").value,nome:n,un:$("#np_u").value.trim(),nom:"",min:"",max:""});const y=window.scrollY;pgProduto();window.scrollTo(0,y)};
   if($("#delP"))$("#delP").onclick=()=>delProduto(P.id);
   $("#pdC").onclick=()=>{pdraft=null;cadTab="produtos";go("cadastros")};
@@ -2811,7 +2859,8 @@ const MANUAL=[
   "Leia os <b>Avisos da Qualidade</b> {4}. Cada aviso diz o que fazer com um lote: manter separado, liberar, fazer a inspeção 100% ou responder perguntas que faltaram. O número ao lado do título é a quantidade de avisos.",
   "Em <b>Inspeções recentes</b> {5} estão os lotes dos últimos 14 dias, com a situação de cada um. Toque num lote para ver o resultado e o que fazer.",
   "Em <b>Ocorrências recentes</b> aparece cada ocorrência registrada. “Faltam perguntas” quer dizer que a árvore de falha não foi respondida até o fim.",
-  "Se você começou uma inspeção e não terminou, aparece no topo o aviso <b>Inspeção em andamento</b> com os botões Continuar e Descartar."
+  "Se você começou uma inspeção e não terminou, aparece no topo o aviso <b>Inspeção em andamento</b> com os botões Continuar e Descartar.",
+  "No tablet ou no celular, o aviso <b>Instale o sistema neste aparelho</b> coloca um ícone na tela inicial. Pelo ícone, o sistema abre em tela cheia e continua abrindo mesmo se a internet cair; o que você registrar sem internet é enviado quando a conexão volta. No iPad e no iPhone, toque em Compartilhar › Adicionar à Tela de Início."
  ],
  campos:[
   {m:"#opNew",n:"Nova inspeção",d:"Abre a inspeção por amostragem em 3 passos."},
@@ -3122,16 +3171,16 @@ const MANUAL=[
   "No topo {1}, a faixa colorida mostra a situação do lote e o resultado da amostragem (d, Ac, Re).",
   "Logo abaixo {2}, as etapas do lote: inspeção por amostragem, árvores de falha, decisão do lote, inspeção 100% (quando houver) e resultado final. Etapa concluída tem ✓.",
   "Quando o lote está aguardando decisão, a barra de baixo mostra o botão <b>Decidir destino do lote</b>. Quando já foi decidido, o cartão <b>Destino do lote</b> mostra a decisão, o motivo, quem decidiu e quando.",
-  "O <b>Histórico do lote</b> {3} lista cada evento com data, hora e usuário.",
   "Os cartões <b>Lote</b> e <b>Plano aplicado</b> trazem os dados do registro e o plano da NBR 5426 que foi usado.",
   "Em <b>Falhas encontradas na amostra</b> e <b>Árvores de falha deste lote</b>, clique numa linha para abrir a árvore.",
   "Para lote rejeitado em definitivo, o cartão <b>Plano de reação</b> traz a lista de verificação da FS 342 / PR 8.7 para marcar.",
-  "Clique em <b>Imprimir relatório</b> {4} para gerar o relatório em papel ou PDF."
+  "No fim da página, o <b>Histórico do lote</b> {3} fica recolhido e mostra o último evento. Clique nele para ver todos, com data, hora e usuário.",
+  "Clique em <b>Imprimir relatório</b> {4} para gerar o relatório em papel ou PDF. O histórico sai completo no relatório."
  ],
  campos:[
   {m:".verdict",n:"Situação do lote",d:"Aguardando decisão, Lote aceito, Lote liberado após inspeção 100%, Lote rejeitado e outras."},
   {m:".lotflow",n:"Etapas",d:"Caminho do lote no processo de inspeção."},
-  {m:".tl",n:"Histórico do lote",d:"Linha do tempo com os registros e os responsáveis."},
+  {m:"details.hist>summary",n:"Histórico do lote",d:"Recolhido no fim da página. Clique para ver os registros e os responsáveis."},
   {m:'#topright button:first-child',n:"Imprimir relatório",d:"Relatório de inspeção com o logo da JSP."},
   {r:"a",n:"Excluir",d:"Só Administrador. Exclui a inspeção com motivo (veja Excluir e restaurar inspeções)."},
   {n:"Reabrir decisão",d:"No cartão Destino do lote. Volta o lote para a decisão; a decisão anterior fica no histórico."}
@@ -3915,16 +3964,16 @@ function pesagemPage(op){
   $$("[data-psfix]").forEach(b=>b.onclick=()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psfix);if(!r)return;const l=new Date(new Date(r.em).getTime()-new Date(r.em).getTimezoneOffset()*6e4).toISOString().slice(0,16);
     psForm={tipo,em:l,lote:r.lote||"",turno:r.turno||opTurno(),por:r.por||"",v:Array.from({length:PESO_N},(_,i)=>r.valores?.[i]!=null?String(r.valores[i]).replace(".",","):"")};psEdit=r.id;re();$("#psFormCard")?.scrollIntoView({block:"start"})});
   $$("[data-psbase]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psbase);if(!r)return;
-    if(r.foraBase){r.foraBase=null}else{const m=prompt("Por que tirar este subgrupo da base dos limites? (causa especial identificada)","");if(m==null)return;r.foraBase={motivo:m.trim(),por:colab?.nome||user?.email||"",em:new Date().toISOString()}}
+    if(r.foraBase){r.foraBase=null}else{const m=await pedeTexto("Tirar este subgrupo da base dos limites?\n\nUse quando uma causa especial foi identificada. Os limites são recalculados sem ele.",{rotulo:"Causa especial identificada",dica:"Ex.: troca de matéria-prima no 2º turno",botao:"Tirar da base"});if(m==null)return;r.foraBase={motivo:m.trim(),por:colab?.nome||user?.email||"",em:new Date().toISOString()}}
     await persist("pesagens",r);toast(r.foraBase?"Subgrupo tirado da base: os limites foram recalculados sem ele.":"Subgrupo devolvido à base.");re()});
-  $$("[data-psdel]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psdel);if(!r||!confirm("Excluir este subgrupo? Use só para registro feito por engano."))return;
+  $$("[data-psdel]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psdel);if(!r||!await pergunta("Excluir este subgrupo? Use só para registro feito por engano."))return;
     if(r.demo)await delLocal("pesagens",r.id);else await remove("pesagens",r.id,{excluidoMotivo:"Excluído na Pesagem"});toast("Subgrupo excluído.");re()});
   if($("#psRebase"))$("#psRebase").onclick=async()=>{const ops=D.comp.filter(s=>!s.r.foraBase);if(!ops.length)return;
-    const v=prompt(`A partir de qual subgrupo a nova base começa? Use quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.\n\nNúmero do subgrupo (SG):`,String(ops[Math.max(0,ops.length-CEP_KBASE)].seq));if(v==null)return;
+    const v=await pedeTexto(`A partir de qual subgrupo a nova base começa?\n\nUse quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.`,{rotulo:"Número do subgrupo (SG)",valor:String(ops[Math.max(0,ops.length-CEP_KBASE)].seq),numero:true,botao:"Continuar"});if(v==null)return;
     const s=D.sgs.find(x=>x.seq===+String(v).replace(/\D/g,""));if(!s){toast("Subgrupo não encontrado.");return}
-    const m=prompt("Motivo da nova base:","")??"";
+    const m=await pedeTexto("Motivo da nova base",{rotulo:"Motivo",dica:"Ex.: manutenção do molde em 12/11",botao:"Definir nova base"});if(m==null)return;
     await persist("pesagens",{id:"base_"+tipo,kind:"base",tipo,productId:PESO_PROD,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
-  if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!confirm("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens","base_"+tipo,{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
+  if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens","base_"+tipo,{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
 }
 
 // Demonstração da Pesagem: subgrupos fictícios do peso seco e do peso úmido da Caixa Toyota (só neste aparelho, marcados DEMO).

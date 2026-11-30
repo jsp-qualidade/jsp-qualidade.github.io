@@ -11,10 +11,11 @@ A versão piloto é o mesmo index.html com três mudanças:
     aberto no mesmo computador.
 Na primeira abertura, carrega a demonstração (lotes, árvores e pesagens fictícios, marcados DEMO).
 
-Saída: Sistema_JSP_Piloto.html, com as pastas fontes/ e manual/img/ ao lado
-(o arquivo precisa delas para as letras e as imagens do manual).
+Saída: Sistema_JSP_Piloto.html, com as pastas fontes/, manual/img/ e icones/ ao lado
+(o arquivo precisa delas para as letras, as imagens do manual e o ícone).
+Com --site, também grava sw.js e manifest.webmanifest, para o piloto poder ser instalado.
 """
-import pathlib, re, shutil, sys
+import json, pathlib, re, shutil, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -38,7 +39,14 @@ saida.mkdir(parents=True, exist_ok=True)
 if "--site" in sys.argv:  # versão publicada no site (jsp-qualidade.github.io/piloto/)
     (saida / "index.html").write_text(s, encoding="utf-8")
     (saida / "Sistema_JSP_Piloto.html").unlink()
-for pasta in ["fontes", "manual/img"]:
+for pasta in ["fontes", "manual/img", "icones"]:
     destino = saida / pasta
     shutil.copytree(RAIZ / pasta, destino, dirs_exist_ok=True)
+if "--site" in sys.argv:
+    # aplicativo instalável do piloto: cópia própria (piloto/sw.js) e nome diferente na tela inicial
+    shutil.copy2(RAIZ / "sw.js", saida / "sw.js")
+    m = json.loads((RAIZ / "manifest.webmanifest").read_text(encoding="utf-8"))
+    m["name"] += " (piloto)"
+    m["short_name"] = "JSP Piloto"
+    (saida / "manifest.webmanifest").write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("Versão piloto gerada em", saida)
