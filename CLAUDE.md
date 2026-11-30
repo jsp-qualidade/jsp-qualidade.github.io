@@ -9,7 +9,7 @@ Trabalho em grupo da disciplina Engenharia da Qualidade (Engenharia de Produçã
 A pedido do professor, o grupo entrega à JSP um sistema web com banco de dados que reúne:
 
 - inspeção por amostragem por atributos (NBR 5426): tamanho do lote → letra-código → amostra, Ac/Re pelo NQA;
-- árvores de falha, que partem do defeito encontrado no fim do processo e voltam etapa por etapa até a origem (nunca usar a palavra "reversa" para descrevê-las);
+- árvores de falha, que partem do defeito encontrado no fim do processo e voltam etapa por etapa até a origem;
 - biblioteca causa/efeito e ação/decisão para os defeitos definidos pela JSP (incluindo rebarba);
 - decisão sobre o lote: aceitar mesmo assim, segregar com inspeção 100% ou rejeitar;
 - pesagem (peso seco e peso úmido) com carta de controle X̄-R e especificação;
@@ -70,7 +70,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 
 - **Nunca** colocar a chave `service_role`/secret do Supabase no HTML, no repositório, num workflow ou num log. O navegador usa só a chave publicável que já está no `index.html`.
 - Não pedir senha do banco, frase do backup ou chave secreta do Turnstile no chat. A chave secreta do Turnstile vai só no painel do Supabase.
-- Não escrever a palavra "reversa".
+- Para as árvores de falha, usar só os termos que já estão no sistema ("árvore de falha", "do fim do processo para o início"); há uma palavra que o Rafael pediu para não usar e que não deve aparecer em nenhum texto.
 - Enviar mudanças direto para a `main` (o GitHub Pages atualiza o link sozinho). Commits com:
   `git -c user.name="Rafael Teixeira" -c user.email="rafaelbt04@users.noreply.github.com" commit ...`
 - Textos em português, com escrita natural (sem vícios de texto de IA).
