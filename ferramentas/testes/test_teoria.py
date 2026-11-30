@@ -96,6 +96,110 @@ def t_cep_manual(pg):
         assert abs(L[k] - v) < 1e-9, (k, L[k], v)
 
 
+# ---------- navegação e módulo NBR 5426 ----------
+def ir(pg, mod, sec=None):
+    pg.evaluate("([m,s])=>{if(s)tsec[m]=s;if(route.p==='teoria'&&route.id===m)pgTeoria();else go('teoria',m)}", [mod, sec])
+    pg.wait_for_timeout(120)
+
+
+def texto(pg, sel="#page"):
+    return pg.evaluate("(s)=>document.querySelector(s).innerText", sel)
+
+
+@teste
+def t_menu_e_rotas(pg):
+    itens = pg.evaluate("()=>[...document.querySelectorAll('#nav .navbtn')].map(b=>b.innerText.trim())")
+    assert "Teoria e Simulações" in itens and not any("Planos NBR" in i for i in itens), itens
+    pg.click('#nav [data-go="teoria"]')
+    igual(pg.evaluate("document.querySelectorAll('.thubc').length"), 3, "cards")
+    pg.click('[data-tm="ppm"]'); pg.wait_for_timeout(150)
+    igual(pg.evaluate("location.hash"), "#teoria/ppm", "hash do módulo")
+    pg.go_back(); pg.wait_for_timeout(300)
+    igual(pg.evaluate("document.querySelectorAll('.thubc').length"), 3, "voltar do navegador")
+    pg.evaluate("location.hash='planos'"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("location.hash"), "#teoria/nbr", "endereço antigo")
+    pg.evaluate("location.hash='teoria/xyz'"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("document.querySelectorAll('.thubc').length"), 3, "id desconhecido")
+    pg.evaluate("location.hash='teoria/constructor'"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("document.querySelectorAll('.thubc').length"), 3, "id herdado do objeto")
+    pg.evaluate("go('painel')"); pg.wait_for_timeout(400)
+    pg.evaluate("()=>{if(!document.querySelector('#verRegras'))abrirComutacao();else document.querySelector('#verRegras').click()}"); pg.wait_for_timeout(300)
+    assert pg.evaluate("location.hash==='#teoria/nbr'&&document.querySelector('#tb_com').open"), "comutação não abriu"
+    pg.reload(); pg.wait_for_timeout(1200)
+    igual(pg.evaluate("location.hash"), "#teoria/nbr", "recarregar")
+
+
+def linhas(t):
+    return [l.strip() for l in t.replace("\t", "\n").split("\n") if l.strip()]
+
+
+@teste
+def t_nbr_conteudo(pg):
+    ir(pg, "nbr", "sim")
+    atual = " ".join(linhas(texto(pg))).lower()
+    ir(pg, "nbr", "formulas")
+    pg.evaluate("()=>document.querySelectorAll('details[data-bl]').forEach(d=>d.open=true)")
+    atual += " " + " ".join(linhas(texto(pg))).lower()
+    abas = {"Simulador", "Tabela 1 · Código literal", "Tabelas 2 a 4 · Planos", "Regras de comutação"}
+    faltam = []
+    for aba, t in REF["nbr"].items():
+        for l in linhas(t):
+            if l in abas or l.startswith("Inspeciona n peças") or l in ("Referência", "Planos de amostragem · NBR 5426"):
+                continue
+            if "Demonstração" in l or "Versão piloto" in l or l.startswith("Os registros marcados") or l == "Remover":
+                continue
+            if l.lower() not in atual:
+                faltam.append((aba, l[:80]))
+    assert not faltam, f"{len(faltam)} linha(s) sumiram: {faltam[:6]}"
+
+
+@teste
+def t_nbr_simulador_reage(pg):
+    ir(pg, "nbr", "sim")
+    for campo, valor in [("#sN", "5000"), ("#sNiv", "III"), ("#sNqa", "12"), ("#sReg", "T")]:
+        if campo == "#sN":
+            pg.fill(campo, valor); pg.dispatch_event(campo, "change")
+        else:
+            pg.select_option(campo, valor)
+        pg.wait_for_timeout(150)
+        ok = pg.evaluate("()=>{const p=samplingPlan(sim.N,sim.nivel,+sim.nqa,sim.reg);return [...document.querySelectorAll('.bigs .v')].map(e=>e.innerText).join()===[p.letter,p.n,p.ac,p.re].join()}")
+        assert ok, f"resultado não acompanhou {campo}={valor}"
+    ir(pg, "nbr", "formulas")
+    pg.evaluate("()=>{const d=document.querySelector('#tb_tab');d.open=true}"); pg.wait_for_timeout(100)
+    pg.click('[data-sreg="R"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate("sim.reg==='R'&&document.querySelector('#tb_tab').open"), "seletor de regime não manteve o bloco aberto"
+
+
+@teste
+def t_nbr_veredito(pg):
+    ir(pg, "nbr", "sim")
+    igual(pg.evaluate("()=>[...document.querySelectorAll('.bigs .v')].map(e=>e.innerText)"), ["H", "50", "1", "2"], "plano padrão")
+    for d, trecho in [("0", "Aceitar o lote"), ("1", "Aceitar o lote"), ("2", "Rejeitar o lote"), ("50", "Rejeitar o lote")]:
+        pg.fill("#sD", d); v = texto(pg, "#nbrVer")
+        assert trecho in v, (d, v)
+    for d in ["51", "-1", "1.5", "abc"]:
+        pg.fill("#sD", d)
+        assert pg.evaluate("!document.querySelector('#nbrVer .verdict')&&!!document.querySelector('#nbrVer .terro')"), f"d={d} deveria ser recusado"
+    pg.fill("#sD", "40"); pg.fill("#sN", "2"); pg.dispatch_event("#sN", "change"); pg.wait_for_timeout(200)
+    assert pg.evaluate("!document.querySelector('#nbrVer .verdict')&&!!document.querySelector('#nbrVer .terro')"), "d maior que n depois de mudar o lote"
+    r = pg.evaluate("""()=>{const out=[];for(const N of [2,3,5,8,13])for(let q=0;q<16;q++)for(const reg of ["N","T","R"]){const p=samplingPlan(N,"II",q,reg);
+      for(let d=0;d<=p.n;d++){const v=nbrVeredito(String(d),p);const h=nbrRegua(p,v);if(!v.ok||v.res!==resultadoAmostra(d,p)||!h.includes("d = "+d+"</em>"))out.push([N,q,reg,d])}}return out.slice(0,5)}""")
+    igual(r, [], "amostra pequena ou igual ao lote")
+    pg.fill("#sN", "500"); pg.dispatch_event("#sN", "change"); pg.wait_for_timeout(150)
+    achou = pg.evaluate("""()=>{for(const N of [500,800,1200,3200,10000])for(let q=0;q<16;q++){const p=samplingPlan(N,"II",q,"R");if(p.re>p.ac+1){Object.assign(sim,{N:String(N),nivel:"II",nqa:String(q),reg:"R",d:String(p.ac+1)});pgTeoria();return document.querySelector('#nbrVer').innerText}}}""")
+    assert "voltar à inspeção normal" in achou, achou
+
+
+@teste
+def t_nbr_exemplo(pg):
+    ir(pg, "nbr", "exemplo")
+    tela = pg.evaluate("()=>[...document.querySelectorAll('#nbrCasos tbody tr')].map(r=>[...r.cells].slice(5,9).map(c=>c.innerText.trim()))")
+    certo = pg.evaluate("()=>nbrCasos().map(x=>{const p=samplingPlan(x.c.N,x.c.nivel,x.c.nqa,x.c.reg);return [p.letter,String(p.n),String(p.ac),String(p.re)]})")
+    igual(tela, certo, "tabela do exemplo")
+    igual(tela[0], ["H", "50", "1", "2"], "caso base")
+    assert len(set(pg.evaluate("()=>nbrCasos().map(x=>x.res)"))) > 1, "o exemplo deveria mostrar decisões diferentes"
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
