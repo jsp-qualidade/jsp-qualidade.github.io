@@ -20,6 +20,16 @@ python manual/gerar_capturas.py
 
 Ao mudar uma tela, atualize o tópico correspondente em `MANUAL` e rode o script de novo.
 
+## Teoria e Simulações
+
+Menu **Teoria e Simulações** (Gestor e Administrador): fundamentos, fórmulas, exemplos e simulações da amostragem pela NBR 5426, do PPM e da carta X̄-R. As simulações usam os mesmos cálculos do sistema e não gravam nada.
+
+Testes (precisam do Playwright com Chromium):
+
+```
+python ferramentas/testes/test_teoria.py
+```
+
 ## Instalar no tablet
 
 O site pode ser instalado como aplicativo (`manifest.webmanifest`, ícones em `icones/` e `sw.js`). Na Tela do operador aparece o aviso **Instale o sistema neste aparelho**; no iPad e no iPhone, use Compartilhar › Adicionar à Tela de Início. Instalado, o sistema abre em tela cheia e continua abrindo sem internet.
