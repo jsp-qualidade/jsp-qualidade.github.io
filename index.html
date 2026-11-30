@@ -646,6 +646,9 @@ function samplingPlan(N,level,nqaIdx,reg){
   let n=reg==="R"?N_AT[i]:N_NS[i];const full=n>=N;if(full)n=N;
   return {letter0:L0,letter:LET[i],i0,i,n,ac:c[0],re:c[1],arrow:i!==i0,full,reg};
 }
+// Resultado da amostragem: d ≤ Ac aceita; d ≥ Re rejeita. Só na atenuada existe Ac < d < Re ("AR"):
+// o lote é aceito e a série volta à inspeção normal (NBR 5426, 5.3.4.2).
+const resultadoAmostra=(d,plan)=>d<=plan.ac?"A":d>=plan.re?"R":"AR";
 // Tabela 17 — valores limites para introdução de inspeção atenuada
 const T17=[[20,29,[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181]],[30,49,[null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,3,7,13,22,36,63,105,178,277]],[50,79,[null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,3,7,14,25,40,63,110,181,301]],[80,129,[null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,7,14,24,42,68,105,181,297]],[130,199,[null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,7,13,25,42,72,115,177,301,490]],[200,319,[null,null,null,null,null,null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181,277,471]],[320,499,[null,null,null,null,null,null,null,null,null,0,0,1,4,8,14,24,39,68,113,189]],[500,799,[null,null,null,null,null,null,null,null,0,0,2,3,7,14,25,40,63,110,181]],[800,1249,[null,null,null,null,null,null,null,0,0,2,4,7,14,24,42,68,105,181]],[1250,1999,[null,null,null,null,null,null,0,0,2,4,7,13,24,40,69,110,169]],[2000,3149,[null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181]],[3150,4999,[null,null,null,null,0,0,1,4,8,14,24,38,67,111,186]],[5000,7999,[null,null,null,0,0,2,3,7,14,25,40,63,110,181]],[8000,12499,[null,null,0,0,2,4,7,14,24,42,68,105,181]],[12500,19999,[null,0,0,2,4,7,13,24,40,69,110,169]],[20000,31499,[0,0,2,4,8,14,22,40,68,115,181]],[31500,49999,[0,1,4,8,14,24,38,67,111,186]],[50000,Infinity,[2,3,7,14,25,40,63,110,181,301]]];
 function t17Limit(total,j){const r=T17.find(([a,b])=>total>=a&&total<=b);if(!r)return null;const v=r[2][j];return v==null?null:v}
@@ -1472,8 +1475,9 @@ function pgNova(){
   const pend=pendingTrees();
   let verdict='<div class="verdict wait">Informe o lote e o NQA para gerar o plano.</div>',result=null;
   if(plan){
-    if(dd<=plan.ac){result="A";verdict=`<div class="verdict ok"><span class="big">Aceitar lote</span><span>${dd} peça(s) não conforme(s) ≤ Ac = ${plan.ac}</span></div>`}
-    else if(dd>=plan.re){result="R";verdict=`<div class="verdict nc"><span class="big">Rejeitar lote</span><span>${dd} peça(s) não conforme(s) ≥ Re = ${plan.re}</span></div>`}
+    const rAm=resultadoAmostra(dd,plan);
+    if(rAm==="A"){result="A";verdict=`<div class="verdict ok"><span class="big">Aceitar lote</span><span>${dd} peça(s) não conforme(s) ≤ Ac = ${plan.ac}</span></div>`}
+    else if(rAm==="R"){result="R";verdict=`<div class="verdict nc"><span class="big">Rejeitar lote</span><span>${dd} peça(s) não conforme(s) ≥ Re = ${plan.re}</span></div>`}
     else{result="AR";verdict=`<div class="verdict warn"><span class="big">Aceitar lote</span><span>Ac &lt; d = ${dd} &lt; Re: aceito, mas os próximos lotes voltam ao regime normal (Tabela 4, nota ∆).</span></div>`}
   }
   const prevReap=d.reap?S.inspecoes.find(x=>x.id===d.refId):null;
@@ -1815,6 +1819,7 @@ let OP=null;
 const opTurno=()=>{const h=new Date().getHours();return h>=6&&h<14?"1º":h>=14&&h<22?"2º":"3º"};
 const opNovo=()=>({step:1,ponto:"",productId:"",maquina:"",lote:"",N:"",turno:opTurno(),op:"",molde:"",pecas:[],nc:"",defs:[],confirmado:false,obs:""});
 const opTem=o=>!!(o&&(o.productId||o.lote||o.N||+o.nc||(o.defs||[]).length));
+const faixaAR=p=>p.re-p.ac>2?`De ${p.ac+1} a ${p.re-1}`:`Com ${p.ac+1}`;
 function opSave(){const keep=opTem(OP);setMeta("opRascunho",keep?JSON.parse(JSON.stringify(OP)):null)}
 function opPlan(o){
   const p=prod(o.productId);if(!p||!o.ponto)return {};
@@ -1835,7 +1840,7 @@ function opInstr(x){
   if(c?.status==="concluida")return c.resultado==="A"
     ?{cls:"ok",tit:"Inspeção 100% concluída · lote aceito",txt:`Libere só as ${c.aprov} peças aprovadas. As ${c.reprov} peças reprovadas ficam na gaiola vermelha (FS 342).`}
     :{cls:"nc",tit:"Inspeção 100% concluída · lote rejeitado",txt:`${c.reprov} peças reprovadas em ${c.total}, acima do limite do plano. Mantenha o lote inteiro bloqueado, com a etiqueta vermelha, e siga a orientação do líder de produção.`};
-  return {cls:"ok",tit:"Lote aprovado",txt:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
+  return {cls:"ok",tit:"Lote aprovado",txt:x.result==="AR"?`${x.d} peça(s) não conforme(s): lote aprovado na inspeção atenuada, e a série volta ao regime normal. Separe só essas peças na gaiola vermelha e libere o lote.`:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
 }
 const opChave=x=>(x.disp?.em||"")+"|"+(x.c100?.fim||"");
 const opAviso=x=>{const k=lotStage(x).k;return ["arvore","disp","cem"].includes(k)||(!!(x.disp||x.c100?.fim)&&x.opCiente!==opChave(x))};
@@ -1930,7 +1935,7 @@ function pgOpNova(){
   }
   if(o.step===2&&plan){
     h+=`<div class="opcard"><div class="opsum"><span>Lote ${esc(o.lote)} · ${esc(POINTS[o.ponto].nome)}</span><b>Inspecione ${plan.n} peças</b></div>
-      <div class="optri"><div><small>Inspecionadas</small><b>${plan.n}</b></div><div><small>Conformes</small><b style="color:var(--ok)">${Math.max(0,plan.n-d)}</b></div><div><small>Não conformes</small><b style="color:${d>plan.ac?"var(--nc)":d?"var(--warn)":"var(--ok)"}">${d}</b></div></div>
+      <div class="optri"><div><small>Inspecionadas</small><b>${plan.n}</b></div><div><small>Conformes</small><b style="color:var(--ok)">${Math.max(0,plan.n-d)}</b></div><div><small>Não conformes</small><b style="color:${resultadoAmostra(d,plan)==="R"?"var(--nc)":d?"var(--warn)":"var(--ok)"}">${d}</b></div></div>
       <p class="ophint">Inspecione as ${plan.n} peças. Depois informe quantas peças são não conformes e marque quais defeitos apareceram nelas.</p></div>`;
     h+=`<div class="opcard"><label class="oplab" for="opNc">Quantas peças não conformes?</label><div class="opstep"><button class="opstepb" id="opNcM" aria-label="Uma peça a menos" ${d>0?"":"disabled"}>−</button><input id="opNc" class="opin big" inputmode="numeric" value="${esc(String(o.nc||""))}" placeholder="0"><button class="opstepb" id="opNcP" aria-label="Uma peça a mais" ${d<plan.n?"":"disabled"}>+</button></div><span class="ophint">Uma peça com vários defeitos conta uma vez.</span></div>`;
     if(d>0||o.defs.length)h+=`<div class="opcard"><span class="oplab">Quais defeitos apareceram nessas peças?</span><span class="ophint">Marque todos. Cada defeito marcado abre as perguntas dele.</span>${chipsFalhas(defs,o.defs,"data-opdf")}</div>`;
@@ -1938,8 +1943,8 @@ function pgOpNova(){
     h+=`<label class="opconf ${o.confirmado?"on":""}"><input type="checkbox" id="opConf" ${o.confirmado?"checked":""}><span>Confirmo que inspecionei as <b>${plan.n} peças</b> da amostra, retiradas de forma aleatória do lote.</span></label>`;
   }
   if(o.step===3&&plan){
-    const R=d>plan.ac;
-    h+=`<div class="opres ${R?"nc":"ok"}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${R?opIco.nc:opIco.ok}</svg><b>${R?"Lote reprovado":"Lote aprovado"}</b><span>${d} peça(s) não conforme(s) em ${plan.n}. O limite é ${plan.ac}.</span></div>`;
+    const res=resultadoAmostra(d,plan),R=res==="R";
+    h+=`<div class="opres ${R?"nc":"ok"}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${R?opIco.nc:opIco.ok}</svg><b>${R?"Lote reprovado":"Lote aprovado"}</b><span>${d} peça(s) não conforme(s) em ${plan.n}. ${res==="AR"?`Passou de Ac = ${plan.ac}, mas ficou abaixo de Re = ${plan.re}: na inspeção atenuada o lote é aprovado e a inspeção volta ao regime normal.`:`O limite é ${plan.ac}.`}</span></div>`;
     if(R)h+=`<div class="opinst warn"><div class="opinst-t"><span>Faça agora</span></div><p>Separe o lote e coloque a etiqueta vermelha (FS 342). Não envie. A Qualidade vai decidir o destino do lote.</p></div>`;
     else if(d)h+=`<div class="opinst info"><div class="opinst-t"><span>Faça agora</span></div><p>Separe as ${d} peça(s) não conforme(s) na gaiola vermelha (FS 342). O resto do lote pode seguir.</p></div>`;
     h+=`<div class="opcard"><label class="oplab" for="opObs">Observação (opcional)</label><textarea id="opObs" class="opin" style="height:auto;min-height:84px;padding:10px 12px" placeholder="Ex.: rebarba na lateral, nas peças da cavidade 2.">${esc(o.obs||"")}</textarea></div>`;
@@ -1948,7 +1953,7 @@ function pgOpNova(){
   }
   setPage(h+`</div>`);opBind();
   const bar1=()=>{const P1=opPlan(o),fl=!o.ponto?"Escolha onde está inspecionando":!o.productId?"Escolha o produto":P1.erro?"Produto sem NQA cadastrado":!o.maquina?"Escolha a máquina":!o.lote.trim()?"Informe o nº do lote":!o.turno?"Escolha o turno":!P1.plan?"Informe quantas peças tem o lote":"";
-    const box=$("#opPlanBox");if(box)box.innerHTML=P1.erro?`<div class="opinst nc"><div class="opinst-t"><span>Não é possível inspecionar</span></div><p>${esc(P1.erro)}</p></div>`:P1.plan?`<div class="opplan"><small>O sistema calculou:</small><b>${P1.plan.full?`Inspecione todas as ${P1.plan.n} peças`:`Inspecione ${P1.plan.n} peças`}</b><span>Até ${P1.plan.ac} peça(s) não conforme(s): lote aprovado. A partir de ${P1.plan.re}: lote reprovado.</span><small>Letra ${P1.plan.letter} · nível II · NQA ${NQA[P1.nqa]}%${P1.reg==="T"?" · regime severo":P1.reg==="R"?" · regime atenuado":""}</small></div>`:o.productId&&o.ponto?`<div class="opempty">Digite quantas peças tem o lote para ver quantas inspecionar.</div>`:"";
+    const box=$("#opPlanBox");if(box)box.innerHTML=P1.erro?`<div class="opinst nc"><div class="opinst-t"><span>Não é possível inspecionar</span></div><p>${esc(P1.erro)}</p></div>`:P1.plan?`<div class="opplan"><small>O sistema calculou:</small><b>${P1.plan.full?`Inspecione todas as ${P1.plan.n} peças`:`Inspecione ${P1.plan.n} peças`}</b><span>Até ${P1.plan.ac} peça(s) não conforme(s): lote aprovado. A partir de ${P1.plan.re}: lote reprovado.${P1.plan.re>P1.plan.ac+1?` ${faixaAR(P1.plan)}: lote aprovado, e a inspeção volta ao regime normal.`:""}</span><small>Letra ${P1.plan.letter} · nível II · NQA ${NQA[P1.nqa]}%${P1.reg==="T"?" · regime severo":P1.reg==="R"?" · regime atenuado":""}</small></div>`:o.productId&&o.ponto?`<div class="opempty">Digite quantas peças tem o lote para ver quantas inspecionar.</div>`:"";
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Tudo certo"}</span></div><button class="btn primary" id="opNext" ${fl?"disabled":""}>Começar a inspeção</button>`);
     $("#opBack").onclick=()=>go("operador");$("#opNext").onclick=()=>{if(fl)return;o.step=2;opSave();pgOpNova();window.scrollTo(0,0)}};
   if(o.step===1){bar1();
@@ -1981,7 +1986,7 @@ function pgOpNova(){
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
-  const d=Math.floor(+o.nc)||0,result=d<=plan.ac?"A":"R";
+  const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
   const rec={id:uid(),createdAt:Date.now(),productId:o.productId,produto:p.nome,ponto:o.ponto,data:today(),turno:o.turno,maquina:o.maquina,molde:(o.molde||"").trim(),op:(o.op||"").trim(),lote:o.lote.trim(),inspetor:colab?.nome||user?.email||"Operador",N:+o.N,nivel:"II",nqa:P.nqa,regime:P.reg,letra0:plan.letter0,letra:plan.letter,n:plan.n,ac:plan.ac,re:plan.re,inspecao100:plan.full,
     pecas:[],defeitos:Object.fromEntries(o.defs.map(k=>[k,1])),naoSeg:Object.fromEntries(Object.entries(o.ns||{}).filter(([,v])=>+v>0).map(([k,v])=>[k,+v])),modo:"qtd",d,result,obs:(o.obs||"").trim(),amostraConfirmada:!!o.confirmado,reap:false,refId:null,reacao:{},demo:false,origem:"operador",criadoPor:user?.email||""};
   await persist("inspecoes",rec);await setMeta("lastN|"+rec.productId+"|"+rec.ponto,rec.N);
@@ -3741,7 +3746,7 @@ async function loadDemo(){
     else if((x.pecas||[]).length>pl.n)x.pecas=x.pecas.slice(0,pl.n);
     const d=(x.pecas||[]).length,defeitos={};x.pecas.forEach(pc=>pc.def.forEach(k=>defeitos[k]=(defeitos[k]||0)+1));
     const mudou=novo||x.regime!==rs.reg||x.n!==pl.n||x.ac!==pl.ac||x.re!==pl.re;
-    Object.assign(x,{regime:rs.reg,letra0:pl.letter0,letra:pl.letter,n:pl.n,ac:pl.ac,re:pl.re,inspecao100:pl.full,d,defeitos,result:d<=pl.ac?"A":d>=pl.re?"R":"AR"});
+    Object.assign(x,{regime:rs.reg,letra0:pl.letter0,letra:pl.letter,n:pl.n,ac:pl.ac,re:pl.re,inspecao100:pl.full,d,defeitos,result:resultadoAmostra(d,pl)});
     if(mudou)await persist("inspecoes",x);
   }
   for(const x of novos)if(x.ponto==="MOLD"&&defsNS("MOLD").length&&chance(.35)){x.naoSeg={[defsNS("MOLD")[0].id]:1+rnd(3)};await persist("inspecoes",x)}
