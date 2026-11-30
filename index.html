@@ -2612,10 +2612,10 @@ function nbrConceito(){
   <tr><td><span class="pill brand">Normal</span></td><td>É o ponto de partida de toda série.</td><td>Vai para a severa ou para a atenuada conforme o histórico dos lotes.</td><td>Plano padrão (Tabela 2).</td></tr>
   <tr><td><span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos.</td><td>Volta ao normal com 5 lotes consecutivos aceitos.</td><td>Critério de aceitação mais rigoroso (Tabela 3).</td></tr>
   <tr><td><span class="pill ok">Atenuada</span></td><td>10 lotes aceitos em normal, total de não conformes dentro da Tabela 17, produção regular e aprovação do responsável.</td><td>Lote rejeitado, lote aceito com Ac &lt; d &lt; Re ou produção irregular.</td><td>Amostra menor (Tabela 4).</td></tr></tbody></table></div>
-  <p class="hint">No sistema, o regime é acompanhado por série: produto, ponto de inspeção e NQA.</p></div>`;
+  <p class="hint">No sistema, o regime é acompanhado por série: produto, ponto de inspeção e NQA. A troca entre normal e severa é automática. <b>A passagem para a atenuada não é automática</b>, e a tela de registro usada hoje não tem a opção de aprová-la.</p></div>`;
 }
 function nbrComutacao(){
-  return `<h3>Como o regime muda (NBR 5426, 5.3)</h3><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda o regime sozinho, seguindo as setas.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
+  return `<h3>Como o regime muda (NBR 5426, 5.3)</h3><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda sozinho entre <b>normal</b> e <b>severa</b>. <b>A passagem para a atenuada não é automática</b>: depende de aprovação do responsável, e a tela de registro usada hoje não tem essa opção. O Painel indica quando uma série está elegível.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
      <div class="rglegend"><span><i style="background:var(--ok)"></i><b>Atenuada:</b> qualidade boa e estável, amostra menor (menos inspeção)</span><span><i style="background:var(--brand)"></i><b>Normal:</b> plano padrão</span><span><i style="background:var(--nc)"></i><b>Severa:</b> qualidade piorou, critério mais rigoroso</span></div>
      <div class="grid g2 tcom"><div><h3>Sistema de comutação (5.3)</h3><div class="tw"><table class="t"><tbody>
      <tr><td><span class="pill brand">Normal</span> → <span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos (inspeção original).</td></tr>
@@ -2623,7 +2623,7 @@ function nbrComutacao(){
      <tr><td><span class="pill brand">Normal</span> → <span class="pill ok">Atenuada</span></td><td>10 lotes anteriores aceitos em normal; total de defeituosas ≤ limite da Tabela 17; produção regular; aprovação do responsável.</td></tr>
      <tr><td><span class="pill ok">Atenuada</span> → <span class="pill brand">Normal</span></td><td>Lote rejeitado; lote aceito com Ac &lt; d &lt; Re; produção irregular; ou outras condições adversas.</td></tr>
      <tr><td><span class="pill nc">Severa</span> por 10 lotes</td><td>Interromper a inspeção pela norma até haver melhoria da qualidade (5.4).</td></tr></tbody></table></div>
-     <p class="hint" style="margin-top:10px">O sistema aplica as regras automaticamente para cada série (produto + ponto de inspeção + NQA). Lotes reapresentados não contam (5.3.1, nota do 4.9).</p></div>
+     <p class="hint" style="margin-top:10px">Cada série (produto + ponto de inspeção + NQA) é acompanhada em separado, e lotes reapresentados não contam (5.3.1, nota do 4.9). Numa série em atenuada, o sistema volta sozinho ao normal depois de um lote rejeitado ou com Ac &lt; d &lt; Re. A condição de produção irregular não é registrada, e a interrupção do item 5.4 aparece só como aviso.</p></div>
      <div><h3>Tabela 17 — Limites para introduzir a atenuada</h3><p class="muted small" style="margin-bottom:8px">Total de peças inspecionadas nos últimos 10 lotes × NQA. “*” = amostragem insuficiente.</p><div class="tw" style="max-height:420px"><table class="t t1" style="font-size:11px"><thead><tr><th>Peças</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${T17.map(([a,b,r])=>`<tr><td style="white-space:nowrap">${b===Infinity?"> 50 000":a+"–"+b}</td>${NQA_P.map((_,j)=>`<td>${j<r.length?(r[j]==null?"*":r[j]):""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
 }
 function nbrT1(){
@@ -2653,18 +2653,22 @@ function nbrExemplo(){
   <div class="card"><h2>O que muda quando um parâmetro muda</h2><p class="muted small" style="margin-bottom:10px">Cada linha altera uma única escolha do caso base (em destaque). A última coluna aplica o mesmo resultado da amostra, d = ${NBR_D}.</p><div class="tw"><table class="t" id="nbrCasos"><thead><tr><th>Cenário</th><th>N</th><th>Nível</th><th>NQA</th><th>Regime</th><th>Letra</th><th>n</th><th>Ac</th><th>Re</th><th>Com d = ${NBR_D}</th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.nome}</td><td>${mark(x,"N",x.c.N.toLocaleString("pt-BR"))}</td><td>${mark(x,"nivel",x.c.nivel)}</td><td>${mark(x,"nqa",NQA[x.c.nqa])}</td><td>${mark(x,"reg",REG[x.c.reg])}</td><td>${x.p.letter}</td><td>${x.p.n}</td><td>${x.p.ac}</td><td>${x.p.re}</td><td>${resPill(x.res)}</td></tr>`).join("")}</tbody></table></div>
   <p class="hint">Quando n muda, o mesmo d representa uma proporção diferente da amostra: 2 em 50 não é o mesmo que 2 em 200. Por isso os critérios Ac e Re mudam junto.</p></div>`;
 }
+// o simulador só aceita lote inteiro (samplingPlan não muda)
+const nbrPlano=()=>Number.isInteger(+sim.N)&&+sim.N>=1?samplingPlan(sim.N,sim.nivel,sim.nqa===""?null:+sim.nqa,sim.reg):null;
 function nbrSim(){
-  const plan=samplingPlan(sim.N,sim.nivel,sim.nqa===""?null:+sim.nqa,sim.reg);
+  const plan=nbrPlano();
   return `<div class="split"><div class="card"><h2>Simular um plano</h2><div class="grid g2"><label class="f">Tamanho do lote (N)<input type="number" id="sN" value="${esc(sim.N)}" min="1"></label><label class="f">Nível de inspeção<select id="sNiv">${LEVELS.map(l=>`<option ${l===sim.nivel?"selected":""}>${l}</option>`).join("")}</select></label><label class="f">NQA<select id="sNqa">${NQA_P.map((v,i)=>`<option value="${i}" ${String(i)===String(sim.nqa)?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Regime<select id="sReg">${Object.entries(REG).map(([k,l])=>`<option value="${k}" ${k===sim.reg?"selected":""}>${l}</option>`).join("")}</select></label></div>
     <h3 style="margin:18px 0 8px">Como o sistema chega ao plano</h3><ol class="small" style="padding-left:18px;line-height:1.7;margin:0"><li>Define o NQA e o tamanho do lote N (4.2 e 3.9).</li><li>Escolhe o nível de inspeção — II é o padrão (4.7.1).</li><li>Pela Tabela 1, obtém a letra-código.</li><li>Com a letra e o NQA, lê n, Ac e Re na tabela do regime (2 normal, 3 severa, 4 atenuada). Se cair numa seta, usa o primeiro plano acima/abaixo.</li><li>Inspeciona n peças: d ≤ Ac aceita; d ≥ Re rejeita. Na atenuada, Ac &lt; d &lt; Re aceita e volta ao normal.</li><li>Aplica as regras de comutação a cada novo lote da série.</li></ol></div>
-    <div class="plan"><div class="ph"><b>Resultado</b><span class="pill" style="background:#fff;color:var(--nav)">${REG[sim.reg]} · ${REG_T[sim.reg]}</span></div><div class="pb">${plan?`<div class="bigs"><div><div class="l">Letra</div><div class="v">${plan.letter}</div></div><div><div class="l">Amostra (<span class="sym">n</span>)</div><div class="v">${plan.n}</div></div><div><div class="l">Ac</div><div class="v" style="color:var(--ok)">${plan.ac}</div></div><div><div class="l">Re</div><div class="v" style="color:var(--nc)">${plan.re}</div></div></div><div class="trace">Tabela 1 → letra <b>${plan.letter0}</b>${plan.arrow?`; seta → <b>${plan.letter}</b>`:""}.${plan.full?"<br><b>Amostra ≥ lote: inspeção 100%.</b>":""}<br>Fração amostrada: ${(plan.n/ +sim.N*100).toFixed(1).replace(".",",")}% do lote.</div>`:'<p class="muted">Informe um tamanho de lote válido.</p>'}</div></div></div>
+    <div class="plan"><div class="ph"><b>Resultado</b><span class="pill" style="background:#fff;color:var(--nav)">${REG[sim.reg]} · ${REG_T[sim.reg]}</span></div><div class="pb">${plan?`<div class="bigs"><div><div class="l">Letra</div><div class="v">${plan.letter}</div></div><div><div class="l">Amostra (<span class="sym">n</span>)</div><div class="v">${plan.n}</div></div><div><div class="l">Ac</div><div class="v" style="color:var(--ok)">${plan.ac}</div></div><div><div class="l">Re</div><div class="v" style="color:var(--nc)">${plan.re}</div></div></div><div class="trace">Tabela 1 → letra <b>${plan.letter0}</b>${plan.arrow?`; seta → <b>${plan.letter}</b>`:""}.${plan.full?"<br><b>Amostra ≥ lote: inspeção 100%.</b>":""}<br>Fração amostrada: ${(plan.n/ +sim.N*100).toFixed(1).replace(".",",")}% do lote.</div>`:'<p class="muted">Informe um tamanho de lote válido: um número inteiro, a partir de 1.</p>'}</div></div></div>
     ${plan&&plan.letter!=="—"?`<div class="card"><div class="row tcab"><h2>Do lote à decisão</h2>${seloEx("Simulação: nada é gravado")}</div>${nbrTrilha(plan)}
     <label class="f tdcampo">Peças não conformes encontradas (d)<input id="sD" inputmode="numeric" autocomplete="off" value="${esc(sim.d)}" placeholder="de 0 a ${plan.n}"></label>
     <div id="nbrVer" aria-live="polite">${nbrVerBox(plan)}</div></div>`:plan?`<div class="card"><p class="muted">Com um lote de 1 peça não há amostragem: inspecione a própria peça.</p></div>`:""}`;
 }
 function nbrBind(){
   $$("[data-sreg]").forEach(b=>b.onclick=()=>{sim.reg=b.dataset.sreg;pgTeoria()});
-  const s=(id,k)=>{const el=$("#"+id);if(el)el.onchange=el.oninput=e=>{sim[k]=e.target.value;if(e.type==="change"||id!=="sN")pgTeoria();else{clearTimeout(el._t);el._t=setTimeout(()=>{if(document.activeElement?.id!=="sN")return;pgTeoria();const n=$("#sN");if(!n)return;n.focus();const v=n.value;n.value="";n.value=v},800)}}};
+  // depois do redesenho, o foco volta para o campo em que a pessoa está (ela pode ter clicado em outro antes do "change")
+  const redesenha=()=>setTimeout(()=>{if(route.p!=="teoria"||route.id!=="nbr")return;const id=document.activeElement?.id;pgTeoria();if(id)$("#"+id)?.focus()},0);
+  const s=(id,k)=>{const el=$("#"+id);if(el)el.onchange=el.oninput=e=>{sim[k]=e.target.value;if(e.type==="change"||id!=="sN"){clearTimeout(el._t);redesenha()}else{clearTimeout(el._t);el._t=setTimeout(()=>{if(document.activeElement?.id!=="sN")return;pgTeoria();const n=$("#sN");if(!n)return;n.focus();const v=n.value;n.value="";n.value=v},800)}}};
   s("sN","N");s("sNiv","nivel");s("sNqa","nqa");s("sReg","reg");
   const sd=$("#sD");if(sd)sd.oninput=e=>{sim.d=e.target.value;$("#nbrVer").innerHTML=nbrVerBox(samplingPlan(sim.N,sim.nivel,+sim.nqa,sim.reg))};
 }
@@ -2691,6 +2695,8 @@ function ppmEntrada(totalStr,ncStr){
 const peqTxt=(v,casas)=>v===0?"0":v<0.01?v.toLocaleString("pt-BR",{maximumSignificantDigits:2}):v.toLocaleString("pt-BR",{maximumFractionDigits:casas});
 const ppmTxt=v=>v<10?peqTxt(v,2):ppmFmt(v);
 const pctTxt=v=>peqTxt(v,2)+"%";
+// um resultado parcial nunca é arredondado até o extremo (100%, 1.000.000 PPM ou "1 a cada 1"): ganha casas até mostrar a diferença
+function semExtremo(v,formata,extremo){let t=formata(v);for(let c=1;t===extremo&&c<=12;c++)t=v.toLocaleString("pt-BR",{maximumFractionDigits:c});return t}
 const ppmNum=v=>v.toLocaleString("pt-BR");
 function ppmVisual(r){
   const barra=(w,rot)=>`<div class="pbar" role="img" aria-label="${esc(rot)}"><i style="width:${w}%"></i></div>`;
@@ -2704,8 +2710,12 @@ function ppmVisual(r){
 function ppmResultado(){
   const r=ppmEntrada(ppmSim.t,ppmSim.nc);
   if(!r.ok)return r.vazio?`<p class="muted">${r.msg}</p>`:`<p class="terro" role="alert">${r.msg}</p>`;
-  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${ppmTxt(r.ppm)}</div></div><div><div class="l">Percentual</div><div class="v">${pctTxt(r.pct)}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+peqTxt(r.umEm,r.umEm<10?1:0):"nenhuma"}</div></div></div>
-  <p class="tlead">${r.nc?`Foram ${ppmNum(r.nc)} defeituosa(s) em ${ppmNum(r.t)}. Na mesma proporção, seriam ${ppmTxt(r.ppm)} a cada 1.000.000 de peças.`:`Nenhuma não conforme observada nesta contagem de ${ppmNum(r.t)} peça(s). <b>Isso não garante processo sem defeito:</b> em outra contagem, ou numa maior, elas podem aparecer.`}</p>
+  const parcial=r.nc<r.t,f={
+    ppm:parcial?semExtremo(r.ppm,ppmTxt,"1.000.000"):ppmTxt(r.ppm),
+    pct:parcial?semExtremo(r.pct,v=>peqTxt(v,2),"100")+"%":pctTxt(r.pct),
+    um:!r.nc?"":parcial?semExtremo(r.umEm,v=>peqTxt(v,v<10?1:0),"1"):"1"};
+  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${f.ppm}</div></div><div><div class="l">Percentual</div><div class="v">${f.pct}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+f.um:"nenhuma"}</div></div></div>
+  <p class="tlead">${r.nc?`Foram ${ppmNum(r.nc)} defeituosa(s) em ${ppmNum(r.t)}. Na mesma proporção, seriam ${f.ppm} a cada 1.000.000 de peças.`:`Nenhuma não conforme observada nesta contagem de ${ppmNum(r.t)} peça(s). <b>Isso não garante processo sem defeito:</b> em outra contagem, ou numa maior, elas podem aparecer.`}</p>
   ${ppmVisual(r)}`;
 }
 function ppmConceito(){
@@ -4284,7 +4294,7 @@ function xrExemplo(){
   <h3 style="margin-top:14px">3. Os limites (n = 5)</h3><div class="fxs">${fx(`LSC = ${f(L.lc)} + ${dec(K.A2)} × ${f(L.rlc)} = ${f(L.lsc)}`,"LSC do gráfico X barra: "+f(L.lsc))}${fx(`LIC = ${f(L.lc)} − ${dec(K.A2)} × ${f(L.rlc)} = ${f(L.lic)}`,"LIC do gráfico X barra: "+f(L.lic))}${fx(`LSC<sub>R</sub> = ${dec(K.D4)} × ${f(L.rlc)} = ${f(L.rlsc)} &nbsp;&nbsp; LIC<sub>R</sub> = ${dec(K.D3)} × ${f(L.rlc)} = ${f(L.rlic)}`,"Limites do gráfico R")}</div><p class="hint">As contas usam os valores sem arredondar; a tela mostra 4 casas. Refazendo com os números arredondados, a última casa pode mudar.</p>${xrLimTab(L,f)}
   <details class="tmais"><summary>Ver os 20 subgrupos</summary><div class="tw"><table class="t t1"><thead><tr><th>Subgrupo</th>${[1,2,3,4,5].map(i=>`<th>x${i}</th>`).join("")}<th>X̄</th><th>R</th></tr></thead><tbody>${D.comp.map(s=>`<tr><td>${s.seq}</td>${s.vals.map(v=>`<td>${xrFmt(v,3)}</td>`).join("")}<td><b>${f(s.xb)}</b></td><td>${f(s.R)}</td></tr>`).join("")}</tbody></table></div></details></div>
   <div class="card"><h2>4. Os gráficos e a leitura</h2><h3>Amplitudes (R), o primeiro a olhar</h3>${xrCarta(D.comp,L,"R",f,false,"exemplo fictício")}<h3 style="margin-top:10px">Médias (X̄)</h3>${xrCarta(D.comp,L,"X̄",f,false,"exemplo fictício")}
-  <div class="banner ${D.sinais.length?"nc":"ok"}" style="margin:12px 0 0"><span>${D.sinais.length?`Há ${D.sinais.length} sinal(is). Investigue a causa antes de usar esses limites.`:"Nenhum sinal nos dois gráficos: nesses dados aparece só variação de causas comuns. Isso não diz se os pesos atendem à especificação."}</span></div></div>`;
+  <div class="banner ${D.sinais.length?"nc":"ok"}" style="margin:12px 0 0"><span>${D.sinais.length?`Há ${D.sinais.length} sinal(is). Investigue a causa antes de usar esses limites.`:"Nenhum sinal nos dois gráficos pelas regras aplicadas: não há indício de causa especial nesses dados. Isso não diz se os pesos atendem à especificação."}</span></div></div>`;
 }
 function xrIlustra(r){
   const comp=XR_SINAIS[r].v.map((v,i)=>({r:{id:"i"+i,em:String(i).padStart(3,"0")},seq:i+1,xb:v,R:XR_SL.rlc}));

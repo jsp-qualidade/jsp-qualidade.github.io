@@ -148,6 +148,8 @@ def t_nbr_conteudo(pg):
                 continue
             if "Demonstração" in l or "Versão piloto" in l or l.startswith("Os registros marcados") or l == "Remover":
                 continue
+            if l.startswith("Toda série (produto + ponto + NQA)") or l.startswith("O sistema aplica as regras automaticamente"):
+                continue
             if l.lower() not in atual:
                 faltam.append((aba, l[:80]))
     assert not faltam, f"{len(faltam)} linha(s) sumiram: {faltam[:6]}"
@@ -404,6 +406,51 @@ def t_manual(pg):
     assert "Planos NBR 5426" not in html and "regras da ISO 8258" not in html
 
 
+# ---------- achados da revisão ----------
+@teste
+def t_textos_fieis_ao_codigo(pg):
+    # com 30 lotes aceitos em normal o sistema não muda sozinho para a atenuada: os textos não podem prometer isso
+    r = pg.evaluate("""()=>{const p=S.produtos[0],antes=S.inspecoes;S.inspecoes=Array.from({length:30},(_,i)=>({id:"q"+i,createdAt:i+1,data:"2026-10-01",productId:p.id,ponto:"FL",nqa:10,regime:"N",result:"A",d:0,n:50,N:500}));
+      const rs=regimeState(p.id,"FL",10,null,false);S.inspecoes=antes;return [rs.reg,!!rs.eligibleR?.ok]}""")
+    igual(r, ["N", True], "premissa")
+    ir(pg, "nbr", "formulas"); pg.evaluate("()=>document.querySelectorAll('details[data-bl]').forEach(d=>d.open=true)")
+    t = texto(pg, "#tcorpo")
+    assert "muda o regime sozinho" not in t and "aplica as regras automaticamente" not in t
+    assert "não é automática" in t, "falta a ressalva da atenuada"
+    ir(pg, "nbr", "conceito"); assert "não é automática" in texto(pg, "#tcorpo")
+    ir(pg, "xr", "exemplo")
+    t = texto(pg, "#tcorpo"); assert "só variação de causas comuns" not in t and "pelas regras aplicadas" in t, "exemplo X-R"
+
+
+@teste
+def t_ppm_sem_arredondar_para_o_extremo(pg):
+    for tot, nc in [("100000", "99999"), ("1000000", "999999"), ("1000", "999"), ("1000000000000", "999999999999"), ("3", "2")]:
+        ir(pg, "ppm", "sim"); pg.fill("#ppmT", tot); pg.fill("#ppmNC", nc)
+        v = pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)")
+        assert v[1] != "100%" and v[0] != "1.000.000" and v[2] != "1 a cada 1", (tot, nc, v)
+    pg.fill("#ppmT", "10"); pg.fill("#ppmNC", "10")
+    igual(pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)"), ["1.000.000", "100%", "1 a cada 1"], "tudo defeituoso")
+
+
+@teste
+def t_nbr_lote_inteiro(pg):
+    ir(pg, "nbr", "sim")
+    for n in ["500.5", "8.5", "0", "-3"]:
+        pg.fill("#sN", n); pg.dispatch_event("#sN", "change"); pg.wait_for_timeout(250)
+        t = texto(pg, "#tcorpo")
+        assert not pg.query_selector(".bigs") and not pg.query_selector("#sD") and "null" not in t and "número inteiro" in t, (n, t[-200:])
+
+
+@teste
+def t_nbr_foco_no_d(pg):
+    ir(pg, "nbr", "sim")
+    pg.click("#sN"); pg.fill("#sN", "800")
+    pg.click("#sD"); pg.wait_for_timeout(150)
+    igual(pg.evaluate("document.activeElement.id"), "sD", "foco no campo d")
+    pg.keyboard.type("1"); pg.wait_for_timeout(1200)
+    igual(pg.evaluate("[sim.N,sim.d,document.activeElement.id]"), ["800", "1", "sD"], "valor digitado mantido")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
@@ -418,7 +465,7 @@ if __name__ == "__main__":
                 print("ok   ", t.__name__)
             except Exception as e:
                 falhas += 1
-                print("FALHA", t.__name__, "·", str(e).splitlines()[0][:400])
+                print("FALHA", t.__name__, "·", (str(e).splitlines() or [type(e).__name__])[0][:400])
             finally:
                 pg.context.close()
         nav.close()
