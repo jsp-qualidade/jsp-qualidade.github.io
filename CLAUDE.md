@@ -50,6 +50,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 ## Como o sistema funciona por dentro
 
 - **Teoria e Simulações** (Gestor e Administrador; substituiu "Planos NBR 5426"): rotas `#teoria`, `#teoria/nbr`, `#teoria/ppm`, `#teoria/xr`. Exemplos e simulações usam `samplingPlan`, `resultadoAmostra`, `ppmDe` e `cepCalc` e não gravam nada. Testes em `ferramentas/testes/` (comparam com `referencia.json`, gravado antes de a área existir). Desenho e plano em `docs/superpowers/`.
+- Atenuada: aprovada no Painel (Gestor e Administrador) e gravada no último lote da série (`comutacao`, histórico em `comutacaoHist`); `regimeState` só aceita a aprovação com as condições 5.3.3 atendidas. "Voltar ao normal" grava o motivo. A restrição por perfil é da tela, como a da decisão de disposição: no banco, qualquer colaborador altera a linha do lote (a auditoria registra).
 - Aceite: `resultadoAmostra` é a única regra (A, R ou AR). Até 30/11/2026 a Tela do operador marcava como rejeitado o lote com Ac < d < Re na atenuada; foi corrigido sem alterar lotes já gravados.
 - Perfis: **Inspetor** (Tela do operador), **Gestor** e **Administrador**. O perfil fica na tabela `colaboradores`, que só o Administrador altera.
 - Proteção dos dados: RLS em todas as tabelas, funções de verificação no esquema `private` (`e_colaborador()`, `sessao_ok` exigindo aal2 para quem ativou a verificação em duas etapas), padrão `(select auth.uid())`, grants por coluna, funções `security invoker` sempre que possível.

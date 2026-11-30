@@ -230,7 +230,7 @@ def t_ppm_tela(pg):
     assert "proporção observada" in texto(pg, "#ppmAviso")
     pg.fill("#ppmT", "1200"); pg.fill("#ppmNC", "16")
     r = texto(pg, "#ppmRes"); assert "13.333" in r and "1,33%" in r and "1 a cada 75" in r, r
-    assert "sigma" not in r.lower() and "σ" not in r, r
+    assert "nível sigma" in r.lower() and "3,72" in r, r
     pg.fill("#ppmNC", "0"); assert "não garante processo sem defeito" in texto(pg, "#ppmRes")
     pg.fill("#ppmNC", "1300")
     assert pg.evaluate("!document.querySelector('#ppmRes .bigs')&&!!document.querySelector('#ppmRes .terro')")
@@ -429,7 +429,7 @@ def t_ppm_sem_arredondar_para_o_extremo(pg):
         v = pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)")
         assert v[1] != "100%" and v[0] != "1.000.000" and v[2] != "1 a cada 1", (tot, nc, v)
     pg.fill("#ppmT", "10"); pg.fill("#ppmNC", "10")
-    igual(pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)"), ["1.000.000", "100%", "1 a cada 1"], "tudo defeituoso")
+    igual(pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)"), ["1.000.000", "100%", "1 a cada 1", "0,00"], "tudo defeituoso")
 
 
 @teste
@@ -449,6 +449,116 @@ def t_nbr_foco_no_d(pg):
     igual(pg.evaluate("document.activeElement.id"), "sD", "foco no campo d")
     pg.keyboard.type("1"); pg.wait_for_timeout(1200)
     igual(pg.evaluate("[sim.N,sim.d,document.activeElement.id]"), ["800", "1", "sD"], "valor digitado mantido")
+
+
+# ---------- sigma na calculadora, aviso de demonstração e aprovação da atenuada ----------
+@teste
+def t_ppm_sigma(pg):
+    from statistics import NormalDist
+    ir(pg, "ppm", "sim")
+    v = lambda: pg.evaluate("()=>[...document.querySelectorAll('#ppmRes .bigs .v')].map(e=>e.innerText)")
+    for tot, nc in [(500, 20), (1200, 16), (1000000, 3)]:
+        pg.fill("#ppmT", str(tot)); pg.fill("#ppmNC", str(nc))
+        certo = f"{NormalDist().inv_cdf(1 - nc / tot) + 1.5:.2f}".replace(".", ",")
+        igual(v()[3], certo, f"sigma de {nc}/{tot}")
+        assert "1,5" in texto(pg, "#ppmRes") and "Nível sigma" in texto(pg, "#ppmRes")
+    pg.fill("#ppmT", "10"); pg.fill("#ppmNC", "0")
+    igual(v()[3], "> 6", "sem não conformes")
+    assert "não prova" in texto(pg, "#ppmRes"), "falta a ressalva do > 6"
+
+
+@teste
+def t_demo_remover_no_aviso(pg):
+    real = "({id:'real1',createdAt:1,data:'2026-01-05',productId:S.produtos[0].id,produto:'x',ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'A',d:0,n:50,N:500,ac:3,re:4,defeitos:{},lote:'R1'})"
+    pg.evaluate("async()=>{await loadDemo();await persist('inspecoes'," + real + ")}")
+    pg.evaluate("go('painel')"); pg.wait_for_timeout(500)
+    conta = "()=>['inspecoes','investigacoes','pesagens'].map(k=>S[k].filter(x=>x.demo).length)"
+    assert min(pg.evaluate(conta)) > 0, "premissa"
+    pg.click("#demoBanner button", timeout=3000); pg.wait_for_timeout(2500)
+    igual(pg.evaluate(conta), [0, 0, 0], "demo removida")
+    igual(pg.evaluate("[location.hash,!!document.querySelector('#demoBanner'),S.inspecoes.map(x=>x.id)]"), ["#painel", False, ["real1"]], "fica na tela e mantém o real")
+
+
+@teste
+def t_demo_remover_na_tela_do_registro(pg):
+    pg.evaluate("loadDemo()")
+    pg.evaluate("go('inspecao',S.inspecoes.find(x=>x.demo).id)"); pg.wait_for_timeout(500)
+    pg.click("#demoBanner button", timeout=3000); pg.wait_for_timeout(2500)
+    igual(pg.evaluate("[S.inspecoes.length,!!document.querySelector('#demoBanner')]"), [0, False], "removida sem erro")
+    assert texto(pg).strip(), "tela em branco"
+
+
+SERIE = """async()=>{for(const x of [...S.inspecoes])await delLocal('inspecoes',x.id);const p=S.produtos[0];
+  for(let i=0;i<10;i++)await persist('inspecoes',{id:'q'+i,createdAt:i+1,data:'2026-10-'+String(i+1).padStart(2,'0'),productId:p.id,produto:p.nome,ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'A',d:0,n:50,N:500,ac:3,re:4,defeitos:{},lote:'Q'+i});
+  window.__est=()=>{const r=regimeState(p.id,'FL',10,null,false);return r.reg+(r.eligibleR?.ok?'+eleg':'')};
+  window.__lote=(id,dia,o)=>persist('inspecoes',Object.assign({id,createdAt:100+dia,data:'2026-11-'+String(dia).padStart(2,'0'),productId:p.id,produto:p.nome,ponto:'FL',nqa:10,nivel:'II',regime:'R',result:'A',d:0,n:20,N:500,ac:1,re:4,defeitos:{},lote:id},o||{}));
+  go('painel')}"""
+
+
+def _serie(pg):
+    pg.evaluate(SERIE); pg.wait_for_timeout(500)
+
+
+def _clica(pg, sel, motivo=None):
+    pg.click(sel, timeout=3000); pg.wait_for_timeout(250)
+    if motivo is None:
+        pg.click('#dlgQ [data-q="ok"]', timeout=3000)
+    else:
+        pg.fill("#rsTxt", motivo, timeout=3000); pg.click("#rsOk", timeout=3000)
+    pg.wait_for_timeout(500)
+
+
+@teste
+def t_atenuada_aprovar(pg):
+    _serie(pg)
+    igual(pg.evaluate("__est()"), "N+eleg", "premissa")
+    pg.click("[data-aten]", timeout=3000); pg.wait_for_timeout(250)
+    t = texto(pg, "#dlgQ")
+    for trecho in ["10 lotes", "produção", "regular", "5.3.3"]:
+        assert trecho in t, (trecho, t)
+    pg.click('#dlgQ [data-q="c"]'); pg.wait_for_timeout(300)
+    igual(pg.evaluate("__est()"), "N+eleg", "cancelar não aprova")
+    _clica(pg, "[data-aten]")
+    igual(pg.evaluate("__est()"), "R", "aprovada")
+    igual(pg.evaluate("(()=>{const c=S.inspecoes.find(x=>x.id==='q9').comutacao;return [c.tipo,!!c.em,'por' in c]})()"), ["atenuada", True, True], "registro")
+    assert "Atenuada" in texto(pg) and pg.query_selector("[data-normal]") and not pg.query_selector("[data-aten]")
+    # a Tela do operador passa a usar o plano atenuado
+    igual(pg.evaluate("(()=>{const p=S.produtos[0],o=opPlan({productId:p.id,ponto:'FL',N:'500'});return presetOf(p,'FL').nqa===10?o.reg:'R'})()"), "R", "operador")
+    pg.evaluate("__lote('r1',1)"); igual(pg.evaluate("__est()"), "R", "lote aceito mantém")
+    for res in ["AR", "R"]:
+        pg.evaluate("r=>__lote('r2',2,{result:r,d:r==='R'?5:2})", res)
+        igual(pg.evaluate("__est()"), "N", f"{res} volta ao normal, sem elegibilidade imediata")
+
+
+@teste
+def t_atenuada_cancelar_e_encerrar(pg):
+    _serie(pg)
+    _clica(pg, "[data-aten]")
+    _clica(pg, "[data-normal]", "aprovado por engano")
+    igual(pg.evaluate("__est()"), "N+eleg", "cancelada antes de qualquer lote: continua elegível")
+    _clica(pg, "[data-aten]")
+    pg.evaluate("__lote('r1',1)")
+    pg.evaluate("go('painel')"); pg.wait_for_timeout(400)
+    _clica(pg, "[data-normal]", "produção irregular <b>no molde</b>")
+    igual(pg.evaluate("__est()"), "N", "encerrada: recomeça a contagem")
+    r = pg.evaluate("()=>{const p=S.produtos[0],r=regimeState(p.id,'FL',10,null,false),x=S.inspecoes.find(i=>i.id==='r1');return [r.reason,x.comutacao.motivo,S.inspecoes.find(i=>i.id==='q9').comutacaoHist.length]}")
+    assert "produção irregular" in r[0] and "molde" in r[1] and r[2] == 2, r
+    assert "<b>no molde</b>" in texto(pg), "o motivo digitado precisa aparecer como texto, sem virar HTML"
+
+
+@teste
+def t_atenuada_so_vale_com_as_condicoes(pg):
+    _serie(pg)
+    _clica(pg, "[data-aten]")
+    pg.evaluate("delLocal('inspecoes','q3')")
+    igual(pg.evaluate("__est()"), "N", "excluiu um dos 10: aprovação deixa de valer")
+    _serie(pg)
+    _clica(pg, "[data-aten]")
+    pg.evaluate("persist('inspecoes',{...S.inspecoes.find(x=>x.id==='q5'),id:'z',lote:'Z',createdAt:999,result:'R',d:9})")
+    igual(pg.evaluate("__est()"), "N", "rejeitado com data anterior: aprovação deixa de valer")
+    # aprovação gravada em série que nunca foi elegível é ignorada
+    pg.evaluate("async()=>{for(const x of [...S.inspecoes])await delLocal('inspecoes',x.id);await __lote('so',1,{regime:'N',comutacao:{tipo:'atenuada',em:'2026-11-01',por:''}})}")
+    igual(pg.evaluate("__est()"), "N", "sem elegibilidade")
 
 
 if __name__ == "__main__":

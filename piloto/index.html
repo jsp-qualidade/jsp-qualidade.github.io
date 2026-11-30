@@ -53,7 +53,7 @@ details.card.tbloco{padding:0}.tbloco+.tbloco{margin-top:10px}
 .rgf.a{background:var(--ok-soft);color:var(--ok)}.rgf.m{background:var(--warn-soft);color:var(--warn)}.rgf.r{background:var(--nc-soft);color:var(--nc);flex:1.4}
 .rgf.on{border-color:currentColor}.rgf em{font-style:normal;font-weight:800;font-size:15px;margin-top:4px}
 .terro{color:var(--nc);font-size:13px;margin:6px 0 0}
-.pbigs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.pbigs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}.pbigs .v{overflow-wrap:anywhere}
 .pleg{margin:14px 0 4px}
 .pbar{height:18px;background:var(--line2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--nc)}
@@ -78,7 +78,7 @@ tr.xrn td{background:var(--brand-soft);font-weight:700}
 .xrtw{max-height:420px}
 #xrTab td{padding:4px 5px;vertical-align:middle}#xrTab input{width:100%;min-width:70px;margin:0;padding:6px 8px}
 #xrTab tr.xrbad input{border-color:var(--warn);background:var(--warn-soft)}
-@media (max-width:820px){.teoria .g2,.fx2,.xfluxo,.xdl{grid-template-columns:minmax(0,1fr)}.pbigs{grid-template-columns:1fr}.plog span:nth-of-type(even){display:none}.thub{grid-template-columns:1fr}.trilha{grid-template-columns:repeat(2,minmax(0,1fr))}.trilha li:nth-child(3)::before{display:none}.regua{flex-direction:column}.fx{white-space:normal;font-size:16px}.fxr{margin-left:0;margin-top:4px}.tcom{grid-template-columns:1fr}}
+@media (max-width:820px){.teoria .g2,.fx2,.xfluxo,.xdl{grid-template-columns:minmax(0,1fr)}.pbigs{grid-template-columns:repeat(2,minmax(0,1fr))}.plog span:nth-of-type(even){display:none}.thub{grid-template-columns:1fr}.trilha{grid-template-columns:repeat(2,minmax(0,1fr))}.trilha li:nth-child(3)::before{display:none}.regua{flex-direction:column}.fx{white-space:normal;font-size:16px}.fxr{margin-left:0;margin-top:4px}.tcom{grid-template-columns:1fr}}
 @media print{.tsecs,.tnav{display:none!important}}
 </style>
 <meta name="theme-color" content="#0F2A44">
@@ -527,7 +527,7 @@ table.t th{font-size:12.5px;color:var(--ink2);font-weight:600;background:#F1F3F6
 .top{padding:16px 28px}.top .crumb{font-size:12.5px}
 /* aviso de demonstração: uma linha */
 .demostrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#6B4800;background:#FFF6E2;border:1px solid #F0DDB0;border-radius:8px;padding:6px 12px;margin-bottom:14px}
-.demostrip a{color:#6B4800;font-weight:600;margin-left:auto}
+.demostrip button{color:#6B4800;font:inherit;font-weight:600;margin-left:auto;background:none;border:0;padding:2px 4px;text-decoration:underline;cursor:pointer}
 .demotag{font-weight:700;background:#F5C26B;color:#3D2A00;border-radius:4px;padding:1px 7px;font-size:12px}
 body.opmode .demostrip{font-size:12.5px}
 /* resultado do lote: etiqueta de identificação (faixa colorida com o furo da etiqueta) */
@@ -550,7 +550,7 @@ body.opmode .demostrip{font-size:12.5px}
 .stat{padding:12px 18px}.stat+.stat{border-left:1px solid var(--line2)}
 .stat .l{font-size:12.5px;color:var(--muted)}.stat .v{font-size:20px;font-weight:600;color:var(--ink)}.stat .s{font-size:12px;color:var(--muted)}
 @media (max-width:700px){.stat{padding:10px 10px}.stat .v{font-size:17px}.stat .l,.stat .s{font-size:11.5px;line-height:1.3}
-  .demostrip{display:block;line-height:1.5}.demotag{margin-right:6px}.demostrip a{margin-left:6px}}
+  .demostrip{display:block;line-height:1.5}.demotag{margin-right:6px}.demostrip button{margin-left:6px}}
 /* login: cartão centralizado, sem menu lateral e com o botão dentro do cartão */
 body.loginmode .side{display:none}body.loginmode .app{grid-template-columns:1fr}body.loginmode .top{display:none}
 body.loginmode .page{min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,var(--nav) 0 38%,var(--bg) 38%)}
@@ -1171,28 +1171,60 @@ function regimeState(productId,ponto,nqa,excludeId,comDemo,antesDe){
   if(comDemo===false||(comDemo==null&&lots.some(x=>!x.demo)))lots=lots.filter(x=>!x.demo);
   if(antesDe)lots=lots.filter(x=>byTime(x,antesDe)<0);
   let reg="N",reason="Início da inspeção em regime normal (5.2.1).",win=[],nRun=[],tAcc=0,tCount=0;
+  // 5.3.3 a) e b): 10 lotes seguidos aceitos em normal, com o total de não conformes dentro da Tabela 17
+  const elegivel=()=>{if(nRun.length<10)return null;const last=nRun.slice(-10),sumN=last.reduce((a,x)=>a+x.n,0),sumD=last.reduce((a,x)=>a+x.d,0),lim=t17Limit(sumN,+nqa);return {sumN,sumD,lim,ok:lim!=null&&sumD<=lim}};
   for(const x of lots){
+    passo:{
     const used=x.regime||"N";reg=used;
     if(used==="N"){
       win.push(x.result==="R");if(win.length>5)win.shift();
       if(x.result==="R")nRun=[];else nRun.push(x);
-      if(win.filter(Boolean).length>=2){reg="T";reason="2 lotes rejeitados em 5 consecutivos: passar para severa (5.3.1).";win=[];nRun=[];tAcc=0;tCount=0;continue}
+      if(win.filter(Boolean).length>=2){reg="T";reason="2 lotes rejeitados em 5 consecutivos: passar para severa (5.3.1).";win=[];nRun=[];tAcc=0;tCount=0;break passo}
       reason=`Regime normal. ${win.filter(Boolean).length} rejeição(ões) nos últimos ${win.length} lote(s).`;
     }else if(used==="T"){
       tCount++;tAcc=x.result==="R"?0:tAcc+1;
-      if(tAcc>=5){reg="N";reason="5 lotes consecutivos aceitos em severa: voltar ao normal (5.3.2).";tAcc=0;tCount=0;win=[];nRun=[];continue}
+      if(tAcc>=5){reg="N";reason="5 lotes consecutivos aceitos em severa: voltar ao normal (5.3.2).";tAcc=0;tCount=0;win=[];nRun=[];break passo}
       reason=`Regime severo. ${tAcc} de 5 lotes consecutivos aceitos para voltar ao normal.`;
     }else if(used==="R"){
-      if(x.result==="R"||x.result==="AR"||x.irregular){reg="N";reason=x.result==="R"?"Lote rejeitado em atenuada: voltar ao normal (5.3.4.1).":x.result==="AR"?"Lote aceito com defeitos entre Ac e Re em atenuada: voltar ao normal (5.3.4.2).":"Produção irregular: voltar ao normal (5.3.4.3).";win=[];nRun=[];continue}
+      win=[];nRun=[];
+      if(x.result==="R"||x.result==="AR"||x.irregular){reg="N";reason=x.result==="R"?"Lote rejeitado em atenuada: voltar ao normal (5.3.4.1).":x.result==="AR"?"Lote aceito com defeitos entre Ac e Re em atenuada: voltar ao normal (5.3.4.2).":"Produção irregular: voltar ao normal (5.3.4.3).";break passo}
       reason="Regime atenuado mantido.";
     }
+    }
+    // decisão registrada pelo responsável depois deste lote; a aprovação só vale com as condições ainda atendidas
+    const c=x.comutacao;
+    if(c){const quem=(c.por?" por "+c.por:"")+(c.em?" em "+new Date(c.em).toLocaleDateString("pt-BR"):"");
+      if(c.tipo==="atenuada"&&reg==="N"&&elegivel()?.ok){reg="R";reason=`Inspeção atenuada aprovada${quem} (5.3.3).`}
+      else if(c.tipo==="normal"&&reg==="R"){reg="N";reason=`Volta ao normal registrada${quem}: ${c.motivo} (5.3.4).`;win=[];nRun=[]}}
   }
-  let eligibleR=null;
-  if(reg==="N"&&nRun.length>=10){
-    const last=nRun.slice(-10),sumN=last.reduce((a,x)=>a+x.n,0),sumD=last.reduce((a,x)=>a+x.d,0),lim=t17Limit(sumN,+nqa);
-    eligibleR={sumN,sumD,lim,ok:lim!=null&&sumD<=lim};
-  }
-  return {reg,reason,eligibleR,interrupt:reg==="T"&&tCount>=10,tCount,lots:lots.length};
+  const eligibleR=reg==="N"?elegivel():null;
+  return {reg,reason,eligibleR,interrupt:reg==="T"&&tCount>=10,tCount,lots:lots.length,ultimo:lots.length?lots[lots.length-1].id:null};
+}
+
+// A decisão fica no último lote da série (campo comutacao); as anteriores vão para comutacaoHist
+async function marcarComutacao(id,c){
+  const x=S.inspecoes.find(i=>i.id===id);if(!x)return;
+  if(x.comutacao)x.comutacaoHist=[...(x.comutacaoHist||[]),x.comutacao];
+  x.comutacao={...c,em:new Date().toISOString(),por:decidedBy()};
+  await persist("inspecoes",x);
+}
+const serieNome=(pid,pt,nq)=>`${prod(pid)?.nome||pid} · ${POINTS[pt]?.nome||pt} · NQA ${NQA[nq]}`;
+async function aprovarAtenuada(chave){
+  if(!isGestor())return;
+  const [pid,pt,nq]=chave.split("|"),r=regimeState(pid,pt,nq),e=r.eligibleR;
+  if(!e?.ok){toast("Esta série não está mais elegível para a atenuada.");render();return}
+  if(!await pergunta(`Aprovar a inspeção atenuada?\n\n${serieNome(pid,pt,nq)}\n\nOs últimos 10 lotes em inspeção normal foram aceitos, com ${e.sumD} não conforme(s) em ${e.sumN} peças (limite da Tabela 17: ${e.lim}).\n\nAo aprovar, você confirma que a produção está regular (NBR 5426, 5.3.3). A partir do próximo lote, esta série usa o plano atenuado.`,{botao:"Aprovar"}))return;
+  // confere de novo: um lote pode ter chegado enquanto a janela estava aberta
+  const agora=regimeState(pid,pt,nq);
+  if(!agora.eligibleR?.ok||agora.ultimo!==r.ultimo){toast("A série mudou enquanto a janela estava aberta. Confira e aprove de novo.");render();return}
+  await marcarComutacao(agora.ultimo,{tipo:"atenuada"});toast("Inspeção atenuada aprovada.");render();
+}
+function voltarNormal(chave){
+  if(!isGestor())return;
+  const [pid,pt,nq]=chave.split("|");
+  askReason({titulo:"Voltar a série ao regime normal",texto:serieNome(pid,pt,nq)+". Use quando a produção ficar irregular ou outra condição pedir a volta (NBR 5426, 5.3.4).",botao:"Voltar ao normal",dica:"Ex.: parada de máquina; troca de molde ou de matéria-prima; aprovação feita por engano"},async motivo=>{
+    const r=regimeState(pid,pt,nq);if(r.reg!=="R"){render();return}
+    await marcarComutacao(r.ultimo,{tipo:"normal",motivo});toast("Série de volta ao regime normal.");render()});
 }
 
 /* =========================================================================
@@ -1235,7 +1267,7 @@ function aviso(msg){const {titulo,texto}=partes(msg);return janela({titulo,texto
 function askReason(o,done){
   const dlg=$("#dlg");dlg.className="sheetdlg";
   dlg.innerHTML=`<div class="sheet"><div class="sheet-h"><div><b>${esc(o.titulo)}</b><div class="muted small" style="margin-top:4px">${esc(o.texto)}</div></div><button class="iconbtn" id="rsX" aria-label="Fechar">✕</button></div>
-    <div class="sheet-b" style="padding-bottom:14px"><label class="f">Motivo <span class="req">*</span><textarea id="rsTxt" placeholder="Ex.: lote digitado errado; inspeção duplicada; peça registrada no lote errado"></textarea></label></div>
+    <div class="sheet-b" style="padding-bottom:14px"><label class="f">Motivo <span class="req">*</span><textarea id="rsTxt" placeholder="${esc(o.dica||"Ex.: lote digitado errado; inspeção duplicada; peça registrada no lote errado")}"></textarea></label></div>
     <div class="sheet-f"><span class="small muted">Registrado com seu usuário e a data.</span><div class="row"><button class="btn" id="rsC">Cancelar</button><button class="btn ${o.perigo?"danger":"primary"}" id="rsOk" disabled>${esc(o.botao)}</button></div></div></div>`;
   const t=$("#rsTxt"),ok=$("#rsOk");t.oninput=()=>ok.disabled=t.value.trim().length<5;
   $("#rsX").onclick=$("#rsC").onclick=()=>dlg.close();ok.onclick=()=>{const m=t.value.trim();dlg.close();done(m)};
@@ -1324,7 +1356,7 @@ function render(){
   document.body.classList.toggle("opmode",!!OPR[route.p]||(soOperador()&&route.p==="ajuda"));document.body.classList.remove("loginmode");
   const demo=S.inspecoes.some(x=>x.demo)||S.pesagens.some(x=>x.demo)||S.investigacoes.some(x=>x.demo);
   ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,nova:pgNova,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
-  if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${route.p!=="dados"&&!OPR[route.p]?`<a href="#dados">Remover</a>`:""}</div>`)}
+  if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
   if(cloudState==="offline"&&!$("#offBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="offBanner"><span>${esc(cloudMsg)}</span><button class="btn sm" id="retry">Tentar de novo</button></div>`);$("#retry").onclick=async()=>{if(!sb)await initCloud();else if(user)await checkColab();render()}}
   if(cloudState==="off"&&!$("#cfgBanner")&&route.p!=="dados"){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="cfgBanner"><span><b>Banco compartilhado ainda não configurado.</b> Os registros estão só neste aparelho. Configure em “Dados e configuração”.</span></div>`)}
   if(cloudState==="ok"&&colab?.papel==="admin"&&mfaAtivo===false&&route.p!=="dados"&&!$("#mfaBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="mfaBanner"><span><b>Ative a verificação em duas etapas.</b> Ela é obrigatória para administradores e protege o sistema se a sua senha vazar.</span><button class="btn sm" id="mfaGo">Ativar agora</button></div>`);$("#mfaGo").onclick=()=>go("dados")}
@@ -1504,12 +1536,14 @@ function pgPainel(){
    :`<div class="empty">Ainda não há inspeção 100% concluída${pf.prod?" para este produto":""}.</div>`}</div>`}
   // regimes por série
   const keys=[...new Set(S.inspecoes.filter(x=>!pf.prod||x.productId===pf.prod).map(seriesKey))];
-  h+=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Regime de inspeção por série (produto · ponto · NQA)</h2><button class="lnk" id="verRegras" type="button">Como funciona?</button></div>${keys.length?`<div class="tw"><table class="t"><thead><tr><th>Produto</th><th>Ponto</th><th>NQA</th><th>Lotes</th><th>Próximo regime</th><th>Situação</th></tr></thead><tbody>${keys.map(k=>{const [pid,pt,nq]=k.split("|"),r=regimeState(pid,pt,nq);return `<tr><td>${esc(prod(pid)?.nome||pid)}</td><td>${POINTS[pt]?.nome||pt}</td><td>${NQA[nq]}</td><td>${r.lots}</td><td>${regPill(r.reg)}</td><td class="small">${esc(r.reason)}${r.interrupt?' <span class="pill nc">10 lotes em severa: interromper e tratar a qualidade (5.4)</span>':""}${r.eligibleR?.ok?' <span class="pill ok">Elegível para atenuada</span>':""}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted">Aparece após as primeiras inspeções.</p>'}</div>`;
+  h+=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Regime de inspeção por série (produto · ponto · NQA)</h2><button class="lnk" id="verRegras" type="button">Como funciona?</button></div>${keys.length?`<div class="tw"><table class="t"><thead><tr><th>Produto</th><th>Ponto</th><th>NQA</th><th>Lotes</th><th>Próximo regime</th><th>Situação</th></tr></thead><tbody>${keys.map(k=>{const [pid,pt,nq]=k.split("|"),r=regimeState(pid,pt,nq);return `<tr><td>${esc(prod(pid)?.nome||pid)}</td><td>${POINTS[pt]?.nome||pt}</td><td>${NQA[nq]}</td><td>${r.lots}</td><td>${regPill(r.reg)}</td><td class="small">${esc(r.reason)}${r.interrupt?' <span class="pill nc">10 lotes em severa: interromper e tratar a qualidade (5.4)</span>':""}${r.eligibleR?.ok?' <span class="pill ok">Elegível para atenuada</span>':""}${isGestor()&&r.eligibleR?.ok?` <button type="button" class="btn sm" data-aten="${esc(k)}">Aprovar atenuada</button>`:""}${isGestor()&&r.reg==="R"?` <button type="button" class="btn sm" data-normal="${esc(k)}">Voltar ao normal</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted">Aparece após as primeiras inspeções.</p>'}</div>`;
   setPage(h);
   if($("#goPend"))$("#goPend").onclick=()=>go("arvore",pend[0].id);
   if($("#goOcs"))$("#goOcs").onclick=()=>go("ocorrencias");
   if($("#goLots"))$("#goLots").onclick=()=>{const k=lotStage(pl[0]).k;if(pl.length===1)go(k==="cem"?"cem":"disposicao",pl[0].id);else{filt={q:"",ponto:"",res:"",de:"",ate:"",prod:"",maq:""};filt.res=pl.every(x=>lotStage(x).k==="cem")?"C":pl.every(x=>lotStage(x).k!=="cem")?"P":"";go("inspecoes")}};
   if($("#verRegras"))$("#verRegras").onclick=abrirComutacao;
+  $$("[data-aten]").forEach(b=>b.onclick=()=>aprovarAtenuada(b.dataset.aten));
+  $$("[data-normal]").forEach(b=>b.onclick=()=>voltarNormal(b.dataset.normal));
   if($("#pfD"))$("#pfD").onchange=e=>{pf.dias=e.target.value;pgPainel()};if($("#pfP"))$("#pfP").onchange=e=>{pf.prod=e.target.value;pgPainel()};if($("#pfX"))$("#pfX").onclick=()=>{pf={dias:"",prod:""};pgPainel()};
   if($("#verPed"))$("#verPed").onclick=()=>{cadTab="usuarios";go("cadastros")};
   const reP=()=>{const y=window.scrollY;pgPainel();window.scrollTo(0,y)};
@@ -2612,10 +2646,10 @@ function nbrConceito(){
   <tr><td><span class="pill brand">Normal</span></td><td>É o ponto de partida de toda série.</td><td>Vai para a severa ou para a atenuada conforme o histórico dos lotes.</td><td>Plano padrão (Tabela 2).</td></tr>
   <tr><td><span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos.</td><td>Volta ao normal com 5 lotes consecutivos aceitos.</td><td>Critério de aceitação mais rigoroso (Tabela 3).</td></tr>
   <tr><td><span class="pill ok">Atenuada</span></td><td>10 lotes aceitos em normal, total de não conformes dentro da Tabela 17, produção regular e aprovação do responsável.</td><td>Lote rejeitado, lote aceito com Ac &lt; d &lt; Re ou produção irregular.</td><td>Amostra menor (Tabela 4).</td></tr></tbody></table></div>
-  <p class="hint">No sistema, o regime é acompanhado por série: produto, ponto de inspeção e NQA. A troca entre normal e severa é automática. <b>A passagem para a atenuada não é automática</b>, e a tela de registro usada hoje não tem a opção de aprová-la.</p></div>`;
+  <p class="hint">No sistema, o regime é acompanhado por série: produto, ponto de inspeção e NQA. A troca entre normal e severa é automática. <b>A passagem para a atenuada não é automática</b>: o Gestor ou o Administrador aprova no Painel, na linha da série elegível.</p></div>`;
 }
 function nbrComutacao(){
-  return `<h3>Como o regime muda (NBR 5426, 5.3)</h3><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda sozinho entre <b>normal</b> e <b>severa</b>. <b>A passagem para a atenuada não é automática</b>: depende de aprovação do responsável, e a tela de registro usada hoje não tem essa opção. O Painel indica quando uma série está elegível.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
+  return `<h3>Como o regime muda (NBR 5426, 5.3)</h3><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda sozinho entre <b>normal</b> e <b>severa</b>. <b>A passagem para a atenuada não é automática</b>: quando a série fica elegível, o Gestor ou o Administrador usa <b>Aprovar atenuada</b> no Painel, confirmando que a produção está regular.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
      <div class="rglegend"><span><i style="background:var(--ok)"></i><b>Atenuada:</b> qualidade boa e estável, amostra menor (menos inspeção)</span><span><i style="background:var(--brand)"></i><b>Normal:</b> plano padrão</span><span><i style="background:var(--nc)"></i><b>Severa:</b> qualidade piorou, critério mais rigoroso</span></div>
      <div class="grid g2 tcom"><div><h3>Sistema de comutação (5.3)</h3><div class="tw"><table class="t"><tbody>
      <tr><td><span class="pill brand">Normal</span> → <span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos (inspeção original).</td></tr>
@@ -2623,7 +2657,7 @@ function nbrComutacao(){
      <tr><td><span class="pill brand">Normal</span> → <span class="pill ok">Atenuada</span></td><td>10 lotes anteriores aceitos em normal; total de defeituosas ≤ limite da Tabela 17; produção regular; aprovação do responsável.</td></tr>
      <tr><td><span class="pill ok">Atenuada</span> → <span class="pill brand">Normal</span></td><td>Lote rejeitado; lote aceito com Ac &lt; d &lt; Re; produção irregular; ou outras condições adversas.</td></tr>
      <tr><td><span class="pill nc">Severa</span> por 10 lotes</td><td>Interromper a inspeção pela norma até haver melhoria da qualidade (5.4).</td></tr></tbody></table></div>
-     <p class="hint" style="margin-top:10px">Cada série (produto + ponto de inspeção + NQA) é acompanhada em separado, e lotes reapresentados não contam (5.3.1, nota do 4.9). Numa série em atenuada, o sistema volta sozinho ao normal depois de um lote rejeitado ou com Ac &lt; d &lt; Re. A condição de produção irregular não é registrada, e a interrupção do item 5.4 aparece só como aviso.</p></div>
+     <p class="hint" style="margin-top:10px">Cada série (produto + ponto de inspeção + NQA) é acompanhada em separado, e lotes reapresentados não contam (5.3.1, nota do 4.9). Numa série em atenuada, o sistema volta sozinho ao normal depois de um lote rejeitado ou com Ac &lt; d &lt; Re. Se a produção ficar irregular ou outra condição pedir, o responsável usa <b>Voltar ao normal</b> no Painel e informa o motivo. A aprovação deixa de valer se as condições deixarem de ser atendidas (por exemplo, se um dos 10 lotes for excluído). A interrupção do item 5.4 aparece só como aviso.</p></div>
      <div><h3>Tabela 17 — Limites para introduzir a atenuada</h3><p class="muted small" style="margin-bottom:8px">Total de peças inspecionadas nos últimos 10 lotes × NQA. “*” = amostragem insuficiente.</p><div class="tw" style="max-height:420px"><table class="t t1" style="font-size:11px"><thead><tr><th>Peças</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${T17.map(([a,b,r])=>`<tr><td style="white-space:nowrap">${b===Infinity?"> 50 000":a+"–"+b}</td>${NQA_P.map((_,j)=>`<td>${j<r.length?(r[j]==null?"*":r[j]):""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
 }
 function nbrT1(){
@@ -2713,8 +2747,13 @@ function ppmResultado(){
     ppm:parcial?semExtremo(r.ppm,ppmTxt,"1.000.000"):ppmTxt(r.ppm),
     pct:parcial?semExtremo(r.pct,v=>peqTxt(v,2),"100")+"%":pctTxt(r.pct),
     um:!r.nc?"":parcial?semExtremo(r.umEm,v=>peqTxt(v,v<10?1:0),"1"):"1"};
-  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${f.ppm}</div></div><div><div class="l">Percentual</div><div class="v">${f.pct}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+f.um:"nenhuma"}</div></div></div>
+  const sig=sigmaDe(r.ppm),sigT=sigFmt(sig);
+  const sigConta=r.nc?`<div class="fxs">${fx(`σ = <i>z</i>(1 − ${frac(f.ppm,"1.000.000")}) + 1,5 = <b>${sigT}</b>`,`Nível sigma é igual a z de um menos ${f.ppm} dividido por um milhão, mais um vírgula cinco, igual a ${sigT}`)}</div>`:"";
+  const sigNota=!r.nc?"Com zero não conformes, o sistema mostra “&gt; 6” para qualquer total. Isso não prova que o processo é 6 sigma."
+    :(sig===0?"A conta deu zero ou menos, e o sistema mostra 0. ":"")+"É o mesmo cálculo da inspeção 100% e do Painel, com o deslocamento de 1,5σ (convenção Seis Sigma). Supõe processo estável e distribuição normal.";
+  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${f.ppm}</div></div><div><div class="l">Percentual</div><div class="v">${f.pct}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+f.um:"nenhuma"}</div></div><div><div class="l">Nível sigma</div><div class="v">${esc(sigT)}</div></div></div>
   <p class="tlead">${r.nc?`Foram ${ppmNum(r.nc)} defeituosa(s) em ${ppmNum(r.t)}. Na mesma proporção, seriam ${f.ppm} a cada 1.000.000 de peças.`:`Nenhuma não conforme observada nesta contagem de ${ppmNum(r.t)} peça(s). <b>Isso não garante processo sem defeito:</b> em outra contagem, ou numa maior, elas podem aparecer.`}</p>
+  ${sigConta}<p class="hint">${sigNota}</p>
   ${ppmVisual(r)}`;
 }
 function ppmConceito(){
@@ -2733,7 +2772,7 @@ function ppmFormulas(){
   return `<div class="card"><h2>Fórmula usada pelo sistema</h2><div class="fxs">${fx(`PPM = ${frac("<i>NC</i>","<i>T</i>")} × 1.000.000`,"PPM é igual a NC dividido por T, vezes um milhão")}${fx(`Percentual = ${frac("<i>NC</i>","<i>T</i>")} × 100`,"Percentual é igual a NC dividido por T, vezes cem")}</div>
   ${vars([["NC","peças não conformes (na inspeção 100%, as peças trocadas)"],["T","total de peças inspecionadas ou produzidas; precisa ser maior que zero"],["1.000.000","a base de comparação: um milhão de peças"]])}
   <p class="hint">Relação útil: 1% = 10.000 PPM.</p></div>
-  <div class="card"><h2>Nível sigma, mostrado junto no Painel</h2><div class="fxs">${fx(`σ = <i>z</i>(1 − ${frac("PPM","1.000.000")}) + 1,5`,"Nível sigma é o valor z de um menos PPM dividido por um milhão, mais um vírgula cinco")}</div>
+  <div class="card"><h2>Nível sigma, mostrado junto na calculadora, no lote e no Painel</h2><div class="fxs">${fx(`σ = <i>z</i>(1 − ${frac("PPM","1.000.000")}) + 1,5`,"Nível sigma é o valor z de um menos PPM dividido por um milhão, mais um vírgula cinco")}</div>
   ${vars([["z(p)","valor da distribuição normal padrão que deixa a proporção p abaixo dele"],["1,5","deslocamento adotado pela convenção Seis Sigma. É uma convenção, não uma lei estatística"]])}
   <p class="small" style="margin-top:10px">Valores negativos aparecem como 0. <b>Com zero não conformes, o sistema mostra “&gt; 6” para qualquer total</b>, mesmo com 10 peças. Isso não prova que o processo é 6 sigma. O nível sigma também supõe que a proporção observada representa um processo estável com distribuição normal.</p></div>`;
 }
@@ -2745,7 +2784,7 @@ function ppmExemplo(){
   <p class="hint">A conclusão vale para este lote. Para falar do processo, acompanhe vários lotes ao longo do tempo.</p></div>`;
 }
 function ppmCalc(){
-  return `<div class="card"><div class="row tcab"><h2>Calculadora de PPM</h2>${seloEx("Simulação: nada é gravado")}</div>
+  return `<div class="card"><div class="row tcab"><h2>Calculadora de PPM e nível sigma</h2>${seloEx("Simulação: nada é gravado")}</div>
   <div class="grid g2"><label class="f">Total de peças produzidas ou inspecionadas<input id="ppmT" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.t)}" placeholder="Ex.: 1.200"></label><label class="f">Peças defeituosas<input id="ppmNC" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.nc)}" placeholder="Ex.: 16"></label></div>
   <div id="ppmRes" aria-live="polite">${ppmResultado()}</div></div>
   <div class="banner warn" style="margin-top:14px" id="ppmAviso"><span>O resultado é a <b>proporção observada</b> no total informado. Sozinho, não é previsão do desempenho futuro do processo.</span></div>`;
@@ -2822,10 +2861,7 @@ function pgDados(){
   $$("[data-x]").forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==="I"){go("inspecoes");setTimeout(()=>$("#exI").click(),50)}else if(k==="V"){go("investigacoes");setTimeout(()=>$("#exV").click(),50)}else{go("biblioteca");setTimeout(()=>$("#exB").click(),50)}});
   $("#demoOn").onclick=loadDemo;
   $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
-    for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
-    for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
-    const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
-    if(draft?.demo)draft=null;toast("Dados DEMO removidos.");render()};
+    await removerDemo()};
   $("#wipe").onclick=async()=>{if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
 /* =========================================================================
@@ -3364,7 +3400,8 @@ const MANUAL=[
   "Veja os indicadores {3}: lotes inspecionados, taxa de aceitação e porcentagem de peças não conformes nas amostras.",
   "No <b>Pareto de falhas</b> {4}, as falhas estão em ordem de frequência. Alterne entre <b>Nas inspeções</b> e <b>Nas ocorrências</b>. A frase embaixo diz quanto as 3 primeiras somam: é por elas que vale começar a agir.",
   "Mais abaixo: <b>Resultado por ponto de inspeção</b> e <b>Por máquina</b> (porcentagem de lotes aceitos na inspeção original), <b>Últimos lotes</b>, a carta X̄-R da pesagem, a tabela de PPM e nível sigma das inspeções 100% e o <b>Regime de inspeção</b> de cada série.",
-  "No regime, clique em <b>Como funciona?</b> para ver as regras de troca entre normal, severo e atenuado."
+  "No regime, clique em <b>Como funciona?</b> para ver as regras de troca entre normal, severo e atenuado.",
+  "Quando uma série aparece como <b>Elegível para atenuada</b>, o Gestor ou o Administrador pode usar <b>Aprovar atenuada</b>, depois de conferir que a produção está regular. Para tirar uma série da atenuada, use <b>Voltar ao normal</b> e informe o motivo."
  ],
  campos:[
   {m:"#pfD",n:"Período e Produto",d:"Filtram todo o Painel. Os acumulados de PPM mostram também o período filtrado na última coluna."},
@@ -3378,7 +3415,7 @@ const MANUAL=[
  resultado:"Você sai do Painel sabendo o que decidir hoje e quais falhas atacar primeiro.",
  cuidados:[
   {t:"info",x:"Ocorrências não entram na taxa de aceitação nem no regime. Elas têm o Pareto próprio (Nas ocorrências)."},
-  {t:"info",x:"Dados marcados como DEMO aparecem no Painel quando a demonstração está carregada naquele aparelho. Remova em Dados e configuração antes de analisar números reais."}
+  {t:"info",x:"Dados marcados como DEMO aparecem no Painel quando a demonstração está carregada naquele aparelho. Use <b>Remover</b> no aviso de demonstração antes de analisar números reais."}
  ]},
 
 {id:"carta-xr",mod:"acomp",r:"ga",t:"Interpretar a carta X̄-R",
@@ -3718,20 +3755,20 @@ const MANUAL=[
 
 {id:"teoria_ppm",mod:"cad",r:"ga",t:"Teoria e Simulações: PPM",
  d:"O que significa o PPM do sistema e como calcular.",
- oque:"Módulo com o conceito de PPM, a fórmula usada nas inspeções 100%, um exemplo e uma calculadora.",
+ oque:"Módulo com o conceito de PPM, a fórmula usada nas inspeções 100%, um exemplo e uma calculadora de PPM e nível sigma.",
  serve:"Explicar o indicador do Painel e comparar proporções de lotes de tamanhos diferentes.",
  acesso:"Menu lateral › Teoria e Simulações › PPM · partes por milhão.",
  img:{id:"teoria_ppm",perfil:"g",rota:"teoria/ppm",prep:"ppmCalc",cap:"Calculadora de PPM."},
  passos:[
   "Na seção <b>Calculadora</b>, informe o <b>total de peças</b> {1} e as <b>peças defeituosas</b> {2}. O resultado aparece enquanto você digita.",
-  "Leia o <b>PPM</b>, o percentual e a proporção {3}. As barras e a escala mostram o tamanho dessa proporção."
+  "Leia o <b>PPM</b>, o percentual, a proporção e o <b>nível sigma</b> {3}. Logo abaixo aparecem a conta do nível sigma, as barras e a escala."
  ],
  campos:[
   {m:"#ppmT",n:"Total de peças",d:"Número inteiro, a partir de 1. O ponto pode separar os milhares."},
   {m:"#ppmNC",n:"Peças defeituosas",d:"Número inteiro, de zero até o total. Uma peça com vários defeitos conta uma vez."},
-  {m:".pbigs",n:"Resultado",d:"Proporção observada nessa contagem. Não é previsão do desempenho futuro."}
+  {m:".pbigs",n:"Resultado",d:"Proporção observada nessa contagem e o nível sigma correspondente. Não é previsão do desempenho futuro."}
  ],
- exemplo:"16 não conformes em 1.200 peças: 13.333 PPM, ou 1,33%.",
+ exemplo:"16 não conformes em 1.200 peças: 13.333 PPM, ou 1,33%, com nível sigma 3,72.",
  resultado:"A calculadora não grava nada."},
 
 {id:"teoria_xr",mod:"cad",r:"ga",t:"Teoria e Simulações: carta X̄-R",
@@ -3787,7 +3824,7 @@ const MANUAL=[
   "Em <b>Banco de dados compartilhado</b> {1}, confira a situação, o seu usuário, o total de registros e as alterações a enviar. <b>Sincronizar agora</b> envia e baixa tudo; <b>Sair</b> encerra a sessão.",
   "Em <b>Backup e exportação</b> {2}, <b>Baixar backup (JSON)</b> guarda todo o banco num arquivo. <b>Importar backup</b> mescla um backup, sem duplicar registros. Os botões CSV baixam inspeções, árvores e Biblioteca para o Excel.",
   {r:"a",t:"Em <b>Inspeções excluídas</b> e <b>Registro de auditoria</b>, só para Administrador, veja os tópicos próprios."},
-  "Em <b>Demonstração</b>, <b>Gerar mais um mês de demonstração</b> cria registros fictícios (DEMO) só neste aparelho, para treinar e apresentar. <b>Remover dados DEMO</b> apaga todos eles.",
+  "Em <b>Demonstração</b>, <b>Gerar mais um mês de demonstração</b> cria registros fictícios (DEMO) só neste aparelho, para treinar e apresentar. <b>Remover dados DEMO</b> apaga todos eles. O <b>Remover</b> do aviso de demonstração, no alto das telas, faz o mesmo na hora, sem pedir confirmação.",
   "Em <b>Zona de risco</b>, <b>Limpar dados deste aparelho</b> apaga a cópia local; o banco compartilhado não muda e é baixado de novo.",
   "<b>Configuração técnica (TI)</b> guarda o endereço do banco e a chave pública de acesso. Só mude com orientação da TI."
  ],
@@ -3852,7 +3889,7 @@ const MANUAL=[
   ["Ac e Re","Se d for menor ou igual a Ac, o lote é aceito. Se d for maior ou igual a Re, é rejeitado.","iga"],
   ["NQA","Nível de qualidade aceitável: a porcentagem de peças não conformes que a empresa aceita como média do processo. É definido pela Qualidade ou pelo cliente, não calculado.","iga"],
   ["Nível de inspeção","Define o tamanho da amostra para um mesmo lote. O sistema usa sempre o nível II, o padrão da norma.","ga"],
-  ["Regime","Normal, severo ou atenuado. Muda sozinho: 2 lotes rejeitados em 5 levam ao severo; 5 aceitos seguidos no severo voltam ao normal.","iga"],
+  ["Regime","Normal, severo ou atenuado. Muda sozinho: 2 lotes rejeitados em 5 levam ao severo; 5 aceitos seguidos no severo voltam ao normal. A passagem para o atenuado só acontece com aprovação do Gestor ou do Administrador no Painel.","iga"],
   ["Letra-código","Letra da Tabela 1 da NBR 5426, obtida pelo tamanho do lote e pelo nível.","ga"],
   ["FS 070","Ficha de defeitos da JSP, com as falhas de cada ponto e a coluna “Não segregar”.","iga"],
   ["FS 342","Fluxo de produto não conforme: etiqueta vermelha, gaiola vermelha e segregação.","iga"],
@@ -4015,6 +4052,13 @@ function orientAbrir(){
 
 // Demonstração: lotes fictícios sorteados a partir dos cadastros (produtos, pré-definições e máquinas).
 // Cada clique acrescenta cerca de um mês de histórico, anterior ao que já existe. Fica só neste aparelho.
+// apaga tudo o que é DEMO neste aparelho (botão do aviso e de Dados e configuração)
+async function removerDemo(){
+    for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
+    for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
+    const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
+    if(draft?.demo)draft=null;toast("Dados DEMO removidos.");render()
+}
 async function loadDemo(){
   if(!S.produtos.length){toast("Cadastre um produto antes de gerar a demonstração.");return}
   const b=$("#demoOn");if(b){b.disabled=true;b.textContent="Gerando…"}

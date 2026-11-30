@@ -22,7 +22,9 @@ Ao mudar uma tela, atualize o tópico correspondente em `MANUAL` e rode o script
 
 ## Teoria e Simulações
 
-Menu **Teoria e Simulações** (Gestor e Administrador): fundamentos, fórmulas, exemplos e simulações da amostragem pela NBR 5426, do PPM e da carta X̄-R. As simulações usam os mesmos cálculos do sistema e não gravam nada.
+Menu **Teoria e Simulações** (Gestor e Administrador): fundamentos, fórmulas, exemplos e simulações da amostragem pela NBR 5426, do PPM e da carta X̄-R. As simulações usam os mesmos cálculos do sistema e não gravam nada. A calculadora de PPM mostra também o nível sigma.
+
+**Inspeção atenuada:** quando uma série (produto, ponto e NQA) fica elegível (NBR 5426, 5.3.3), o Gestor ou o Administrador usa **Aprovar atenuada** no Painel. **Voltar ao normal** encerra, com o motivo.
 
 Testes (precisam do Playwright com Chromium):
 
