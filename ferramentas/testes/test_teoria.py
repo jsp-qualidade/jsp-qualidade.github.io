@@ -239,6 +239,112 @@ def t_ppm_tela(pg):
     igual(pg.evaluate("JSON.stringify(S)"), antes, "nada gravado")
 
 
+# ---------- módulo X-R ----------
+AIAG = {2: (1.880, 0, 3.267, 1.128), 3: (1.023, 0, 2.574, 1.693), 4: (.729, 0, 2.282, 2.059), 5: (.577, 0, 2.114, 2.326), 6: (.483, 0, 2.004, 2.534),
+        7: (.419, .076, 1.924, 2.704), 8: (.373, .136, 1.864, 2.847), 9: (.337, .184, 1.816, 2.970), 10: (.308, .223, 1.777, 3.078)}
+
+
+def num(t):
+    return float(t.replace(".", "").replace(",", "."))
+
+
+@teste
+def t_xr_constantes(pg):
+    ir(pg, "xr", "formulas")
+    tela = pg.evaluate("()=>[...document.querySelectorAll('#xrConst tbody tr')].map(r=>[...r.cells].map(c=>c.innerText.trim()))")
+    igual({int(l[0]): tuple(num(v) for v in l[1:]) for l in tela}, {n: tuple(float(v) for v in k) for n, k in AIAG.items()}, "tabela de constantes")
+    igual(pg.evaluate("()=>Object.entries(CEP_K).map(([n,k])=>[+n,k.A2,k.D3,k.D4,k.d2])"), [[n, *k] for n, k in AIAG.items()], "CEP_K")
+
+
+@teste
+def t_xr_exemplo(pg):
+    ir(pg, "xr", "exemplo")
+    G = pg.evaluate("XR_EXEMPLO")
+    certo = limites_independentes(G, .577, 0, 2.114, 2.326)
+    tela = pg.evaluate("()=>[...document.querySelectorAll('#xrLim tbody tr')].map(r=>[...r.cells].slice(1).map(c=>c.innerText.trim()))")
+    esperado = [[certo["lsc"], certo["lc"], certo["lic"]], [certo["rlsc"], certo["rlc"], certo["rlic"]]]
+    for lt, le in zip(tela, esperado):
+        for a, b in zip(lt, le):
+            assert abs(num(a) - b) <= 5.1e-5, (a, b)
+    igual(pg.evaluate("xrExemploDados().sinais.length"), 0, "o exemplo é estável")
+    assert "Nenhum sinal" in texto(pg, "#tcorpo")
+
+
+@teste
+def t_xr_sinais(pg):
+    r = pg.evaluate("()=>Object.keys(XR_SINAIS).map(k=>{const {D}=xrIlustra(+k);return [+k,[...new Set(D.sinais.map(g=>g.carta+g.r))]]})")
+    for regra, achou in r:
+        igual(achou, ["X̄" + str(regra)], f"ilustração {regra}")
+    roda = """(v)=>{const comp=v.map((x,i)=>({r:{id:"b"+i,em:String(i).padStart(3,"0")},seq:i+1,xb:x,R:2}));return cepCalc(comp,CEP_K[5],{limites:XR_SL}).sinais.map(g=>g.r)}"""
+    oito = [10.3, 10.5, 10.2, 10.6, 10.4, 10.7, 10.3, 10.5]
+    igual(pg.evaluate(roda, oito), [], "8 pontos não disparam a regra 2")
+    igual(pg.evaluate(roda, oito + [10.4]), [2], "9 pontos disparam")
+    igual(pg.evaluate(roda, oito[:4] + [10] + oito[4:] + [10.4]), [], "ponto na linha central interrompe")
+    igual(pg.evaluate(roda, [13.0]), [], "ponto exatamente no LSC não está fora")
+    ir(pg, "xr", "sinais")
+    igual(pg.evaluate("document.querySelectorAll('.xsinal svg .cep-pt.sinal').length>=5"), True, "pontos destacados")
+    t = texto(pg, "#tcorpo")
+    for trecho in ["Nelson", "ISO 8258", "ISO 7870-2", "não foi conferido", "escolha do sistema"]:
+        assert trecho in t, trecho
+
+
+@teste
+def t_xr_colar(pg):
+    r = pg.evaluate("t=>xrLer(t,5).map(a=>[a.ok,a.valores])", "\n1,2 1,3;1,4\t1,5 1,6\n\n1 2 3 4 5 6\n1 -2 3 4 5\n1e3 1 1 1 1\n1.5 1 1 1 1\n1 2 3\n")
+    igual([a[0] for a in r], [True, False, False, False, True, False], "validade das linhas")
+    igual(r[0][1], [1.2, 1.3, 1.4, 1.5, 1.6], "vírgula decimal")
+
+
+def linhas_n(pg, k, n=5):
+    return "\n".join(" ".join(str(round(10 + ((i * 7 + j * 3) % 11 - 5) / 20, 2)).replace(".", ",") for j in range(n)) for i in range(k))
+
+
+@teste
+def t_xr_simulacao(pg):
+    antes = pg.evaluate("JSON.stringify(S)")
+    ir(pg, "xr", "sim")
+
+    def colar(t):
+        pg.evaluate("t=>{xrSim={n:5,linhas:[xrLinhaVazia(5)],cola:'',aviso:''};xrAdiciona(t);pgTeoria()}", t)
+
+    colar(linhas_n(pg, 9)); assert "Sem limites ainda" in texto(pg, "#xrOut") and not pg.query_selector("#xrLim")
+    colar(linhas_n(pg, 10)); assert "provisórios" in texto(pg, "#xrOut") and pg.query_selector("#xrLim")
+    colar(linhas_n(pg, 25)); assert "estabelecidos" in texto(pg, "#xrOut")
+    r = pg.evaluate("()=>{const D=xrCalc(xrSim.linhas,5);return {L:D.L,G:D.comp.slice(0,20).map(s=>s.vals)}}")
+    for k, v in limites_independentes(r["G"], .577, 0, 2.114, 2.326).items():
+        assert abs(r["L"][k] - v) < 1e-9, (k, r["L"][k], v)
+    colar("\n".join(["5 5 5 5 5"] * 12)); assert "não há variação" in texto(pg, "#xrOut")
+    igual(pg.evaluate("document.querySelectorAll('#xrOut .cep-pt.sinal').length"), 0, "sem sinais com R zero")
+    colar("\n".join(["0,3 0,3 0,3 0,3 0,3", "0,1 0,1 0,1 0,1 0,1"] * 8)); assert "não há variação" in texto(pg, "#xrOut")
+    # trocar n não apaga o que foi digitado
+    colar(linhas_n(pg, 12))
+    pg.select_option("#xrN", "4"); pg.wait_for_timeout(150)
+    assert pg.evaluate("xrSim.linhas.every(l=>l.filter(Boolean).length===5)&&document.querySelectorAll('#xrTab tr.xrbad').length===12")
+    pg.select_option("#xrN", "5"); pg.wait_for_timeout(150)
+    igual(pg.evaluate("document.querySelectorAll('#xrTab tr.xrbad').length"), 0, "voltando ao n original")
+    # digitar atualiza o resultado e mantém o foco
+    pg.fill('[data-xr="0,0"]', "abc")
+    assert pg.evaluate("document.activeElement.dataset.xr==='0,0'&&document.querySelectorAll('#xrTab tr.xrbad').length===1")
+    colar(linhas_n(pg, 130))
+    igual(pg.evaluate("xrSim.linhas.length"), 100, "máximo de linhas")
+    assert "30 linha(s) não entraram" in texto(pg, "#tcorpo")
+    assert pg.evaluate("document.querySelector('#xrMais').disabled")
+    # carregar exemplo pede confirmação quando há valores
+    pg.click("#xrEx"); pg.wait_for_timeout(200)
+    assert pg.evaluate("!!document.querySelector('#dlgQ[open]')"), "sem confirmação"
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    igual(pg.evaluate("xrSim.linhas.length"), 100, "cancelar mantém")
+    igual(pg.evaluate("JSON.stringify(S)"), antes, "nada gravado")
+
+
+@teste
+def t_xr_pesagem_link(pg):
+    pg.evaluate("go('pesagem')"); pg.wait_for_timeout(400)
+    t = texto(pg); assert "Nelson (1984)" in t and "ISO 8258" in t, "linha Regras"
+    pg.click("#psSinais"); pg.wait_for_timeout(300)
+    assert pg.evaluate("location.hash==='#teoria/xr'&&!!document.querySelector('.xsinal')")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
