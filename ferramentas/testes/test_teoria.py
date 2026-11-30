@@ -389,6 +389,21 @@ def t_inspetor_sem_acesso(pg):
     igual(r, [[True, "operador"]] * 3, "inspetor")
 
 
+# ---------- manual ----------
+@teste
+def t_manual(pg):
+    for tid in ["planos", "teoria_ppm", "teoria_xr", "navegar"]:
+        pg.evaluate("i=>go('ajuda',i)", tid); pg.wait_for_timeout(500)
+        t = texto(pg)
+        assert "Planos NBR 5426" not in t, tid
+        if tid != "navegar":
+            assert "Teoria e Simulações" in t, tid
+            ok = pg.evaluate("()=>{const i=[...document.querySelectorAll('#page img')];i.forEach(x=>x.loading='eager');return Promise.all(i.map(x=>x.decode().then(()=>x.naturalWidth>0,()=>false))).then(r=>r.length>0&&r.every(Boolean))}")
+            assert ok, f"imagem do tópico {tid}"
+    html = (pathlib.Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8")
+    assert "Planos NBR 5426" not in html and "regras da ISO 8258" not in html
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

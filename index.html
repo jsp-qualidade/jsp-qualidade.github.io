@@ -3044,7 +3044,7 @@ const MANUAL=[
  acesso:"Aparece em todas as telas depois de entrar.",
  img:{id:"navegar",perfil:"g",rota:"inspecoes",cap:"Tela Inspeções, com o menu lateral."},
  passos:[
-  "No menu lateral {1}, as telas estão agrupadas por assunto: <b>Operação</b> (Painel, Tela do operador, Inspeções, Ocorrências, Pesagem), <b>Análise</b> (Árvores de falha, Biblioteca causa/efeito), <b>Referência</b> (Cadastros, Planos NBR 5426, Dados e configuração) e, por último, <b>Ajuda</b> (este manual).",
+  "No menu lateral {1}, as telas estão agrupadas por assunto: <b>Operação</b> (Painel, Tela do operador, Inspeções, Ocorrências, Pesagem), <b>Análise</b> (Árvores de falha, Biblioteca causa/efeito), <b>Referência</b> (Cadastros, Teoria e Simulações, Dados e configuração) e, por último, <b>Ajuda</b> (este manual).",
   "Um número vermelho ao lado de um item {2} mostra pendências: em Inspeções, lotes aguardando decisão ou em inspeção 100%; em Ocorrências, ocorrências com análise em aberto; em Árvores de falha, árvores sem preencher; em Cadastros, pedidos de acesso.",
   "No pé do menu {3}, o ponto colorido mostra a situação do banco. Verde: conectado e tudo enviado. Amarelo: sem conexão, modo local ou alterações ainda sendo enviadas.",
   "No alto da área de trabalho ficam o caminho da tela e o título {4}. Nas páginas de detalhe (um lote, uma árvore, um produto) aparece o botão <b>Voltar para …</b>, que leva à tela de onde você veio.",
@@ -3163,7 +3163,7 @@ const MANUAL=[
   "Em <b>Quais defeitos apareceram nessas peças?</b> {11}, toque em todos os defeitos que você viu. Cada defeito marcado abre depois as perguntas da árvore de falha.",
   "Se o ponto tiver defeitos que não separam o lote (cartão “Defeito que não separa o lote”), informe quantas peças tinham esse defeito. Exemplo: rebarba na moldagem. Essas peças continuam no lote e não entram na contagem acima.",
   "Marque a confirmação <b>Confirmo que inspecionei as … peças da amostra</b> {12} e toque em <b>Terminei de inspecionar</b> {13}.",
-  "<b>Passo 3 · Resultado.</b> O sistema mostra <b>Lote aprovado</b> ou <b>Lote reprovado</b> {14} e o que fazer agora.",
+  "<b>Passo 3 · Resultado.</b> O sistema mostra <b>Lote aprovado</b> ou <b>Lote reprovado</b> {14} e o que fazer agora. Quando a série está em inspeção atenuada e a quantidade fica entre Ac e Re, o lote é aprovado e a inspeção volta ao regime normal.",
   "Se quiser, escreva uma <b>Observação</b> {15}, por exemplo onde estava o defeito ou de qual cavidade vieram as peças.",
   "Toque em <b>Registrar inspeção</b> ou, se houver defeitos, em <b>Registrar e responder as perguntas</b> {16}. O sistema grava a inspeção e abre as perguntas do primeiro defeito."
  ],
@@ -3383,7 +3383,7 @@ const MANUAL=[
   "Cada bolinha é um subgrupo. Passe o mouse em cima (ou toque, no celular) para ver o balão {1} com o número do subgrupo, o valor, data, hora e lote, e se é sinal de causa especial.",
   "As linhas <b>LSC</b>, <b>LC</b> e <b>LIC</b> {2} são os limites de controle e a linha central, calculados com os dados do próprio processo. O valor de cada uma aparece ao lado da linha.",
   "As linhas roxas <b>LSE</b> e <b>LIE</b> {3} são a especificação da FTP, fixa, cadastrada no produto. Só aparecem no gráfico das médias.",
-  "Bolinha vermelha é <b>sinal de causa especial</b>: ponto fora dos limites ou uma sequência fora do comum (regras da ISO 8258). Investigue o que mudou no processo naquele horário.",
+  "Bolinha vermelha é <b>sinal de causa especial</b>: ponto fora dos limites ou uma sequência fora do comum (cada regra está explicada em <b>Teoria e Simulações › Carta X̄-R › Sinais</b>). Investigue o que mudou no processo naquele horário.",
   "Para ver a lista de subgrupos, os limites e os sinais em detalhe, use o link <b>Subgrupos, limites e sinais</b>, que abre a tela Pesagem."
  ],
  campos:[
@@ -3686,24 +3686,61 @@ const MANUAL=[
  resultado:"A falha aparece nas listas de inspeção e ocorrência dos pontos marcados e na Biblioteca.",
  cuidados:[{t:"warn",x:"Falha já usada em inspeções ou árvores não pode ser excluída; desative."}]},
 
-{id:"planos",mod:"cad",r:"ga",t:"Planos NBR 5426 e simulador",
- d:"Como o sistema chega ao tamanho da amostra e ao critério.",
- oque:"Tela de consulta com o simulador de planos e as tabelas da NBR 5426: código literal, planos normal, severo e atenuado e regras de comutação.",
- serve:"Explicar a um auditor ou a um colega de onde vem o plano de uma inspeção, e simular o efeito de outro NQA ou tamanho de lote antes de mudar o cadastro.",
- acesso:"Menu lateral › Planos NBR 5426.",
- img:{id:"planos",perfil:"g",rota:"planos",cap:"Simulador de planos."},
+{id:"planos",mod:"cad",r:"ga",t:"Teoria e Simulações: amostragem NBR 5426",
+ d:"Como o sistema chega ao tamanho da amostra, ao critério e à decisão do lote.",
+ oque:"Área de consulta com três módulos: amostragem pela NBR 5426, PPM e carta X̄-R. O módulo da NBR 5426 tem o conceito, a regra de decisão com as tabelas, um exemplo e o simulador de planos.",
+ serve:"Explicar a um auditor ou a um colega de onde vem o plano de uma inspeção, e simular o efeito de outro NQA, tamanho de lote ou resultado antes de mudar o cadastro.",
+ acesso:"Menu lateral › Teoria e Simulações › Plano de amostragem · NBR 5426.",
+ img:{id:"planos",perfil:"g",rota:"teoria/nbr",prep:"nbrSim",cap:"Simulador de planos e decisão do lote."},
  passos:[
-  "Na aba <b>Simulador</b>, digite o <b>Tamanho do lote (N)</b> {1} e escolha nível, NQA e regime.",
+  "Na seção <b>Simulação</b>, digite o <b>Tamanho do lote (N)</b> {1} e escolha nível, NQA e regime.",
   "O quadro <b>Resultado</b> {2} mostra a letra-código, o tamanho da amostra (n), Ac e Re e a fração amostrada.",
-  "As outras abas {3} mostram a Tabela 1, as Tabelas 2 a 4 e as regras de comutação."
+  "Para ver a decisão, preencha <b>Peças não conformes encontradas (d)</b> {3}. A régua e o veredito mostram se o lote é aceito ou rejeitado.",
+  "As outras seções {4} trazem o <b>Conceito</b>, as <b>Fórmulas e tabelas</b> (Tabela 1, Tabelas 2 a 4 e regras de comutação, em blocos que abrem e fecham) e o <b>Exemplo</b>."
  ],
  campos:[
   {m:"#sN",n:"Dados do plano",d:"N, nível, NQA e regime. A inspeção real usa sempre o nível II."},
-  {m:"text=Resultado",n:"Resultado",d:"Plano lido nas tabelas da norma."},
-  {m:".tabs",n:"Abas",d:"Tabelas e regras da norma."}
+  {m:".plan",n:"Resultado",d:"Plano lido nas tabelas da norma."},
+  {m:"#sD",n:"Não conformes (d)",d:"De 0 até o tamanho da amostra. Serve só para a simulação."},
+  {m:".tsecs",n:"Seções",d:"Conceito, fórmulas e tabelas, exemplo e simulação."}
  ],
  exemplo:"Lote de 500 peças, nível II, NQA 1,0, regime normal: letra H, amostra de 50 peças, aceita com até 1 não conforme e rejeita com 2.",
  resultado:"Simular não altera nada no sistema."},
+
+{id:"teoria_ppm",mod:"cad",r:"ga",t:"Teoria e Simulações: PPM",
+ d:"O que significa o PPM do sistema e como calcular.",
+ oque:"Módulo com o conceito de PPM, a fórmula usada nas inspeções 100%, um exemplo e uma calculadora.",
+ serve:"Explicar o indicador do Painel e comparar proporções de lotes de tamanhos diferentes.",
+ acesso:"Menu lateral › Teoria e Simulações › PPM · partes por milhão.",
+ img:{id:"teoria_ppm",perfil:"g",rota:"teoria/ppm",prep:"ppmCalc",cap:"Calculadora de PPM."},
+ passos:[
+  "Na seção <b>Calculadora</b>, informe o <b>total de peças</b> {1} e as <b>peças defeituosas</b> {2}. O resultado aparece enquanto você digita.",
+  "Leia o <b>PPM</b>, o percentual e a proporção {3}. As barras e a escala mostram o tamanho dessa proporção."
+ ],
+ campos:[
+  {m:"#ppmT",n:"Total de peças",d:"Número inteiro, a partir de 1. O ponto pode separar os milhares."},
+  {m:"#ppmNC",n:"Peças defeituosas",d:"Número inteiro, de zero até o total. Uma peça com vários defeitos conta uma vez."},
+  {m:".pbigs",n:"Resultado",d:"Proporção observada nessa contagem. Não é previsão do desempenho futuro."}
+ ],
+ exemplo:"16 não conformes em 1.200 peças: 13.333 PPM, ou 1,33%.",
+ resultado:"A calculadora não grava nada."},
+
+{id:"teoria_xr",mod:"cad",r:"ga",t:"Teoria e Simulações: carta X̄-R",
+ d:"Fundamentos, fórmulas, sinais e uma carta para experimentar.",
+ oque:"Módulo com o conceito da carta de médias e amplitudes, as fórmulas e constantes, um exemplo, os cinco sinais usados pelo sistema e uma simulação.",
+ serve:"Entender por que um ponto foi marcado na Pesagem e testar outros conjuntos de valores sem mexer nos dados reais.",
+ acesso:"Menu lateral › Teoria e Simulações › Gráficos de controle X̄-R. Na tela Pesagem, o link <b>Ver cada regra</b> abre os sinais.",
+ img:{id:"teoria_xr",perfil:"g",rota:"teoria/xr",prep:"xrSinais",cap:"Sinais de instabilidade, com uma ilustração de cada regra."},
+ passos:[
+  "Use a barra de seções {1}: <b>Conceito</b>, <b>Fórmulas</b>, <b>Exemplo</b>, <b>Sinais</b> e <b>Simulação</b>.",
+  "Em <b>Sinais</b>, a tabela {2} mostra em qual gráfico cada regra é aplicada, e cada regra tem uma ilustração.",
+  "Em <b>Simulação</b>, escolha n e digite ou cole os subgrupos. São necessários 10 para ver limites provisórios e 20 para estabelecê-los."
+ ],
+ campos:[
+  {m:".tsecs",n:"Seções",d:"Partes do módulo."},
+  {m:"#xrRegras",n:"Regras",d:"As regras 2 e 3 no gráfico R são uma escolha do sistema."}
+ ],
+ resultado:"A simulação não grava nada e não usa as pesagens registradas."},
 
 /* ---------------- ADMINISTRAÇÃO ---------------- */
 {id:"usuarios",mod:"adm",r:"a",t:"Liberar acessos e gerenciar usuários",

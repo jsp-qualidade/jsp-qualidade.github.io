@@ -97,6 +97,12 @@ async def prep(pg, nome, ids):
         pt = pg.locator('#cepCard .cep-hit[data-sn="1"] .cep-pt').first
         if not await pt.count(): pt = pg.locator('#cepCard .cep-hit .cep-pt').nth(10)
         bb = await pt.bounding_box(); await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); await pg.wait_for_timeout(900)
+    elif nome == "nbrSim":
+        await pg.evaluate('tsec.nbr="sim";sim.d="2";go("teoria","nbr")')
+    elif nome == "ppmCalc":
+        await pg.evaluate('tsec.ppm="sim";ppmSim={t:"1.200",nc:"16"};go("teoria","ppm")')
+    elif nome == "xrSinais":
+        await pg.evaluate('tsec.xr="sinais";go("teoria","xr")')
     elif nome == "loteRej": await pg.evaluate(f'go("inspecao","{ids["rej"]}")')
     elif nome == "decisao": await pg.evaluate(f'dispDraft["{ids["rej"]}"]={{tipo:"aceitar",motivo:"oculto",just:"Rebarba de 4 mm na aba inferior, escondida pelo carpete do porta-malas.",por:""}};go("disposicao","{ids["rej"]}")')
     elif nome == "arvore": await pg.evaluate(f'go("arvore","{ids["arvMulti"]}")')
