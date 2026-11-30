@@ -7,7 +7,80 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>JSP · Inspeção por Amostragem e Análise de Falhas · Piloto</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAHDElEQVR42u2aS2xcVxnHf+dx750Z22PHsd3Edp2krpNARaOmEo8KoiKkRFRCBYkFBVQJlQVihyooq7Ip7Y4FiyIkoMiCBbuUR1lAEKkQSG0aCk2JcNu4sWMncl5+jGfm3nvO+VjcsZ0maRKRNhH0ns3MnfO653e+//+cc+cqERE+wEnzAU8lgBJACaAEUAIoAZQASgAlgBJACaAEUAIoAZQASgAlgBJACeCDlex70UgQQSvF9NwyTzz7Ej73BKXprmqe/c6n6KnFABw6MsevD89w/OR5lpbb5AGS2NDbnTAxUuf73/wo9a6YP750ih8dfBMtGS4IRoFWCoDcB7pqCXt3DfLVA+MM9VcRgU727QEgAig4dXaVI1NNxDVBR0Q6I3cBgKeee4Wf/fZtkIBIQEe1onJbWGjA1OwZvv1oSr0r5thbF3j1RIuQLoLSKB2hTAUQxLUQWeavxxY5+OdpJr/3INu29hCCoLW6PQDWGzMa5TM0geBzqhVNrRIxPb/CT3/zFoQcowFleOyhEXYM12lljpOnG0zNLGJ1ocg4KtqJLHgP41sjDnx8hLMXm/z+b7OsrHqMdsxd7OGHv3qNH3zrAXwQNLcZgIgQELQEAgoXwBrF4koKKLSCEBTGwkBflft2DzB2Rw/VxBTh3YkWpVTRDiAm5r6JzTz+lT0AjI/28swvp0Ba4FNOnF4CwGh9+yTw7g6rabYdO7f1sqXPsNDoIaTLiPM884vjPD15jIrxTGzr59HPjvPFz4xfARQJnFtOmZ5b5uximz+8PA8hQ2lQGPq7k3UfMuoWR4APAgL+Xf5d01rIfaDeVeG5Jz/N05Ov8fLrbVKnC9OQQCtzHDuxxBM//he5DzyyfwLni0iQEAi+xZ+OnOLw0Tm8WFAa8Sm5iVFG8aUDO2/fKmA6pmM62lOKjmkpCKBQWFOE9+7tm5h8ch+rbcfUzBLHpy8w+cIUU7MrWOMQcRw8PM0j+ydQl82kiMYFQBxKCdZEjA338I3P72T/x0YJQdbv5ZYAWFt2fveXkyyuOrZurpC7wE+eP47CFQ1rjbGK7qpl5kyDp35+lPt3DbBrrI/e7oi7huv01xOUamFUTiqKejVa6wGNwhqN6IQH7+3nu1/bi/OCUlBNLCODtSJf+K/c/6YArOlt8oV/c3QmwrcuFKEZHOJzRBlMpc7D+4YwWtFo5Rx6dYVDf19GggMJoDQEh4ScTFeJlePrX7inIy0QbUlTj45jqlXLxJ29V5WguYnB37QEPnHvFs6vnGHRQjvNcLkHYxns7+ahB7bw+Jf3IAKDfRU++eEqM6dXWWrktFKHF4hjzUBfN3t3D/HY5ya4565+APrrCUN9ikTXyYJhx3CdIPKOAatLJHgzSV3v/YCNbNUJzo1rrSDNPI1WTpoH0syhtWagr0JXxa6bpNYKpaCVOhpNVwAIQiWxbOqJqcQby6BWChcCzoVCZ1KU27hLWV8q1weh1Mbv63uBK8vdEAARuW6l/+uzwKWD90EIQchcwPtAmgVy52lnniwPtDNHs+3I8kCae5ptR5p7vBcyV5TJOtdFCBdtbHS2tl9Q69exNesRY7QijjRJbKjEFqMVSWyoxoYkNsSRoZoYksh0yhis0VQSgzGa2Gq0VteUyjsAvH7iAqcWVplbWGX+XJOFi00uLKacX2mz1EhZbTkarYwQDMrEoC1KW5TShakp3QF4IxF0ufJurM7a5qg4U3gk+I6ZZmgVqCURPd2WelfCQE+F/r6YwU01hgdqjAx2cecd3etec4UEggjBC0GK2Xfekzshyzdms5V58tzTTD258zgXaKWeNPfkLpC5zqwHwXshzz25LyIpzRxKK0IQLncepQqvkCAksUZrTWwN1mqsVmijiK0hjjSR1SSd2bdWE1lDLbFEkaaamPVycWSIrMYajdGFZ2mjuTQg1M2+JBVC4Rk+BHIXaLUdzdTRbBdSSTNPK83J8iI/iJDlxeea3KRznI4jjVaKyGriSFNNIpJYU4kNtYqllliqFUtkNUbrYjl+P5dBWTvnrn1XRaiKFKH45qllnn/xJC++Ms/xty+CraK02QhTZGPXhLrk0K6uLQuRq9Qt5CXBg2vxoe2b2Hf/MA/vG+Pu0V6UUhurgVzqZdc2dfVevCa31MiYml3iH2+c559vnGdqdonTZxssNXKUiToDDiCCdPSrlKDQCJ19v6wNUncGrQvNh5yeasTIUBc7x/r4yN2b2TOxmV1jvfR2x+//PuC6D0K4+tOY0+eaTM+vcGJ+mem5ZWYXGiycb7G0mrLazFnNHOI7a7VRVBNLTzWitythaHOV0YEaO0Z7GR/tZfuWbrYOdF3Rz7X6vyUAyoeiJYASQAmgBFACKAGUAEoAJYASQAmgBFACKAGUAEoAJYASQAmgBFAC+N9K/wGdwmZF08QeJgAAAABJRU5ErkJggg=="><link rel="apple-touch-icon" href="icones/icone-apple-180.png">
-<style>@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fontes/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fontes/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fontes/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fontes/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fontes/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fontes/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}/* Teoria e Simulações */
+.teoria .grid>*,.teoria .split>*{min-width:0}
+.hat{position:relative;display:inline-block}.hat::after{content:"^";position:absolute;left:50%;top:-.5em;transform:translateX(-50%);font-size:.75em;line-height:1}
+.tintro{margin:0 0 14px;color:var(--ink2);max-width:70ch}
+.thub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.thubc{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:var(--r);padding:18px}
+.thubc:hover{border-color:var(--brand);background:#FBFDFF}
+.thubc svg{width:100%;max-width:260px;height:auto;margin-bottom:6px}
+.thubc b{font-size:16px;line-height:1.3}.thubc span{color:var(--ink2)}.thubc small{color:var(--muted);margin-top:auto;font-size:12.5px}
+.thubc .d0{fill:var(--line)}.thubc .d1{fill:var(--nc)}.thubc .dl{stroke:var(--muted);stroke-width:1;fill:none}.thubc .dlim{stroke:var(--nc);stroke-width:1.2;stroke-dasharray:4 3;fill:none}.thubc .dserie{stroke:var(--brand);stroke-width:1.8;fill:none}
+.tnav{margin-bottom:6px}.tsecs button{font-size:13.5px}
+.teoria .card+.card,.teoria .card+.tconcs,.teoria .tconcs+.card,.teoria .split+.card,.teoria .grid+.card{margin-top:14px}
+.teoria h3{margin:0 0 6px;font-size:14px}.th2{margin:20px 0 10px;font-size:16px}
+.tlead{margin:0;color:var(--ink2);max-width:78ch;line-height:1.6}
+.tcab{justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.tcab h2{margin:0}
+.tconcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.tconc{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:12px 14px}
+.tconc h3{margin:0 0 4px}.tconc p{margin:0;font-size:13px;color:var(--ink2);line-height:1.55}
+details.card.tbloco{padding:0}.tbloco+.tbloco{margin-top:10px}
+.tbloco>summary{cursor:pointer;padding:14px 18px;font-weight:650}
+.tbloco-c{padding:4px 18px 18px;min-width:0}
+.tcom{margin-top:16px}.tcom>div{min-width:0}
+.fxs{display:grid;gap:8px;margin:12px 0}
+.fx{background:var(--sunk);border-radius:8px;padding:12px 16px;font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.5;overflow-x:auto;white-space:nowrap}
+.fx i{font-style:italic}
+.fxr{font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;font-size:12.5px;font-weight:600;border-radius:20px;padding:3px 10px;margin-left:12px;vertical-align:2px}
+.fxr.ok{background:var(--ok-soft);color:var(--ok)}.fxr.nc{background:var(--nc-soft);color:var(--nc)}.fxr.warn{background:var(--warn-soft);color:var(--warn)}
+.fx .fxr{white-space:normal;display:inline-block}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.frac>span{padding:1px 8px}.frac>span+span{border-top:1.5px solid currentColor}
+.ov{text-decoration:overline;text-decoration-thickness:1.5px;font-style:italic}
+.ov2{font-style:italic;border-top:4px double currentColor;line-height:1;display:inline-block;padding-top:1px}
+.vars{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:13px}
+.vars dt{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:15px}.vars dd{margin:0;color:var(--ink2)}
+.tpassos{margin:0;padding-left:20px;line-height:1.8;color:var(--ink2)}
+.teoria mark{background:var(--warn-soft);color:inherit;font-weight:700;padding:1px 5px;border-radius:4px}
+.trilha{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.trilha li{position:relative;background:var(--sunk);border-radius:8px;padding:10px;text-align:center;display:flex;flex-direction:column}
+.trilha li+li::before{content:"";position:absolute;left:-15px;top:50%;width:8px;height:8px;border-top:2px solid var(--brand);border-right:2px solid var(--brand);transform:translateY(-50%) rotate(45deg)}
+.trilha small,.trilha span{font-size:11.5px;color:var(--muted)}.trilha b{font-size:22px;font-variant-numeric:tabular-nums}
+.tdcampo{max-width:300px}
+.regua{display:flex;gap:3px;margin:10px 0}
+.rgf{flex:1;min-width:0;border-radius:6px;padding:8px 10px;border:2px solid transparent;display:flex;flex-direction:column;font-size:12.5px}
+.rgf.a{background:var(--ok-soft);color:var(--ok)}.rgf.m{background:var(--warn-soft);color:var(--warn)}.rgf.r{background:var(--nc-soft);color:var(--nc);flex:1.4}
+.rgf.on{border-color:currentColor}.rgf em{font-style:normal;font-weight:800;font-size:15px;margin-top:4px}
+.terro{color:var(--nc);font-size:13px;margin:6px 0 0}
+.pbigs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.pleg{margin:14px 0 4px}
+.pbar{height:18px;background:var(--line2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--nc)}
+.pbar i:not([style="width:0%"]){min-width:2px}
+.plog{position:relative;height:42px;margin:6px 28px 0}
+.plog::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}
+.plog span{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.plog span::before{content:"";position:absolute;left:50%;top:-15px;width:1px;height:10px;background:var(--muted)}
+.plog b{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:var(--nc);border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--nc);transform:translateX(-50%);z-index:1}
+.fx2{grid-template-columns:repeat(2,minmax(0,1fr))}.fx2 .fx{margin:0}
+.fx sub{font-size:.65em}
+.xfluxo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.xfluxo>div{background:var(--sunk);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.xfluxo small,.xfluxo span{font-size:12px;color:var(--muted)}.xfluxo b{font-size:18px}
+.xcausa h3{margin-bottom:8px}.xcausa p{margin:0}
+tr.xrn td{background:var(--brand-soft);font-weight:700}
+.tcrit{margin:12px 0 0;padding-left:18px;line-height:1.7}
+.xdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.xdl dt{font-size:12.5px;font-weight:600;color:var(--muted)}.xdl dd{margin:2px 0 0;font-size:13px}
+.tmais{margin-top:14px}.tmais>summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
+.xrbar{align-items:flex-end;gap:10px;margin-bottom:10px;flex-wrap:wrap}.xrbar label{margin:0}.xrbar select{min-width:90px}
+.xrtw{max-height:420px}
+#xrTab td{padding:4px 5px;vertical-align:middle}#xrTab input{width:100%;min-width:70px;margin:0;padding:6px 8px}
+#xrTab tr.xrbad input{border-color:var(--warn);background:var(--warn-soft)}
+@media (max-width:820px){.teoria .g2,.fx2,.xfluxo,.xdl{grid-template-columns:minmax(0,1fr)}.pbigs{grid-template-columns:1fr}.plog span:nth-of-type(even){display:none}.thub{grid-template-columns:1fr}.trilha{grid-template-columns:repeat(2,minmax(0,1fr))}.trilha li:nth-child(3)::before{display:none}.regua{flex-direction:column}.fx{white-space:normal;font-size:16px}.fxr{margin-left:0;margin-top:4px}.tcom{grid-template-columns:1fr}}
+@media print{.tsecs,.tnav{display:none!important}}
+</style>
 <meta name="theme-color" content="#0F2A44">
 <!-- @supabase/supabase-js 2.117.3 (MIT) embutido para funcionar sem depender de CDN -->
 <script>var supabase=(function(e){function t(e,t){var n={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&typeof Object.getOwnPropertySymbols==`function`)for(var i=0,r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(n[r[i]]=e[r[i]]);return n}function n(e,t,n,r){function i(e){return e instanceof n?e:new n(function(t){t(e)})}return new(n||=Promise)(function(n,a){function o(e){try{c(r.next(e))}catch(e){a(e)}}function s(e){try{c(r.throw(e))}catch(e){a(e)}}function c(e){e.done?n(e.value):i(e.value).then(o,s)}c((r=r.apply(e,t||[])).next())})}let r=e=>e?(...t)=>e(...t):(...e)=>fetch(...e);var i=class extends Error{constructor(e,t=`FunctionsError`,n){super(e),this.name=t,this.context=n}toJSON(){return{name:this.name,message:this.message,context:this.context}}},a=class extends i{constructor(e){super(`Failed to send a request to the Edge Function`,`FunctionsFetchError`,e)}},o=class extends i{constructor(e){super(`Relay Error invoking the Edge Function`,`FunctionsRelayError`,e)}},s=class extends i{constructor(e){super(`Edge Function returned a non-2xx status code`,`FunctionsHttpError`,e)}},c;(function(e){e.Any=`any`,e.ApNortheast1=`ap-northeast-1`,e.ApNortheast2=`ap-northeast-2`,e.ApSouth1=`ap-south-1`,e.ApSoutheast1=`ap-southeast-1`,e.ApSoutheast2=`ap-southeast-2`,e.CaCentral1=`ca-central-1`,e.EuCentral1=`eu-central-1`,e.EuWest1=`eu-west-1`,e.EuWest2=`eu-west-2`,e.EuWest3=`eu-west-3`,e.SaEast1=`sa-east-1`,e.UsEast1=`us-east-1`,e.UsWest1=`us-west-1`,e.UsWest2=`us-west-2`})(c||={});var l=class{constructor(e,{headers:t={},customFetch:n,region:i=c.Any}={}){this.url=e,this.headers=t,this.region=i,this.fetch=r(n)}setAuth(e){this.headers.Authorization=`Bearer ${e}`}invoke(e){return n(this,arguments,void 0,function*(e,t={}){var n;let r,i,c;try{let{headers:n,method:l,body:u,signal:d,timeout:f}=t,p={},{region:m}=t;m||=this.region;let h=new URL(`${this.url}/${e}`);m&&m!==`any`&&(p[`x-region`]=m,h.searchParams.set(`forceFunctionRegion`,m));let g,ee=!!n&&Object.keys(n).some(e=>e.toLowerCase()===`content-type`);u&&!ee?typeof Blob<`u`&&u instanceof Blob||u instanceof ArrayBuffer?(p[`Content-Type`]=u.type||`application/octet-stream`,g=u):typeof u==`string`?(p[`Content-Type`]=`text/plain`,g=u):typeof FormData<`u`&&u instanceof FormData?g=u:(p[`Content-Type`]=`application/json`,g=JSON.stringify(u)):g=u&&typeof u!=`string`&&!(typeof Blob<`u`&&u instanceof Blob)&&!(u instanceof ArrayBuffer)&&!(typeof FormData<`u`&&u instanceof FormData)?JSON.stringify(u):u;let te=d;f&&(i=new AbortController,r=setTimeout(()=>i.abort(),f),d?(te=i.signal,c=()=>i.abort(),d.addEventListener(`abort`,c)):te=i.signal);let _=yield this.fetch(h.toString(),{method:l||`POST`,headers:Object.assign(Object.assign(Object.assign({},p),this.headers),n),body:g,signal:te}).catch(e=>{throw new a(e)}),ne=_.headers.get(`x-relay-error`);if(ne&&ne===`true`)throw new o(_);if(!_.ok)throw new s(_);let re=(_.headers.get(`Content-Type`)??`text/plain`).split(`;`)[0].trim().toLowerCase(),ie;return ie=re===`application/json`?yield _.json():re===`application/octet-stream`||re===`application/pdf`?yield _.blob():re===`text/event-stream`?_:re===`multipart/form-data`?yield _.formData():yield _.text(),{data:ie,error:null,response:_}}catch(e){return{data:null,error:e,response:e instanceof s||e instanceof o?e.context:void 0}}finally{r&&clearTimeout(r),c&&((n=t.signal)==null||n.removeEventListener(`abort`,c))}})}},u=class extends Error{constructor(e){super(e.message),this.name=`PostgrestError`,this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};let d=e=>Math.min(1e3*2**e,3e4),f=[520,503],p=[`GET`,`HEAD`,`OPTIONS`];function m(e){"@babel/helpers - typeof";return m=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},m(e)}function h(e,t){if(m(e)!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(m(r)!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}function g(e){var t=h(e,`string`);return m(t)==`symbol`?t:t+``}function ee(e,t,n){return(t=g(t))in e?Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}function te(e,t){var n=Object.keys(e);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),n.push.apply(n,r)}return n}function _(e){for(var t=1;t<arguments.length;t++){var n=arguments[t]==null?{}:arguments[t];t%2?te(Object(n),!0).forEach(function(t){ee(e,t,n[t])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(n)):te(Object(n)).forEach(function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(n,t))})}return e}function ne(e,t){return new Promise(n=>{if(t?.aborted){n();return}let r=setTimeout(()=>{t?.removeEventListener(`abort`,i),n()},e);function i(){clearTimeout(r),n()}t?.addEventListener(`abort`,i)})}function re(e,t,n,r){return!(!r||n>=3||!p.includes(e)||!f.includes(t))}async function ie(e,t,n,r){let i=0;for(;;){let a=_({},n.headers);i>0&&(a[`X-Retry-Count`]=String(i));let o;try{o=await e(t,{method:n.method,headers:a,body:n.body,signal:n.signal})}catch(e){if(e?.name===`AbortError`||e?.code===`ABORT_ERR`||e?.name===`TimeoutError`&&n.signal?.aborted||!p.includes(n.method))throw e;if(r&&i<3){let e=d(i);i++,await ne(e,n.signal);continue}throw e}if(re(n.method,o.status,i,r)){let e=o.headers?.get(`Retry-After`)??null,t=e===null?d(i):Math.max(0,parseInt(e,10)||0)*1e3;await o.text(),i++,await ne(t,n.signal);continue}return o}}var ae=class{constructor(e){this.shouldThrowOnError=!1,this.retryEnabled=!0,this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get(`Accept`)===`text/csv`)throw Error(`stripNulls() cannot be used with csv()`);return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){var n=this;if(this.schema===void 0||([`GET`,`HEAD`].includes(this.method)?this.headers.set(`Accept-Profile`,this.schema):this.headers.set(`Content-Profile`,this.schema)),this.method!==`GET`&&this.method!==`HEAD`&&this.headers.set(`Content-Type`,`application/json`),this.shouldStripNulls){let e=this.headers.get(`Accept`);e===`application/vnd.pgrst.object+json`?this.headers.set(`Accept`,`application/vnd.pgrst.object+json;nulls=stripped`):(!e||e===`application/json`)&&this.headers.set(`Accept`,`application/vnd.pgrst.array+json;nulls=stripped`)}let r=this.fetch,i=(async()=>{let e={};n.headers.forEach((t,n)=>{e[n]=t});let t=await ie(r,n.url.toString(),{method:n.method,headers:e,body:JSON.stringify(n.body,(e,t)=>typeof t==`bigint`?t.toString():t),signal:n.signal},n.retryEnabled);return await n.processResponse(t)})();return this.shouldThrowOnError||(i=i.catch(e=>{let t=``,n=``,r=``,i=e?.cause;if(i){let n=i?.message??``,r=i?.code??``;t=`${e?.name??`FetchError`}: ${e?.message}`,t+=`\n\nCaused by: ${i?.name??`Error`}: ${n}`,r&&(t+=` (${r})`),i?.stack&&(t+=`\n${i.stack}`)}else t=e?.stack??``;let a=this.url.toString().length;return e?.name===`AbortError`||e?.code===`ABORT_ERR`?(r=``,n=`Request was aborted (timeout or manual cancellation)`,a>this.urlLengthLimit&&(n+=`. Note: Your request URL is ${a} characters, which may exceed server limits. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [many IDs])), consider using an RPC function to pass values server-side.`)):(i?.name===`HeadersOverflowError`||i?.code===`UND_ERR_HEADERS_OVERFLOW`)&&(r=``,n=`HTTP headers exceeded server limits (typically 16KB)`,a>this.urlLengthLimit&&(n+=`. Your request URL is ${a} characters. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [200+ IDs])), consider using an RPC function instead.`)),{success:!1,error:{message:`${e?.name??`FetchError`}: ${e?.message}`,details:t,hint:n,code:r},data:null,count:null,status:0,statusText:``}})),i.then(e,t)}async processResponse(e){var t=this;let n=null,r=null,i=null,a=e.status,o=e.statusText;if(e.ok){if(t.method!==`HEAD`){let i=await e.text();if(i!==``)if(t.headers.get(`Accept`)===`text/csv`)r=i;else if(t.headers.get(`Accept`)&&t.headers.get(`Accept`)?.includes(`application/vnd.pgrst.plan+text`))r=i;else try{r=JSON.parse(i)}catch{if(n={message:i},r=null,t.shouldThrowOnError)throw new u({message:i,details:``,hint:``,code:``})}}let s=t.headers.get(`Prefer`)?.match(/count=(exact|planned|estimated)/),c=e.headers.get(`content-range`)?.split(`/`);if(s&&c&&c.length>1&&(i=parseInt(c[1])),t.isMaybeSingle&&Array.isArray(r))if(r.length>1){if(n={code:`PGRST116`,details:`Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:`JSON object requested, multiple (or no) rows returned`},r=null,i=null,a=406,o=`Not Acceptable`,t.shouldThrowOnError)throw new u(_(_({},n),{},{hint:n.hint??``}))}else r=r.length===1?r[0]:null}else{let i=await e.text();try{n=JSON.parse(i),Array.isArray(n)&&e.status===404&&(r=[],n=null,a=200,o=`OK`)}catch{e.status===404&&i===``?(a=204,o=`No Content`):n={message:i}}if(n&&t.shouldThrowOnError)throw new u(n)}return{success:n===null,error:n,data:r,count:i,status:a,statusText:o}}returns(){return this}overrideTypes(){return this}},oe=class extends ae{throwOnError(){return super.throwOnError()}select(e){let t=!1,n=(e??`*`).split(``).map(e=>/\s/.test(e)&&!t?``:(e===`"`&&(t=!t),e)).join(``);return this.url.searchParams.set(`select`,n),this.headers.append(`Prefer`,`return=representation`),this}order(e,{ascending:t=!0,nullsFirst:n,foreignTable:r,referencedTable:i=r}={}){let a=i?`${i}.order`:`order`,o=this.url.searchParams.get(a);return this.url.searchParams.set(a,`${o?`${o},`:``}${e}.${t?`asc`:`desc`}${n===void 0?``:n?`.nullsfirst`:`.nullslast`}`),this}limit(e,{foreignTable:t,referencedTable:n=t}={}){let r=n===void 0?`limit`:`${n}.limit`;return this.url.searchParams.set(r,`${e}`),this}range(e,t,{foreignTable:n,referencedTable:r=n}={}){let i=r===void 0?`offset`:`${r}.offset`,a=r===void 0?`limit`:`${r}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(a,`${t-e+1}`),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.set(`Accept`,`application/vnd.pgrst.object+json`),this}maybeSingle(){return this.isMaybeSingle=!0,this}csv(){return this.headers.set(`Accept`,`text/csv`),this}geojson(){return this.headers.set(`Accept`,`application/geo+json`),this}explain({analyze:e=!1,verbose:t=!1,settings:n=!1,buffers:r=!1,wal:i=!1,format:a=`text`}={}){let o=[e?`analyze`:null,t?`verbose`:null,n?`settings`:null,r?`buffers`:null,i?`wal`:null].filter(Boolean).join(`|`),s=this.headers.get(`Accept`)??`application/json`;return this.headers.set(`Accept`,`application/vnd.pgrst.plan+${a}; for="${s}"; options=${o};`),this}rollback(){return this.headers.append(`Prefer`,`tx=rollback`),this}returns(){return this}maxAffected(e){return this.headers.append(`Prefer`,`handling=strict`),this.headers.append(`Prefer`,`max-affected=${e}`),this}};let se=RegExp(`[,()]`);var ce=class extends oe{throwOnError(){return super.throwOnError()}eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(`,`)}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(`,`)}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(`,`)}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(`,`)}}`),this}regexMatch(e,t){return this.url.searchParams.append(e,`match.${t}`),this}regexIMatch(e,t){return this.url.searchParams.append(e,`imatch.${t}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}isDistinct(e,t){return this.url.searchParams.append(e,`isdistinct.${t}`),this}in(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&se.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`in.(${n})`),this}notIn(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&se.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`not.in.(${n})`),this}contains(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return typeof t==`string`?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(`,`)}}`),this}textSearch(e,t,{config:n,type:r}={}){let i=``;r===`plain`?i=`pl`:r===`phrase`?i=`ph`:r===`websearch`&&(i=`w`);let a=n===void 0?``:`(${n})`;return this.url.searchParams.append(e,`${i}fts${a}.${t}`),this}match(e){return Object.entries(e).filter(([e,t])=>t!==void 0).forEach(([e,t])=>{this.url.searchParams.append(e,`eq.${t}`)}),this}not(e,t,n){return this.url.searchParams.append(e,`not.${t}.${n}`),this}or(e,{foreignTable:t,referencedTable:n=t}={}){let r=n?`${n}.or`:`or`;return this.url.searchParams.append(r,`(${e})`),this}filter(e,t,n){return this.url.searchParams.append(e,`${t}.${n}`),this}},le=class{constructor(e,{headers:t={},schema:n,fetch:r,urlLengthLimit:i=8e3,retry:a}){this.url=e,this.headers=new Headers(t),this.schema=n,this.fetch=r,this.urlLengthLimit=i,this.retry=a}cloneRequestState(){return{url:new URL(this.url.toString()),headers:new Headers(this.headers)}}select(e,t){let{head:n=!1,count:r}=t??{},i=n?`HEAD`:`GET`,a=!1,o=(e??`*`).split(``).map(e=>/\s/.test(e)&&!a?``:(e===`"`&&(a=!a),e)).join(``),{url:s,headers:c}=this.cloneRequestState();return s.searchParams.set(`select`,o),r&&c.append(`Prefer`,`count=${r}`),new ce({method:i,url:s,headers:c,schema:this.schema,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}insert(e,{count:t,defaultToNull:n=!0}={}){let{url:r,headers:i}=this.cloneRequestState();if(t&&i.append(`Prefer`,`count=${t}`),n||i.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);r.searchParams.set(`columns`,e.join(`,`))}}return new ce({method:`POST`,url:r,headers:i,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}upsert(e,{onConflict:t,ignoreDuplicates:n=!1,count:r,defaultToNull:i=!0}={}){let{url:a,headers:o}=this.cloneRequestState();if(o.append(`Prefer`,`resolution=${n?`ignore`:`merge`}-duplicates`),t!==void 0&&a.searchParams.set(`on_conflict`,t),r&&o.append(`Prefer`,`count=${r}`),i||o.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);a.searchParams.set(`columns`,e.join(`,`))}}return new ce({method:`POST`,url:a,headers:o,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}update(e,{count:t}={}){let{url:n,headers:r}=this.cloneRequestState();return t&&r.append(`Prefer`,`count=${t}`),new ce({method:`PATCH`,url:n,headers:r,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}delete({count:e}={}){let{url:t,headers:n}=this.cloneRequestState();return e&&n.append(`Prefer`,`count=${e}`),new ce({method:`DELETE`,url:t,headers:n,schema:this.schema,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};function ue(e,t){try{let t=JSON.parse(e);if(t&&typeof t==`object`&&!Array.isArray(t))return new u({message:String(t.message??e),details:t.details??``,hint:t.hint??``,code:t.code??``})}catch{}return new u({message:e||t,details:``,hint:``,code:``})}function de(e,t,n){let r=e;return{success:!1,error:new u({message:`${r?.name??`FetchError`}: ${r?.message}`,details:``,hint:``,code:``}),data:null,count:null,status:t,statusText:n}}var fe=class e{constructor(e,{headers:t={},schema:n,fetch:r,timeout:i,urlLengthLimit:a=8e3,retry:o}={}){this.url=e,this.headers=new Headers(t),this.schemaName=n,this.urlLengthLimit=a;let s=r??globalThis.fetch;i!==void 0&&i>0?this.fetch=(e,t)=>{let n=new AbortController,r=setTimeout(()=>n.abort(),i),a=t?.signal;if(a){if(a.aborted)return clearTimeout(r),s(e,t);let i=()=>{clearTimeout(r),n.abort()};return a.addEventListener(`abort`,i,{once:!0}),s(e,_(_({},t),{},{signal:n.signal})).finally(()=>{clearTimeout(r),a.removeEventListener(`abort`,i)})}return s(e,_(_({},t),{},{signal:n.signal})).finally(()=>clearTimeout(r))}:this.fetch=s,this.retry=o}from(e){if(!e||typeof e!=`string`||e.trim()===``)throw Error(`Invalid relation name: relation must be a non-empty string.`);return new le(new URL(`${this.url}/${e}`),{headers:new Headers(this.headers),schema:this.schemaName,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}schema(t){return new e(this.url,{headers:this.headers,schema:t,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}async getOpenApiSpec(){var e=this;let t=new Headers(e.headers);t.set(`Accept`,`application/openapi+json`),e.schemaName&&t.set(`Accept-Profile`,e.schemaName);let n={};t.forEach((e,t)=>{n[t]=e});let r=e.fetch??globalThis.fetch,i;try{i=await ie(r,`${e.url}/`,{method:`GET`,headers:n},e.retry??!0)}catch(e){return de(e,0,``)}let a;try{a=await i.text()}catch(e){return de(e,i.status,i.statusText)}if(i.ok)try{return{success:!0,error:null,data:JSON.parse(a),count:null,status:i.status,statusText:i.statusText}}catch{}return{success:!1,error:ue(a,i.statusText),data:null,count:null,status:i.status,statusText:i.statusText}}rpc(e,t={},{head:n=!1,get:r=!1,count:i}={}){let a,o=new URL(`${this.url}/rpc/${e}`),s,c=e=>typeof e==`object`&&!!e&&(!Array.isArray(e)||e.some(c)),l=n&&Object.values(t).some(c);l?(a=`POST`,s=t):n||r?(a=n?`HEAD`:`GET`,Object.entries(t).filter(([e,t])=>t!==void 0).map(([e,t])=>[e,Array.isArray(t)?`{${t.join(`,`)}}`:`${t}`]).forEach(([e,t])=>{o.searchParams.append(e,t)})):(a=`POST`,s=t);let u=new Headers(this.headers);return l?u.set(`Prefer`,i?`count=${i},return=minimal`:`return=minimal`):i&&u.set(`Prefer`,`count=${i}`),new ce({method:a,url:o,headers:u,schema:this.schemaName,body:s,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}},pe=class{constructor(){}static detectEnvironment(){if(typeof WebSocket<`u`)return{type:`native`,wsConstructor:WebSocket};let e=globalThis;if(typeof globalThis<`u`&&e.WebSocket!==void 0)return{type:`native`,wsConstructor:e.WebSocket};let t=typeof global<`u`?global:void 0;if(t&&t.WebSocket!==void 0)return{type:`native`,wsConstructor:t.WebSocket};if(typeof globalThis<`u`&&e.WebSocketPair!==void 0&&globalThis.WebSocket===void 0)return{type:`cloudflare`,error:`Cloudflare Workers detected. WebSocket clients are not supported in Cloudflare Workers.`,workaround:`Use Cloudflare Workers WebSocket API for server-side WebSocket handling, or deploy to a different runtime.`};if(typeof globalThis<`u`&&e.EdgeRuntime||typeof navigator<`u`&&navigator.userAgent?.includes(`Vercel-Edge`))return{type:`unsupported`,error:`Edge runtime detected (Vercel Edge/Netlify Edge). WebSockets are not supported in edge functions.`,workaround:`Use serverless functions or a different deployment target for WebSocket functionality.`};let n=globalThis.process;if(n){let e=n.versions;if(e&&e.node)return{type:`unsupported`,error:`Node.js detected but native WebSocket not found.`,workaround:`Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option.`}}return{type:`unsupported`,error:`Unknown JavaScript runtime without WebSocket support.`,workaround:`Ensure you're running in a supported environment (browser, Node.js, Deno) or provide a custom WebSocket implementation.`}}static getWebSocketConstructor(){let e=this.detectEnvironment();if(e.wsConstructor)return e.wsConstructor;let t=e.error||`WebSocket not supported in this environment.`;throw e.workaround&&(t+=`\n\nSuggested solution: ${e.workaround}`),Error(t)}static isWebSocketSupported(){try{return this.detectEnvironment().type===`native`}catch{return!1}}};let v={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},me={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`,access_token:`access_token`},he={connecting:`connecting`,open:`open`,closing:`closing`,closed:`closed`};var ge=class{constructor(e){this.HEADER_LENGTH=1,this.USER_BROADCAST_PUSH_META_LENGTH=6,this.KINDS={userBroadcastPush:3,userBroadcast:4},this.BINARY_ENCODING=0,this.JSON_ENCODING=1,this.BROADCAST_EVENT=`broadcast`,this.allowedMetadataKeys=[],this.allowedMetadataKeys=e??[]}encode(e,t){if(e.event===this.BROADCAST_EVENT&&!(e.payload instanceof ArrayBuffer)&&typeof e.payload.event==`string`)return t(this._binaryEncodeUserBroadcastPush(e));let n=[e.join_ref,e.ref,e.topic,e.event,e.payload];return t(JSON.stringify(n))}_binaryEncodeUserBroadcastPush(e){return this._isArrayBuffer(e.payload?.payload)?this._encodeBinaryUserBroadcastPush(e):this._encodeJsonUserBroadcastPush(e)}_encodeBinaryUserBroadcastPush(e){let t=e.payload?.payload??new ArrayBuffer(0);return this._encodeUserBroadcastPush(e,this.BINARY_ENCODING,t)}_encodeJsonUserBroadcastPush(e){let t=e.payload?.payload??{},n=new TextEncoder().encode(JSON.stringify(t)).buffer;return this._encodeUserBroadcastPush(e,this.JSON_ENCODING,n)}_encodeUserBroadcastPush(e,t,n){let r=new TextEncoder,i=r.encode(e.topic),a=r.encode(e.ref??``),o=r.encode(e.join_ref??``),s=r.encode(e.payload.event),c=this.allowedMetadataKeys?this._pick(e.payload,this.allowedMetadataKeys):{},l=r.encode(Object.keys(c).length===0?``:JSON.stringify(c));if(o.length>255)throw Error(`joinRef length ${o.length} exceeds maximum of 255`);if(a.length>255)throw Error(`ref length ${a.length} exceeds maximum of 255`);if(i.length>255)throw Error(`topic length ${i.length} exceeds maximum of 255`);if(s.length>255)throw Error(`userEvent length ${s.length} exceeds maximum of 255`);if(l.length>255)throw Error(`metadata length ${l.length} exceeds maximum of 255`);let u=this.USER_BROADCAST_PUSH_META_LENGTH+o.length+a.length+i.length+s.length+l.length,d=new ArrayBuffer(this.HEADER_LENGTH+u),f=new DataView(d),p=new Uint8Array(d),m=0;f.setUint8(m++,this.KINDS.userBroadcastPush),f.setUint8(m++,o.length),f.setUint8(m++,a.length),f.setUint8(m++,i.length),f.setUint8(m++,s.length),f.setUint8(m++,l.length),f.setUint8(m++,t),p.set(o,m),m+=o.length,p.set(a,m),m+=a.length,p.set(i,m),m+=i.length,p.set(s,m),m+=s.length,p.set(l,m),m+=l.length;var h=new Uint8Array(d.byteLength+n.byteLength);return h.set(new Uint8Array(d),0),h.set(new Uint8Array(n),d.byteLength),h.buffer}decode(e,t){if(this._isArrayBuffer(e))return t(this._binaryDecode(e));if(typeof e==`string`){let[n,r,i,a,o]=JSON.parse(e);return t({join_ref:n,ref:r,topic:i,event:a,payload:o})}return t({})}_binaryDecode(e){let t=new DataView(e),n=t.getUint8(0),r=new TextDecoder;switch(n){case this.KINDS.userBroadcast:return this._decodeUserBroadcast(e,t,r)}}_decodeUserBroadcast(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=t.getUint8(4),s=this.HEADER_LENGTH+4,c=n.decode(e.slice(s,s+r));s+=r;let l=n.decode(e.slice(s,s+i));s+=i;let u=n.decode(e.slice(s,s+a));s+=a;let d=e.slice(s,e.byteLength),f=o===this.JSON_ENCODING?JSON.parse(n.decode(d)):d,p={type:this.BROADCAST_EVENT,event:l,payload:f};return a>0&&(p.meta=JSON.parse(u)),{join_ref:null,ref:null,topic:c,event:this.BROADCAST_EVENT,payload:p}}_isArrayBuffer(e){return e instanceof ArrayBuffer||e?.constructor?.name===`ArrayBuffer`}_pick(e,t){return!e||typeof e!=`object`?{}:Object.fromEntries(Object.entries(e).filter(([e])=>t.includes(e)))}},y;(function(e){e.abstime=`abstime`,e.bool=`bool`,e.date=`date`,e.daterange=`daterange`,e.float4=`float4`,e.float8=`float8`,e.int2=`int2`,e.int4=`int4`,e.int4range=`int4range`,e.int8=`int8`,e.int8range=`int8range`,e.json=`json`,e.jsonb=`jsonb`,e.money=`money`,e.numeric=`numeric`,e.oid=`oid`,e.reltime=`reltime`,e.text=`text`,e.time=`time`,e.timestamp=`timestamp`,e.timestamptz=`timestamptz`,e.timetz=`timetz`,e.tsrange=`tsrange`,e.tstzrange=`tstzrange`})(y||={});let _e=(e,t,n={})=>{let r=n.skipTypes??[];return t?Object.keys(t).reduce((n,i)=>(n[i]=ve(i,e,t,r),n),{}):{}},ve=(e,t,n,r)=>{let i=t.find(t=>t.name===e)?.type,a=n[e];return i&&!r.includes(i)?ye(i,a):be(a)},ye=(e,t)=>{if(e.charAt(0)===`_`)return we(t,e.slice(1,e.length));switch(e){case y.bool:return xe(t);case y.float4:case y.float8:case y.int2:case y.int4:case y.int8:case y.numeric:case y.oid:return Se(t);case y.json:case y.jsonb:return Ce(t);case y.timestamp:return Te(t);case y.abstime:case y.date:case y.daterange:case y.int4range:case y.int8range:case y.money:case y.reltime:case y.text:case y.time:case y.timestamptz:case y.timetz:case y.tsrange:case y.tstzrange:return be(t);default:return be(t)}},be=e=>e,xe=e=>{switch(e){case`t`:return!0;case`f`:return!1;default:return e}},Se=e=>{if(typeof e==`string`){let t=parseFloat(e);if(!Number.isNaN(t))return t}return e},Ce=e=>{if(typeof e==`string`)try{return JSON.parse(e)}catch{return e}return e},we=(e,t)=>{if(typeof e!=`string`)return e;let n=e.length-1,r=e[n];if(e[0]===`{`&&r===`}`){let r,i=e.slice(1,n);try{r=JSON.parse(`[`+i+`]`)}catch{r=i?i.split(`,`):[]}return r.map(e=>ye(t,e))}return e},Te=e=>typeof e==`string`?e.replace(` `,`T`):e,Ee=e=>{let t=new URL(e);return t.protocol=t.protocol.replace(/^ws/i,`http`),t.pathname=t.pathname.replace(/\/+$/,``).replace(/\/socket\/websocket$/i,``).replace(/\/socket$/i,``).replace(/\/websocket$/i,``),t.pathname===``||t.pathname===`/`?t.pathname=`/api/broadcast`:t.pathname+=`/api/broadcast`,t.href};var b=e=>typeof e==`function`?e:function(){return e},De=typeof self<`u`?self:null,Oe=typeof window<`u`?window:null,x=De||Oe||globalThis,ke=`2.0.0`,Ae=1e4,je=1e3,Me=100,S={connecting:0,open:1,closing:2,closed:3},C={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},w={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`},Ne={longpoll:`longpoll`,websocket:`websocket`},Pe={complete:4},Fe=`base64url.bearer.phx.`,Ie=class{constructor(e,t,n,r){this.channel=e,this.event=t,this.payload=n||function(){return{}},this.receivedResp=null,this.timeout=r,this.timeoutTimer=null,this.recHooks=[],this.sent=!1,this.ref=void 0}resend(e){this.timeout=e,this.reset(),this.send()}send(){this.hasReceived(`timeout`)||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload(),ref:this.ref,join_ref:this.channel.joinRef()}))}receive(e,t){return this.hasReceived(e)&&t(this.receivedResp.response),this.recHooks.push({status:e,callback:t}),this}reset(){this.cancelRefEvent(),this.ref=null,this.refEvent=null,this.receivedResp=null,this.sent=!1}destroy(){this.cancelRefEvent(),this.cancelTimeout()}matchReceive({status:e,response:t,_ref:n}){this.recHooks.filter(t=>t.status===e).forEach(e=>e.callback(t))}cancelRefEvent(){this.refEvent&&this.channel.off(this.refEvent)}cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=null}startTimeout(){this.timeoutTimer&&this.cancelTimeout(),this.ref=this.channel.socket.makeRef(),this.refEvent=this.channel.replyEventName(this.ref),this.channel.on(this.refEvent,e=>{this.cancelRefEvent(),this.cancelTimeout(),this.receivedResp=e,this.matchReceive(e)}),this.timeoutTimer=setTimeout(()=>{this.trigger(`timeout`,{})},this.timeout)}hasReceived(e){return this.receivedResp&&this.receivedResp.status===e}trigger(e,t){this.channel.trigger(this.refEvent,{status:e,response:t})}},Le=class{constructor(e,t){this.callback=e,this.timerCalc=t,this.timer=void 0,this.tries=0}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout(()=>{this.tries+=1,this.callback()},this.timerCalc(this.tries+1))}},Re=class{constructor(e,t,n){this.state=C.closed,this.topic=e,this.params=b(t||{}),this.socket=n,this.bindings=[],this.bindingRef=0,this.timeout=this.socket.timeout,this.joinedOnce=!1,this.joinPush=new Ie(this,w.join,this.params,this.timeout),this.pushBuffer=[],this.stateChangeRefs=[],this.rejoinTimer=new Le(()=>{this.socket.isConnected()&&this.rejoin()},this.socket.rejoinAfterMs),this.stateChangeRefs.push(this.socket.onError(()=>this.rejoinTimer.reset())),this.stateChangeRefs.push(this.socket.onOpen(()=>{this.rejoinTimer.reset(),this.isErrored()&&this.rejoin()})),this.joinPush.receive(`ok`,()=>{this.state=C.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach(e=>e.send()),this.pushBuffer=[]}),this.joinPush.receive(`error`,e=>{this.state=C.errored,this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.onClose(()=>{this.rejoinTimer.reset(),this.socket.hasLogger()&&this.socket.log(`channel`,`close ${this.topic}`),this.state=C.closed,this.socket.remove(this)}),this.onError(e=>{this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.isJoining()&&this.joinPush.reset(),this.state=C.errored,this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.joinPush.receive(`timeout`,()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`timeout ${this.topic}`,this.joinPush.timeout),new Ie(this,w.leave,b({}),this.timeout).send(),this.state=C.errored,this.joinPush.reset(),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.on(w.reply,(e,t)=>{this.trigger(this.replyEventName(t),e)})}join(e=this.timeout){if(this.joinedOnce)throw Error(`tried to join multiple times. 'join' can only be called a single time per channel instance`);return this.timeout=e,this.joinedOnce=!0,this.rejoin(),this.joinPush}teardown(){this.pushBuffer.forEach(e=>e.destroy()),this.pushBuffer=[],this.rejoinTimer.reset(),this.joinPush.destroy(),this.state=C.closed,this.bindings=[]}onClose(e){this.on(w.close,e)}onError(e){return this.on(w.error,t=>e(t))}on(e,t){let n=this.bindingRef++;return this.bindings.push({event:e,ref:n,callback:t}),n}off(e,t){this.bindings=this.bindings.filter(n=>!(n.event===e&&(t===void 0||t===n.ref)))}canPush(){return this.socket.isConnected()&&this.isJoined()}push(e,t,n=this.timeout){if(t||={},!this.joinedOnce)throw Error(`tried to push '${e}' to '${this.topic}' before joining. Use channel.join() before pushing events`);let r=new Ie(this,e,function(){return t},n);return this.canPush()?r.send():(r.startTimeout(),this.pushBuffer.push(r)),r}leave(e=this.timeout){this.rejoinTimer.reset(),this.joinPush.cancelTimeout(),this.state=C.leaving;let t=()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`leave ${this.topic}`),this.trigger(w.close,`leave`)},n=new Ie(this,w.leave,b({}),e);return n.receive(`ok`,()=>t()).receive(`timeout`,()=>t()),n.send(),this.canPush()||n.trigger(`ok`,{}),n}onMessage(e,t,n){return t}filterBindings(e,t,n){return!0}isMember(e,t,n,r){return this.topic===e?r&&r!==this.joinRef()?(this.socket.hasLogger()&&this.socket.log(`channel`,`dropping outdated message`,{topic:e,event:t,payload:n,joinRef:r}),!1):!0:!1}joinRef(){return this.joinPush.ref}rejoin(e=this.timeout){this.isLeaving()||(this.socket.leaveOpenTopic(this.topic),this.state=C.joining,this.joinPush.resend(e))}trigger(e,t,n,r){let i=this.onMessage(e,t,n,r);if(t&&!i)throw Error(`channel onMessage callbacks must return the payload, modified or unmodified`);let a=this.bindings.filter(r=>r.event===e&&this.filterBindings(r,t,n));for(let e=0;e<a.length;e++)a[e].callback(i,n,r||this.joinRef())}replyEventName(e){return`chan_reply_${e}`}isClosed(){return this.state===C.closed}isErrored(){return this.state===C.errored}isJoined(){return this.state===C.joined}isJoining(){return this.state===C.joining}isLeaving(){return this.state===C.leaving}},ze=class{static request(e,t,n,r,i,a,o){if(x.XDomainRequest){let n=new x.XDomainRequest;return this.xdomainRequest(n,e,t,r,i,a,o)}else if(x.XMLHttpRequest){let s=new x.XMLHttpRequest;return this.xhrRequest(s,e,t,n,r,i,a,o)}else if(x.fetch&&x.AbortController)return this.fetchRequest(e,t,n,r,i,a,o);else throw Error(`No suitable XMLHttpRequest implementation found`)}static fetchRequest(e,t,n,r,i,a,o){let s={method:e,headers:n,body:r},c=null;return i&&(c=new AbortController,setTimeout(()=>c.abort(),i),s.signal=c.signal),x.fetch(t,s).then(e=>e.text()).then(e=>this.parseJSON(e)).then(e=>o&&o(e)).catch(e=>{e.name===`AbortError`&&a?a():o&&o(null)}),c}static xdomainRequest(e,t,n,r,i,a,o){return e.timeout=i,e.open(t,n),e.onload=()=>{let t=this.parseJSON(e.responseText);o&&o(t)},a&&(e.ontimeout=a),e.onprogress=()=>{},e.send(r),e}static xhrRequest(e,t,n,r,i,a,o,s){e.open(t,n,!0),e.timeout=a;for(let[t,n]of Object.entries(r))e.setRequestHeader(t,n);return e.onerror=()=>s&&s(null),e.onreadystatechange=()=>{e.readyState===Pe.complete&&s&&s(this.parseJSON(e.responseText))},o&&(e.ontimeout=o),e.send(i),e}static parseJSON(e){if(!e||e===``)return null;try{return JSON.parse(e)}catch{return console&&console.log(`failed to parse JSON response`,e),null}}static serialize(e,t){let n=[];for(var r in e){if(!Object.prototype.hasOwnProperty.call(e,r))continue;let i=t?`${t}[${r}]`:r,a=e[r];typeof a==`object`?n.push(this.serialize(a,i)):n.push(encodeURIComponent(i)+`=`+encodeURIComponent(a))}return n.join(`&`)}static appendParams(e,t){return Object.keys(t).length===0?e:`${e}${e.match(/\?/)?`&`:`?`}${this.serialize(t)}`}},Be=e=>{let t=``,n=new Uint8Array(e),r=n.byteLength;for(let e=0;e<r;e++)t+=String.fromCharCode(n[e]);return btoa(t)},Ve=class{constructor(e,t){t&&t.length===2&&t[1].startsWith(Fe)&&(this.authToken=atob(t[1].slice(Fe.length))),this.endPoint=null,this.token=null,this.skipHeartbeat=!0,this.reqs=new Set,this.awaitingBatchAck=!1,this.currentBatch=null,this.currentBatchTimer=null,this.batchBuffer=[],this.onopen=function(){},this.onerror=function(){},this.onmessage=function(){},this.onclose=function(){},this.pollEndpoint=this.normalizeEndpoint(e),this.readyState=S.connecting,setTimeout(()=>this.poll(),0)}normalizeEndpoint(e){return e.replace(`ws://`,`http://`).replace(`wss://`,`https://`).replace(RegExp(`(.*)/`+Ne.websocket),`$1/`+Ne.longpoll)}endpointURL(){return ze.appendParams(this.pollEndpoint,{token:this.token})}closeAndRetry(e,t,n){this.close(e,t,n),this.readyState=S.connecting}ontimeout(){this.onerror(`timeout`),this.closeAndRetry(1005,`timeout`,!1)}isActive(){return this.readyState===S.open||this.readyState===S.connecting}poll(){let e={Accept:`application/json`};this.authToken&&(e[`X-Phoenix-AuthToken`]=this.authToken),this.ajax(`GET`,e,null,()=>this.ontimeout(),e=>{if(e){var{status:t,token:n,messages:r}=e;if(t===410&&this.token!==null){this.onerror(410),this.closeAndRetry(3410,`session_gone`,!1);return}this.token=n}else t=0;switch(t){case 200:r.forEach(e=>{setTimeout(()=>this.onmessage({data:e}),0)}),this.poll();break;case 204:this.poll();break;case 410:this.readyState=S.open,this.onopen({}),this.poll();break;case 403:this.onerror(403),this.close(1008,`forbidden`,!1);break;case 0:case 500:this.onerror(500),this.closeAndRetry(1011,`internal server error`,500);break;default:throw Error(`unhandled poll status ${t}`)}})}send(e){typeof e!=`string`&&(e=Be(e)),this.currentBatch?this.currentBatch.push(e):this.awaitingBatchAck?this.batchBuffer.push(e):(this.currentBatch=[e],this.currentBatchTimer=setTimeout(()=>{this.batchSend(this.currentBatch),this.currentBatch=null},0))}batchSend(e,t=0){this.awaitingBatchAck=!0;let n=t+Me,r=e.slice(t,n);this.ajax(`POST`,{"Content-Type":`application/x-ndjson`},r.join(`
@@ -646,6 +719,9 @@ function samplingPlan(N,level,nqaIdx,reg){
   let n=reg==="R"?N_AT[i]:N_NS[i];const full=n>=N;if(full)n=N;
   return {letter0:L0,letter:LET[i],i0,i,n,ac:c[0],re:c[1],arrow:i!==i0,full,reg};
 }
+// Resultado da amostragem: d ≤ Ac aceita; d ≥ Re rejeita. Só na atenuada existe Ac < d < Re ("AR"):
+// o lote é aceito e a série volta à inspeção normal (NBR 5426, 5.3.4.2).
+const resultadoAmostra=(d,plan)=>d<=plan.ac?"A":d>=plan.re?"R":"AR";
 // Tabela 17 — valores limites para introdução de inspeção atenuada
 const T17=[[20,29,[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181]],[30,49,[null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,3,7,13,22,36,63,105,178,277]],[50,79,[null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,3,7,14,25,40,63,110,181,301]],[80,129,[null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,7,14,24,42,68,105,181,297]],[130,199,[null,null,null,null,null,null,null,null,null,null,null,0,0,2,4,7,13,25,42,72,115,177,301,490]],[200,319,[null,null,null,null,null,null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181,277,471]],[320,499,[null,null,null,null,null,null,null,null,null,0,0,1,4,8,14,24,39,68,113,189]],[500,799,[null,null,null,null,null,null,null,null,0,0,2,3,7,14,25,40,63,110,181]],[800,1249,[null,null,null,null,null,null,null,0,0,2,4,7,14,24,42,68,105,181]],[1250,1999,[null,null,null,null,null,null,0,0,2,4,7,13,24,40,69,110,169]],[2000,3149,[null,null,null,null,null,0,0,2,4,8,14,22,40,68,115,181]],[3150,4999,[null,null,null,null,0,0,1,4,8,14,24,38,67,111,186]],[5000,7999,[null,null,null,0,0,2,3,7,14,25,40,63,110,181]],[8000,12499,[null,null,0,0,2,4,7,14,24,42,68,105,181]],[12500,19999,[null,0,0,2,4,7,13,24,40,69,110,169]],[20000,31499,[0,0,2,4,8,14,22,40,68,115,181]],[31500,49999,[0,1,4,8,14,24,38,67,111,186]],[50000,Infinity,[2,3,7,14,25,40,63,110,181,301]]];
 function t17Limit(total,j){const r=T17.find(([a,b])=>total>=a&&total<=b);if(!r)return null;const v=r[2][j];return v==null?null:v}
@@ -1207,14 +1283,14 @@ const PAGES=[
  {id:"investigacoes",t:"Árvores de falha",ic:"tree",grp:"Análise"},
  {id:"biblioteca",t:"Biblioteca causa/efeito",ic:"book",grp:"Análise"},
  {id:"cadastros",t:"Cadastros",ic:"cad",grp:"Referência"},
- {id:"planos",t:"Planos NBR 5426",ic:"table",grp:"Referência"},
+ {id:"teoria",t:"Teoria e Simulações",ic:"table",grp:"Referência"},
  {id:"dados",t:"Dados e configuração",ic:"db",grp:"Referência"},
  {id:"ajuda",t:"Manual de uso",ic:"help",grp:"Ajuda"}
 ];
 let route={p:"painel",id:null};
 // Histórico de telas, para o botão "Voltar" das páginas de detalhe (inspeção, árvore, produto)
 const navStack=[],DETAIL={inspecao:1,arvore:1,produto:1,causa:1,disposicao:1,cem:1,falha:1};
-const PNAME={painel:"Painel",pesagem:"Pesagem",oppeso:"Pesagem",nova:"Nova inspeção",inspecoes:"Inspeções",inspecao:"Inspeção do lote",ocorrencias:"Ocorrências",falha:"Falha",disposicao:"Decisão do lote",cem:"Inspeção 100%",operador:"Tela do operador",opnova:"Nova inspeção",oparvore:"Perguntas",oplote:"Lote",opcem:"Inspeção 100%",opocorr:"Ocorrência",opoc:"Ocorrência",investigacoes:"Árvores de falha",arvore:"Árvore de falha",biblioteca:"Biblioteca",planos:"Planos NBR 5426",cadastros:"Cadastros",dados:"Dados e configuração",ajuda:"Manual"};
+const PNAME={painel:"Painel",pesagem:"Pesagem",oppeso:"Pesagem",nova:"Nova inspeção",inspecoes:"Inspeções",inspecao:"Inspeção do lote",ocorrencias:"Ocorrências",falha:"Falha",disposicao:"Decisão do lote",cem:"Inspeção 100%",operador:"Tela do operador",opnova:"Nova inspeção",oparvore:"Perguntas",oplote:"Lote",opcem:"Inspeção 100%",opocorr:"Ocorrência",opoc:"Ocorrência",investigacoes:"Árvores de falha",arvore:"Árvore de falha",biblioteca:"Biblioteca",teoria:"Teoria e Simulações",cadastros:"Cadastros",dados:"Dados e configuração",ajuda:"Manual"};
 function go(p,id=null){if(p!==route.p||id!==route.id){navStack.push({p:route.p,id:route.id,y:window.scrollY});if(navStack.length>40)navStack.shift()}route={p,id};location.hash=p+(id?"/"+id:"");render();window.scrollTo(0,0)}
 function backTarget(peek){
   for(let i=navStack.length-1;i>=0;i--){const t=navStack[i];
@@ -1241,12 +1317,13 @@ function render(){
   if(authLanding){pgAuthLanding();return}
   if(cloudState==="login"||cloudState==="negado"){pgLogin();return}
   if(cloudState==="mfa"){pgMfa();return}
+  if(route.p==="planos"){route={p:"teoria",id:"nbr"};history.replaceState(null,"","#teoria/nbr")} // endereço antigo
   // Inspetor usa só a tela do operador
   if(soOperador()&&!OPR[route.p]&&route.p!=="ajuda"){route={p:"operador",id:null};history.replaceState(null,"","#operador")}
   else if(!soOperador()&&(route.p==="nova"||route.p==="cem"||(OPR[route.p]&&!simulaOp()))){route={p:"painel",id:null};history.replaceState(null,"","#painel")}
   document.body.classList.toggle("opmode",!!OPR[route.p]||(soOperador()&&route.p==="ajuda"));document.body.classList.remove("loginmode");
   const demo=S.inspecoes.some(x=>x.demo)||S.pesagens.some(x=>x.demo)||S.investigacoes.some(x=>x.demo);
-  ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,nova:pgNova,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,planos:pgPlanos,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
+  ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,nova:pgNova,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
   if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${route.p!=="dados"&&!OPR[route.p]?`<a href="#dados">Remover</a>`:""}</div>`)}
   if(cloudState==="offline"&&!$("#offBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="offBanner"><span>${esc(cloudMsg)}</span><button class="btn sm" id="retry">Tentar de novo</button></div>`);$("#retry").onclick=async()=>{if(!sb)await initCloud();else if(user)await checkColab();render()}}
   if(cloudState==="off"&&!$("#cfgBanner")&&route.p!=="dados"){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="cfgBanner"><span><b>Banco compartilhado ainda não configurado.</b> Os registros estão só neste aparelho. Configure em “Dados e configuração”.</span></div>`)}
@@ -1432,7 +1509,7 @@ function pgPainel(){
   if($("#goPend"))$("#goPend").onclick=()=>go("arvore",pend[0].id);
   if($("#goOcs"))$("#goOcs").onclick=()=>go("ocorrencias");
   if($("#goLots"))$("#goLots").onclick=()=>{const k=lotStage(pl[0]).k;if(pl.length===1)go(k==="cem"?"cem":"disposicao",pl[0].id);else{filt={q:"",ponto:"",res:"",de:"",ate:"",prod:"",maq:""};filt.res=pl.every(x=>lotStage(x).k==="cem")?"C":pl.every(x=>lotStage(x).k!=="cem")?"P":"";go("inspecoes")}};
-  if($("#verRegras"))$("#verRegras").onclick=()=>{ptab="com";go("planos")};
+  if($("#verRegras"))$("#verRegras").onclick=abrirComutacao;
   if($("#pfD"))$("#pfD").onchange=e=>{pf.dias=e.target.value;pgPainel()};if($("#pfP"))$("#pfP").onchange=e=>{pf.prod=e.target.value;pgPainel()};if($("#pfX"))$("#pfX").onclick=()=>{pf={dias:"",prod:""};pgPainel()};
   if($("#verPed"))$("#verPed").onclick=()=>{cadTab="usuarios";go("cadastros")};
   const reP=()=>{const y=window.scrollY;pgPainel();window.scrollTo(0,y)};
@@ -1472,8 +1549,9 @@ function pgNova(){
   const pend=pendingTrees();
   let verdict='<div class="verdict wait">Informe o lote e o NQA para gerar o plano.</div>',result=null;
   if(plan){
-    if(dd<=plan.ac){result="A";verdict=`<div class="verdict ok"><span class="big">Aceitar lote</span><span>${dd} peça(s) não conforme(s) ≤ Ac = ${plan.ac}</span></div>`}
-    else if(dd>=plan.re){result="R";verdict=`<div class="verdict nc"><span class="big">Rejeitar lote</span><span>${dd} peça(s) não conforme(s) ≥ Re = ${plan.re}</span></div>`}
+    const rAm=resultadoAmostra(dd,plan);
+    if(rAm==="A"){result="A";verdict=`<div class="verdict ok"><span class="big">Aceitar lote</span><span>${dd} peça(s) não conforme(s) ≤ Ac = ${plan.ac}</span></div>`}
+    else if(rAm==="R"){result="R";verdict=`<div class="verdict nc"><span class="big">Rejeitar lote</span><span>${dd} peça(s) não conforme(s) ≥ Re = ${plan.re}</span></div>`}
     else{result="AR";verdict=`<div class="verdict warn"><span class="big">Aceitar lote</span><span>Ac &lt; d = ${dd} &lt; Re: aceito, mas os próximos lotes voltam ao regime normal (Tabela 4, nota ∆).</span></div>`}
   }
   const prevReap=d.reap?S.inspecoes.find(x=>x.id===d.refId):null;
@@ -1815,6 +1893,7 @@ let OP=null;
 const opTurno=()=>{const h=new Date().getHours();return h>=6&&h<14?"1º":h>=14&&h<22?"2º":"3º"};
 const opNovo=()=>({step:1,ponto:"",productId:"",maquina:"",lote:"",N:"",turno:opTurno(),op:"",molde:"",pecas:[],nc:"",defs:[],confirmado:false,obs:""});
 const opTem=o=>!!(o&&(o.productId||o.lote||o.N||+o.nc||(o.defs||[]).length));
+const faixaAR=p=>p.re-p.ac>2?`De ${p.ac+1} a ${p.re-1}`:`Com ${p.ac+1}`;
 function opSave(){const keep=opTem(OP);setMeta("opRascunho",keep?JSON.parse(JSON.stringify(OP)):null)}
 function opPlan(o){
   const p=prod(o.productId);if(!p||!o.ponto)return {};
@@ -1835,7 +1914,7 @@ function opInstr(x){
   if(c?.status==="concluida")return c.resultado==="A"
     ?{cls:"ok",tit:"Inspeção 100% concluída · lote aceito",txt:`Libere só as ${c.aprov} peças aprovadas. As ${c.reprov} peças reprovadas ficam na gaiola vermelha (FS 342).`}
     :{cls:"nc",tit:"Inspeção 100% concluída · lote rejeitado",txt:`${c.reprov} peças reprovadas em ${c.total}, acima do limite do plano. Mantenha o lote inteiro bloqueado, com a etiqueta vermelha, e siga a orientação do líder de produção.`};
-  return {cls:"ok",tit:"Lote aprovado",txt:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
+  return {cls:"ok",tit:"Lote aprovado",txt:x.result==="AR"?`${x.d} peça(s) não conforme(s): lote aprovado na inspeção atenuada, e a série volta ao regime normal. Separe só essas peças na gaiola vermelha e libere o lote.`:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
 }
 const opChave=x=>(x.disp?.em||"")+"|"+(x.c100?.fim||"");
 const opAviso=x=>{const k=lotStage(x).k;return ["arvore","disp","cem"].includes(k)||(!!(x.disp||x.c100?.fim)&&x.opCiente!==opChave(x))};
@@ -1930,7 +2009,7 @@ function pgOpNova(){
   }
   if(o.step===2&&plan){
     h+=`<div class="opcard"><div class="opsum"><span>Lote ${esc(o.lote)} · ${esc(POINTS[o.ponto].nome)}</span><b>Inspecione ${plan.n} peças</b></div>
-      <div class="optri"><div><small>Inspecionadas</small><b>${plan.n}</b></div><div><small>Conformes</small><b style="color:var(--ok)">${Math.max(0,plan.n-d)}</b></div><div><small>Não conformes</small><b style="color:${d>plan.ac?"var(--nc)":d?"var(--warn)":"var(--ok)"}">${d}</b></div></div>
+      <div class="optri"><div><small>Inspecionadas</small><b>${plan.n}</b></div><div><small>Conformes</small><b style="color:var(--ok)">${Math.max(0,plan.n-d)}</b></div><div><small>Não conformes</small><b style="color:${resultadoAmostra(d,plan)==="R"?"var(--nc)":d?"var(--warn)":"var(--ok)"}">${d}</b></div></div>
       <p class="ophint">Inspecione as ${plan.n} peças. Depois informe quantas peças são não conformes e marque quais defeitos apareceram nelas.</p></div>`;
     h+=`<div class="opcard"><label class="oplab" for="opNc">Quantas peças não conformes?</label><div class="opstep"><button class="opstepb" id="opNcM" aria-label="Uma peça a menos" ${d>0?"":"disabled"}>−</button><input id="opNc" class="opin big" inputmode="numeric" value="${esc(String(o.nc||""))}" placeholder="0"><button class="opstepb" id="opNcP" aria-label="Uma peça a mais" ${d<plan.n?"":"disabled"}>+</button></div><span class="ophint">Uma peça com vários defeitos conta uma vez.</span></div>`;
     if(d>0||o.defs.length)h+=`<div class="opcard"><span class="oplab">Quais defeitos apareceram nessas peças?</span><span class="ophint">Marque todos. Cada defeito marcado abre as perguntas dele.</span>${chipsFalhas(defs,o.defs,"data-opdf")}</div>`;
@@ -1938,8 +2017,8 @@ function pgOpNova(){
     h+=`<label class="opconf ${o.confirmado?"on":""}"><input type="checkbox" id="opConf" ${o.confirmado?"checked":""}><span>Confirmo que inspecionei as <b>${plan.n} peças</b> da amostra, retiradas de forma aleatória do lote.</span></label>`;
   }
   if(o.step===3&&plan){
-    const R=d>plan.ac;
-    h+=`<div class="opres ${R?"nc":"ok"}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${R?opIco.nc:opIco.ok}</svg><b>${R?"Lote reprovado":"Lote aprovado"}</b><span>${d} peça(s) não conforme(s) em ${plan.n}. O limite é ${plan.ac}.</span></div>`;
+    const res=resultadoAmostra(d,plan),R=res==="R";
+    h+=`<div class="opres ${R?"nc":"ok"}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${R?opIco.nc:opIco.ok}</svg><b>${R?"Lote reprovado":"Lote aprovado"}</b><span>${d} peça(s) não conforme(s) em ${plan.n}. ${res==="AR"?`Passou de Ac = ${plan.ac}, mas ficou abaixo de Re = ${plan.re}: na inspeção atenuada o lote é aprovado e a inspeção volta ao regime normal.`:`O limite é ${plan.ac}.`}</span></div>`;
     if(R)h+=`<div class="opinst warn"><div class="opinst-t"><span>Faça agora</span></div><p>Separe o lote e coloque a etiqueta vermelha (FS 342). Não envie. A Qualidade vai decidir o destino do lote.</p></div>`;
     else if(d)h+=`<div class="opinst info"><div class="opinst-t"><span>Faça agora</span></div><p>Separe as ${d} peça(s) não conforme(s) na gaiola vermelha (FS 342). O resto do lote pode seguir.</p></div>`;
     h+=`<div class="opcard"><label class="oplab" for="opObs">Observação (opcional)</label><textarea id="opObs" class="opin" style="height:auto;min-height:84px;padding:10px 12px" placeholder="Ex.: rebarba na lateral, nas peças da cavidade 2.">${esc(o.obs||"")}</textarea></div>`;
@@ -1948,7 +2027,7 @@ function pgOpNova(){
   }
   setPage(h+`</div>`);opBind();
   const bar1=()=>{const P1=opPlan(o),fl=!o.ponto?"Escolha onde está inspecionando":!o.productId?"Escolha o produto":P1.erro?"Produto sem NQA cadastrado":!o.maquina?"Escolha a máquina":!o.lote.trim()?"Informe o nº do lote":!o.turno?"Escolha o turno":!P1.plan?"Informe quantas peças tem o lote":"";
-    const box=$("#opPlanBox");if(box)box.innerHTML=P1.erro?`<div class="opinst nc"><div class="opinst-t"><span>Não é possível inspecionar</span></div><p>${esc(P1.erro)}</p></div>`:P1.plan?`<div class="opplan"><small>O sistema calculou:</small><b>${P1.plan.full?`Inspecione todas as ${P1.plan.n} peças`:`Inspecione ${P1.plan.n} peças`}</b><span>Até ${P1.plan.ac} peça(s) não conforme(s): lote aprovado. A partir de ${P1.plan.re}: lote reprovado.</span><small>Letra ${P1.plan.letter} · nível II · NQA ${NQA[P1.nqa]}%${P1.reg==="T"?" · regime severo":P1.reg==="R"?" · regime atenuado":""}</small></div>`:o.productId&&o.ponto?`<div class="opempty">Digite quantas peças tem o lote para ver quantas inspecionar.</div>`:"";
+    const box=$("#opPlanBox");if(box)box.innerHTML=P1.erro?`<div class="opinst nc"><div class="opinst-t"><span>Não é possível inspecionar</span></div><p>${esc(P1.erro)}</p></div>`:P1.plan?`<div class="opplan"><small>O sistema calculou:</small><b>${P1.plan.full?`Inspecione todas as ${P1.plan.n} peças`:`Inspecione ${P1.plan.n} peças`}</b><span>Até ${P1.plan.ac} peça(s) não conforme(s): lote aprovado. A partir de ${P1.plan.re}: lote reprovado.${P1.plan.re>P1.plan.ac+1?` ${faixaAR(P1.plan)}: lote aprovado, e a inspeção volta ao regime normal.`:""}</span><small>Letra ${P1.plan.letter} · nível II · NQA ${NQA[P1.nqa]}%${P1.reg==="T"?" · regime severo":P1.reg==="R"?" · regime atenuado":""}</small></div>`:o.productId&&o.ponto?`<div class="opempty">Digite quantas peças tem o lote para ver quantas inspecionar.</div>`:"";
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Tudo certo"}</span></div><button class="btn primary" id="opNext" ${fl?"disabled":""}>Começar a inspeção</button>`);
     $("#opBack").onclick=()=>go("operador");$("#opNext").onclick=()=>{if(fl)return;o.step=2;opSave();pgOpNova();window.scrollTo(0,0)}};
   if(o.step===1){bar1();
@@ -1981,7 +2060,7 @@ function pgOpNova(){
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
-  const d=Math.floor(+o.nc)||0,result=d<=plan.ac?"A":"R";
+  const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
   const rec={id:uid(),createdAt:Date.now(),productId:o.productId,produto:p.nome,ponto:o.ponto,data:today(),turno:o.turno,maquina:o.maquina,molde:(o.molde||"").trim(),op:(o.op||"").trim(),lote:o.lote.trim(),inspetor:colab?.nome||user?.email||"Operador",N:+o.N,nivel:"II",nqa:P.nqa,regime:P.reg,letra0:plan.letter0,letra:plan.letter,n:plan.n,ac:plan.ac,re:plan.re,inspecao100:plan.full,
     pecas:[],defeitos:Object.fromEntries(o.defs.map(k=>[k,1])),naoSeg:Object.fromEntries(Object.entries(o.ns||{}).filter(([,v])=>+v>0).map(([k,v])=>[k,+v])),modo:"qtd",d,result,obs:(o.obs||"").trim(),amostraConfirmada:!!o.confirmado,reap:false,refId:null,reacao:{},demo:false,origem:"operador",criadoPor:user?.email||""};
   await persist("inspecoes",rec);await setMeta("lastN|"+rec.productId+"|"+rec.ponto,rec.N);
@@ -2438,7 +2517,7 @@ function pgCausa(){
     if(!await pergunta(`Remover a causa “${orig.nome}”?\n\nEla deixa de aparecer nas árvores novas. Pode ser restaurada depois, em “Causas removidas”.`))return;await saveCause({...orig,removida:true},"removida");toast("Causa removida.");sair()};
   if($("#cOrig"))$("#cOrig").onclick=async()=>{if(!await pergunta("Descartar as alterações da JSP e voltar ao texto original desta causa?"))return;await remove("causas",C.id);rebuildCauses();toast("Texto original restaurado.");sair()};
 }
-let sim={N:"500",nivel:"II",nqa:"10",reg:"N"},ptab="sim";
+let sim={N:"500",nivel:"II",nqa:"10",reg:"N",d:""};
 function regimeDiagram(){
   const box=(x,y,w,h,lines,o={})=>{const lh=o.lh||21,ty=y+(h-(lines.length-1)*lh)/2+5;
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.fill||"var(--surface)"}" stroke="${o.stroke||"var(--line)"}" stroke-width="1.5"/>`+
@@ -2463,37 +2542,232 @@ function regimeDiagram(){
    <text x="830" y="692" text-anchor="middle" font-size="15" font-weight="800" fill="var(--nc)">Interromper a inspeção (5.4)</text>
   </svg>`;
 }
-function pgPlanos(){
-  head("Referência","Planos de amostragem · NBR 5426");
-  const plan=samplingPlan(sim.N,sim.nivel,sim.nqa===""?null:+sim.nqa,sim.reg);
-  let h=`<div class="tabs" role="tablist">${[["sim","Simulador"],["t1","Tabela 1 · Código literal"],["tab","Tabelas 2 a 4 · Planos"],["com","Regras de comutação"]].map(([k,l])=>`<button role="tab" data-pt="${k}" aria-selected="${ptab===k}">${l}</button>`).join("")}</div>`;
-  if(ptab==="sim"){
-    h+=`<div class="split"><div class="card"><h2>Simular um plano</h2><div class="grid g2"><label class="f">Tamanho do lote (N)<input type="number" id="sN" value="${esc(sim.N)}" min="1"></label><label class="f">Nível de inspeção<select id="sNiv">${LEVELS.map(l=>`<option ${l===sim.nivel?"selected":""}>${l}</option>`).join("")}</select></label><label class="f">NQA<select id="sNqa">${NQA_P.map((v,i)=>`<option value="${i}" ${String(i)===String(sim.nqa)?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Regime<select id="sReg">${Object.entries(REG).map(([k,l])=>`<option value="${k}" ${k===sim.reg?"selected":""}>${l}</option>`).join("")}</select></label></div>
-    <h3 style="margin:18px 0 8px">Como o sistema chega ao plano</h3><ol class="small" style="padding-left:18px;line-height:1.7;margin:0"><li>Define o NQA e o tamanho do lote N (4.2 e 3.9).</li><li>Escolhe o nível de inspeção — II é o padrão (4.7.1).</li><li>Pela Tabela 1, obtém a letra-código.</li><li>Com a letra e o NQA, lê n, Ac e Re na tabela do regime (2 normal, 3 severa, 4 atenuada). Se cair numa seta, usa o primeiro plano acima/abaixo.</li><li>Inspeciona n peças: d ≤ Ac aceita; d ≥ Re rejeita.</li><li>Aplica as regras de comutação a cada novo lote da série.</li></ol></div>
-    <div class="plan"><div class="ph"><b>Resultado</b><span class="pill" style="background:#fff;color:var(--nav)">${REG[sim.reg]} · ${REG_T[sim.reg]}</span></div><div class="pb">${plan?`<div class="bigs"><div><div class="l">Letra</div><div class="v">${plan.letter}</div></div><div><div class="l">Amostra (<span class="sym">n</span>)</div><div class="v">${plan.n}</div></div><div><div class="l">Ac</div><div class="v" style="color:var(--ok)">${plan.ac}</div></div><div><div class="l">Re</div><div class="v" style="color:var(--nc)">${plan.re}</div></div></div><div class="trace">Tabela 1 → letra <b>${plan.letter0}</b>${plan.arrow?`; seta → <b>${plan.letter}</b>`:""}.${plan.full?"<br><b>Amostra ≥ lote: inspeção 100%.</b>":""}<br>Fração amostrada: ${(plan.n/ +sim.N*100).toFixed(1).replace(".",",")}% do lote.</div>`:'<p class="muted">Informe um tamanho de lote válido.</p>'}</div></div></div>`;
-  }else if(ptab==="t1"){
-    const r=t1Row(+sim.N);
-    h+=`<div class="card"><h2>Tabela 1 — Codificação de amostragem</h2><p class="muted" style="margin-bottom:10px">Destaque: lote de ${(+sim.N||0).toLocaleString("pt-BR")} peças, nível ${sim.nivel}.</p><div class="tw"><table class="t t1"><thead><tr><th>Tamanho do lote (<span class="sym">N</span>)</th>${LEVELS.map(l=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${T1_RANGES.map(([a,b],i)=>`<tr><td style="text-align:left!important">${b===Infinity?"Acima de 500 000":a.toLocaleString("pt-BR")+" a "+b.toLocaleString("pt-BR")}</td>${LEVELS.map(l=>`<td class="${i===r&&l===sim.nivel?"hl":""}">${T1[l][i]}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin-top:8px">S1 a S4: níveis especiais, para amostras pequenas quando grandes riscos de amostragem podem ser tolerados. I, II e III: níveis gerais.</p></div>`;
-  }else if(ptab==="tab"){
-    const maxI=sim.reg==="T"?16:15,Nn=sim.reg==="R"?N_AT:N_NS;
-    h+=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>${REG_T[sim.reg]} — Plano de amostragem simples · ${REG[sim.reg]}</h2><div class="seg">${Object.entries(REG).map(([k,l])=>`<button data-sreg="${k}" aria-pressed="${sim.reg===k}">${l}</button>`).join("")}</div></div><div class="tw"><table class="t t1" style="font-size:11.5px"><thead><tr><th>Letra</th><th title="Tamanho da amostra"><span class="sym">n</span> (amostra)</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${LET.slice(0,maxI+1).map((L,i)=>`<tr><td><b>${L}</b></td><td>${Nn[i]}</td>${NQA_P.map((_,j)=>{const c=cell(sim.reg,i,j);return `<td title="${L} · NQA ${NQA[j]}">${Array.isArray(c)?c[0]+" "+c[1]:c==="D"?'<span class="muted">↓</span>':c==="U"?'<span class="muted">↑</span>':""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin-top:8px">Cada célula: Ac Re. ↓ usar o primeiro plano abaixo da seta (se a amostra for ≥ lote, inspecionar 100%); ↑ usar o primeiro plano acima.${sim.reg==="R"?" Atenuada: se Ac < d < Re, o lote é aceito, mas volta-se ao regime normal.":""}</p></div>`;
-  }else{
-    h+=`<div class="card"><h2>Como o regime muda (NBR 5426, 5.3)</h2><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda o regime sozinho, seguindo as setas.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
-     <div class="rglegend"><span><i style="background:var(--ok)"></i><b>Atenuada:</b> qualidade boa e estável, amostra menor (menos inspeção)</span><span><i style="background:var(--brand)"></i><b>Normal:</b> plano padrão</span><span><i style="background:var(--nc)"></i><b>Severa:</b> qualidade piorou, critério mais rigoroso</span></div></div>
-     <div class="grid g2"><div class="card"><h2>Sistema de comutação (5.3)</h2><table class="t"><tbody>
+/* =========================================================================
+   11b. TEORIA E SIMULAÇÕES · NBR 5426, PPM e carta X̄-R
+   Consulta e aprendizado. Os números dos exemplos e das simulações saem das mesmas funções que o sistema
+   usa no dia a dia (samplingPlan, resultadoAmostra, ppmDe e cepCalc). Nada daqui é gravado.
+   ========================================================================= */
+const TMODS={
+  nbr:{nome:"Plano de amostragem · NBR 5426",curto:"NBR 5426",pergunta:"Quantas peças inspecionar e quando rejeitar o lote?",uso:"Usado em toda inspeção de lote.",
+    sec:[["conceito","Conceito"],["formulas","Fórmulas e tabelas"],["exemplo","Exemplo"],["sim","Simulação"]]},
+  ppm:{nome:"PPM · partes por milhão",curto:"PPM",pergunta:"Quantas não conformes isso representa em um milhão?",uso:"Usado na inspeção 100% e no Painel.",
+    sec:[["conceito","Conceito"],["formulas","Fórmulas"],["exemplo","Exemplo"],["sim","Calculadora"]]},
+  xr:{nome:"Gráficos de controle X̄-R",curto:"Carta X̄-R",pergunta:"O processo está estável?",uso:"Usado na Pesagem (peso seco e úmido) e no Painel.",
+    sec:[["conceito","Conceito"],["formulas","Fórmulas"],["exemplo","Exemplo"],["sinais","Sinais"],["sim","Simulação"]]}
+};
+let tsec={nbr:"conceito",ppm:"conceito",xr:"conceito"},tabre={t1:false,tab:false,com:false};
+// peças de montagem das páginas de teoria
+const ov=t=>`<span class="ov">${t}</span>`,ov2=t=>`<span class="ov2">${t}</span>`;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const fx=(html,falado)=>`<div class="fx" role="math" aria-label="${esc(falado)}"><span aria-hidden="true">${html}</span></div>`;
+const vars=L=>`<dl class="vars">${L.map(([s,d])=>`<dt>${s}</dt><dd>${d}</dd>`).join("")}</dl>`;
+const tconc=L=>`<div class="tconcs">${L.map(([t,d])=>`<div class="tconc"><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>`;
+const tbloco=(k,titulo,corpo)=>`<details class="card tbloco" id="tb_${k}" data-bl="${k}" ${tabre[k]?"open":""}><summary>${titulo}</summary><div class="tbloco-c">${corpo}</div></details>`;
+const seloEx=t=>`<span class="pill info">${t||"Exemplo didático, não é dado da JSP"}</span>`;
+
+const TDES={
+  nbr:`<svg viewBox="0 0 120 44" aria-hidden="true">${Array.from({length:30},(_,i)=>`<circle cx="${6+(i%10)*12}" cy="${7+Math.floor(i/10)*15}" r="4" class="${[3,12,17,25,28].includes(i)?"d1":"d0"}"/>`).join("")}</svg>`,
+  ppm:`<svg viewBox="0 0 120 44" aria-hidden="true"><rect x="2" y="15" width="116" height="14" rx="3" class="d0"/><rect x="2" y="15" width="5" height="14" rx="2" class="d1"/><path d="M2 31 L40 42 M7 31 L118 42" class="dl"/></svg>`,
+  xr:`<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M2 8H118M2 38H118" class="dlim"/><path d="M2 23H118" class="dl"/><polyline points="4,24 18,19 32,27 46,22 60,25 74,17 88,29 102,3 116,24" class="dserie"/><circle cx="102" cy="3" r="3.2" class="d1"/></svg>`
+};
+function tHub(){
+  return `<p class="tintro">Entenda de onde vem cada número do sistema e experimente os cálculos. Nada do que você digitar aqui é gravado.</p>
+  <div class="thub">${Object.entries(TMODS).map(([k,m])=>`<button type="button" class="thubc" data-tm="${k}">${TDES[k]}<b>${m.nome}</b><span>${m.pergunta}</span><small>${m.uso}</small></button>`).join("")}</div>`;
+}
+
+/* ---------- NBR 5426 ---------- */
+// veredito do simulador e do exemplo; usa a mesma regra do registro de inspeção (resultadoAmostra)
+function nbrVeredito(txt,plan){
+  const t=String(txt??"").trim();if(!t)return null;
+  if(!/^\d+$/.test(t))return {ok:false,msg:`Informe um número inteiro de 0 a ${plan.n}.`};
+  const d=+t;if(d>plan.n)return {ok:false,msg:`A amostra tem ${plan.n} peças, então d vai de 0 a ${plan.n}.`};
+  const res=resultadoAmostra(d,plan);
+  return {ok:true,d,res,
+    titulo:res==="R"?"Rejeitar o lote":res==="AR"?"Aceitar o lote e voltar à inspeção normal":"Aceitar o lote",
+    msg:res==="A"?`d = ${d} é menor ou igual a Ac = ${plan.ac}.`:res==="R"?`d = ${d} é maior ou igual a Re = ${plan.re}.`:`d = ${d} ficou entre Ac = ${plan.ac} e Re = ${plan.re}. Isso só acontece na inspeção atenuada.`};
+}
+// régua de decisão: faixas de aceitação e de rejeição (as larguras não estão em escala)
+function nbrRegua(plan,v){
+  const faixa=(a,b)=>a===b?String(a):`${a} a ${b}`,on=r=>v?.ok&&v.res===r?" on":"",marca=r=>v?.ok&&v.res===r?`<em>d = ${v.d}</em>`:"";
+  const S=[`<div class="rgf a${on("A")}"><b>Aceita</b><span>d = ${faixa(0,Math.min(plan.ac,plan.n))}</span>${marca("A")}</div>`];
+  if(plan.re>plan.ac+1&&plan.ac+1<=plan.n)S.push(`<div class="rgf m${on("AR")}"><b>Aceita e volta ao normal</b><span>d = ${faixa(plan.ac+1,Math.min(plan.re-1,plan.n))}</span>${marca("AR")}</div>`);
+  S.push(`<div class="rgf r${on("R")}"><b>Rejeita</b><span>${plan.re<=plan.n?"d = "+faixa(plan.re,plan.n):"a amostra não chega a "+plan.re}</span>${marca("R")}</div>`);
+  return `<div class="regua">${S.join("")}</div>`;
+}
+const nbrVerBox=(plan)=>{const v=nbrVeredito(sim.d,plan);
+  return nbrRegua(plan,v)+(!v?'<p class="hint">Preencha d para ver a decisão.</p>':!v.ok?`<p class="terro" role="alert">${v.msg}</p>`:`<div class="verdict ${v.res==="R"?"nc":v.res==="AR"?"warn":"ok"}"><span class="big">${v.titulo}</span><span>${v.msg}</span></div>`)};
+const nbrTrilha=plan=>`<ol class="trilha" aria-label="Caminho até o plano"><li><small>Lote N</small><b>${(+sim.N).toLocaleString("pt-BR")}</b><span>nível ${sim.nivel}</span></li><li><small>Letra</small><b>${plan.letter}</b><span>${plan.arrow?"da "+plan.letter0+", pela seta":"Tabela 1"}</span></li><li><small>Amostra n</small><b>${plan.n}</b><span>${REG_T[sim.reg]}, NQA ${NQA[+sim.nqa]}</span></li><li><small>Ac · Re</small><b>${plan.ac} · ${plan.re}</b><span>regime ${REG[sim.reg].toLowerCase()}</span></li></ol>`;
+function nbrConceito(){
+  return `<div class="card"><h2>Para que serve</h2><p class="tlead">Em vez de medir todas as peças, a inspeção por amostragem separa algumas, ao acaso, e decide sobre o lote inteiro. A NBR 5426 diz quantas separar e quantas não conformes ainda permitem aceitar. Como só uma parte é vista, sempre há risco de aceitar um lote ruim ou rejeitar um bom. A norma controla esse risco, mas não o elimina.</p></div>
+  ${tconc([
+    ["Tamanho do lote (N)","Quantas peças formam o lote que será julgado. No sistema, é o número informado em cada inspeção."],
+    ["Nível de inspeção","Define o quanto a amostra cresce com o lote. Há três níveis gerais (I, II e III) e quatro especiais (S1 a S4). O II é o padrão, e é o que o sistema usa na inspeção real. O III pede amostra maior, e o I, menor."],
+    ["NQA","Nível de Qualidade Aceitável: a maior porcentagem de peças não conformes que, para a amostragem, ainda pode ser considerada satisfatória como média do processo. <b>Não é permissão para entregar peça não conforme.</b>"],
+    ["Código da amostra","Uma letra, lida na Tabela 1 a partir do tamanho do lote e do nível. Ela é a entrada das tabelas de planos."],
+    ["Tamanho da amostra (n)","Quantas peças são retiradas, ao acaso, para inspecionar. Se n for igual ou maior que o lote, a inspeção é de 100%."],
+    ["Número de aceitação (Ac)","Com até Ac peças não conformes na amostra, o lote é aceito."],
+    ["Número de rejeição (Re)","A partir de Re peças não conformes na amostra, o lote é rejeitado."]
+  ])}
+  <div class="card"><h2>Inspeção normal, severa e atenuada</h2><div class="tw"><table class="t"><thead><tr><th>Regime</th><th>Quando se entra</th><th>Quando se sai</th><th>Efeito</th></tr></thead><tbody>
+  <tr><td><span class="pill brand">Normal</span></td><td>É o ponto de partida de toda série.</td><td>Vai para a severa ou para a atenuada conforme o histórico dos lotes.</td><td>Plano padrão (Tabela 2).</td></tr>
+  <tr><td><span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos.</td><td>Volta ao normal com 5 lotes consecutivos aceitos.</td><td>Critério de aceitação mais rigoroso (Tabela 3).</td></tr>
+  <tr><td><span class="pill ok">Atenuada</span></td><td>10 lotes aceitos em normal, total de não conformes dentro da Tabela 17, produção regular e aprovação do responsável.</td><td>Lote rejeitado, lote aceito com Ac &lt; d &lt; Re ou produção irregular.</td><td>Amostra menor (Tabela 4).</td></tr></tbody></table></div>
+  <p class="hint">No sistema, o regime é acompanhado por série: produto, ponto de inspeção e NQA. A troca entre normal e severa é automática. <b>A passagem para a atenuada não é automática</b>, e a tela de registro usada hoje não tem a opção de aprová-la.</p></div>`;
+}
+function nbrComutacao(){
+  return `<h3>Como o regime muda (NBR 5426, 5.3)</h3><p class="muted small" style="margin:2px 0 10px">Toda série (produto + ponto + NQA) começa no <b>Normal</b>. O sistema acompanha os lotes e muda sozinho entre <b>normal</b> e <b>severa</b>. <b>A passagem para a atenuada não é automática</b>: depende de aprovação do responsável, e a tela de registro usada hoje não tem essa opção. O Painel indica quando uma série está elegível.</p><p class="hint onlym" style="margin:0 0 6px">Arraste o desenho para o lado para ver tudo.</p><div class="rgbox">${regimeDiagram()}</div>
+     <div class="rglegend"><span><i style="background:var(--ok)"></i><b>Atenuada:</b> qualidade boa e estável, amostra menor (menos inspeção)</span><span><i style="background:var(--brand)"></i><b>Normal:</b> plano padrão</span><span><i style="background:var(--nc)"></i><b>Severa:</b> qualidade piorou, critério mais rigoroso</span></div>
+     <div class="grid g2 tcom"><div><h3>Sistema de comutação (5.3)</h3><div class="tw"><table class="t"><tbody>
      <tr><td><span class="pill brand">Normal</span> → <span class="pill nc">Severa</span></td><td>2 lotes rejeitados em 5 consecutivos (inspeção original).</td></tr>
      <tr><td><span class="pill nc">Severa</span> → <span class="pill brand">Normal</span></td><td>5 lotes consecutivos aceitos.</td></tr>
      <tr><td><span class="pill brand">Normal</span> → <span class="pill ok">Atenuada</span></td><td>10 lotes anteriores aceitos em normal; total de defeituosas ≤ limite da Tabela 17; produção regular; aprovação do responsável.</td></tr>
      <tr><td><span class="pill ok">Atenuada</span> → <span class="pill brand">Normal</span></td><td>Lote rejeitado; lote aceito com Ac &lt; d &lt; Re; produção irregular; ou outras condições adversas.</td></tr>
-     <tr><td><span class="pill nc">Severa</span> por 10 lotes</td><td>Interromper a inspeção pela norma até haver melhoria da qualidade (5.4).</td></tr></tbody></table>
-     <p class="hint" style="margin-top:10px">O sistema aplica as regras automaticamente para cada série (produto + ponto de inspeção + NQA). Lotes reapresentados não contam (5.3.1, nota do 4.9).</p></div>
-     <div class="card"><h2>Tabela 17 — Limites para introduzir a atenuada</h2><p class="muted small" style="margin-bottom:8px">Total de peças inspecionadas nos últimos 10 lotes × NQA. “*” = amostragem insuficiente.</p><div class="tw" style="max-height:420px"><table class="t t1" style="font-size:11px"><thead><tr><th>Peças</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${T17.map(([a,b,r])=>`<tr><td style="white-space:nowrap">${b===Infinity?"> 50 000":a+"–"+b}</td>${NQA_P.map((_,j)=>`<td>${j<r.length?(r[j]==null?"*":r[j]):""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
-  }
-  setPage(h);
-  $$("[data-pt]").forEach(b=>b.onclick=()=>{ptab=b.dataset.pt;pgPlanos()});
-  $$("[data-sreg]").forEach(b=>b.onclick=()=>{sim.reg=b.dataset.sreg;pgPlanos()});
-  const s=(id,k)=>{const el=$("#"+id);if(el)el.onchange=el.oninput=e=>{sim[k]=e.target.value;if(e.type==="change"||id!=="sN")pgPlanos();else{clearTimeout(el._t);el._t=setTimeout(()=>{if(document.activeElement?.id!=="sN")return;pgPlanos();const n=$("#sN");if(!n)return;n.focus();const v=n.value;n.value="";n.value=v},800)}}};
+     <tr><td><span class="pill nc">Severa</span> por 10 lotes</td><td>Interromper a inspeção pela norma até haver melhoria da qualidade (5.4).</td></tr></tbody></table></div>
+     <p class="hint" style="margin-top:10px">Cada série (produto + ponto de inspeção + NQA) é acompanhada em separado, e lotes reapresentados não contam (5.3.1, nota do 4.9). Numa série em atenuada, o sistema volta sozinho ao normal depois de um lote rejeitado ou com Ac &lt; d &lt; Re. A condição de produção irregular não é registrada, e a interrupção do item 5.4 aparece só como aviso.</p></div>
+     <div><h3>Tabela 17 — Limites para introduzir a atenuada</h3><p class="muted small" style="margin-bottom:8px">Total de peças inspecionadas nos últimos 10 lotes × NQA. “*” = amostragem insuficiente.</p><div class="tw" style="max-height:420px"><table class="t t1" style="font-size:11px"><thead><tr><th>Peças</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${T17.map(([a,b,r])=>`<tr><td style="white-space:nowrap">${b===Infinity?"> 50 000":a+"–"+b}</td>${NQA_P.map((_,j)=>`<td>${j<r.length?(r[j]==null?"*":r[j]):""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>`;
+}
+function nbrT1(){
+  const r=t1Row(+sim.N);
+  return `<h3>Tabela 1 — Codificação de amostragem</h3><p class="muted" style="margin-bottom:10px">Destaque: lote de ${(+sim.N||0).toLocaleString("pt-BR")} peças, nível ${sim.nivel}.</p><div class="tw"><table class="t t1"><thead><tr><th>Tamanho do lote (<span class="sym">N</span>)</th>${LEVELS.map(l=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${T1_RANGES.map(([a,b],i)=>`<tr><td style="text-align:left!important">${b===Infinity?"Acima de 500 000":a.toLocaleString("pt-BR")+" a "+b.toLocaleString("pt-BR")}</td>${LEVELS.map(l=>`<td class="${i===r&&l===sim.nivel?"hl":""}">${T1[l][i]}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin-top:8px">S1 a S4: níveis especiais, para amostras pequenas quando grandes riscos de amostragem podem ser tolerados. I, II e III: níveis gerais.</p>`;
+}
+function nbrTabelas(){
+  const maxI=sim.reg==="T"?16:15,Nn=sim.reg==="R"?N_AT:N_NS;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>${REG_T[sim.reg]} — Plano de amostragem simples · ${REG[sim.reg]}</h3><div class="seg">${Object.entries(REG).map(([k,l])=>`<button data-sreg="${k}" aria-pressed="${sim.reg===k}">${l}</button>`).join("")}</div></div><div class="tw"><table class="t t1" style="font-size:11.5px"><thead><tr><th>Letra</th><th title="Tamanho da amostra"><span class="sym">n</span> (amostra)</th>${NQA_P.map(v=>`<th>${v}</th>`).join("")}</tr></thead><tbody>${LET.slice(0,maxI+1).map((L,i)=>`<tr><td><b>${L}</b></td><td>${Nn[i]}</td>${NQA_P.map((_,j)=>{const c=cell(sim.reg,i,j);return `<td title="${L} · NQA ${NQA[j]}">${Array.isArray(c)?c[0]+" "+c[1]:c==="D"?'<span class="muted">↓</span>':c==="U"?'<span class="muted">↑</span>':""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin-top:8px">Cada célula: Ac Re. ↓ usar o primeiro plano abaixo da seta (se a amostra for ≥ lote, inspecionar 100%); ↑ usar o primeiro plano acima.${sim.reg==="R"?" Atenuada: se Ac < d < Re, o lote é aceito, mas volta-se ao regime normal.":""}</p>`;
+}
+function nbrFormulas(){
+  return `<div class="card"><h2>A regra de decisão</h2><p class="tlead">Na NBR 5426, <b>n, Ac e Re não saem de uma fórmula</b>: são lidos nas tabelas da norma. O que se calcula é a comparação entre o que foi encontrado na amostra (d) e o plano.</p>
+  <div class="fxs">${fx(`<i>d</i> ≤ <i>Ac</i> <span class="fxr ok">aceita o lote</span>`,"Se d for menor ou igual a Ac, aceita o lote")}${fx(`<i>d</i> ≥ <i>Re</i> <span class="fxr nc">rejeita o lote</span>`,"Se d for maior ou igual a Re, rejeita o lote")}${fx(`<i>Ac</i> &lt; <i>d</i> &lt; <i>Re</i> <span class="fxr warn">só na atenuada: aceita e volta ao normal</span>`,"Na inspeção atenuada, se d ficar entre Ac e Re, aceita o lote e volta ao regime normal")}</div>
+  ${vars([["N","tamanho do lote"],["n","tamanho da amostra"],["d","peças não conformes encontradas na amostra (uma peça com vários defeitos conta uma vez)"],["Ac","número de aceitação"],["Re","número de rejeição"],["NQA","nível de qualidade aceitável, em porcentagem de peças não conformes (o sistema usa de 0,010 a 10)"]])}</div>
+  <h2 class="th2">Tabelas da norma</h2>
+  ${tbloco("t1","Tabela 1 · Código literal da amostra",nbrT1())}
+  ${tbloco("tab","Tabelas 2 a 4 · Planos de amostragem",nbrTabelas())}
+  ${tbloco("com","Regras de comutação e Tabela 17",nbrComutacao())}`;
+}
+const NBR_BASE={N:500,nivel:"II",nqa:10,reg:"N"},NBR_D=2;
+const NBR_CASOS=[["Caso base",{}],["Lote maior: N = 5.000",{N:5000}],["Nível de inspeção III",{nivel:"III"}],["NQA 2,5",{nqa:12}],["Regime severo",{reg:"T"}],["Regime atenuado",{reg:"R"}]];
+const nbrCasos=()=>NBR_CASOS.map(([nome,m])=>{const c={...NBR_BASE,...m},p=samplingPlan(c.N,c.nivel,c.nqa,c.reg);return {nome,muda:Object.keys(m)[0]||"",c,p,res:resultadoAmostra(NBR_D,p)}});
+function nbrExemplo(){
+  const L=nbrCasos(),b=L[0].p;
+  const mark=(x,k,v)=>x.muda===k?`<mark>${v}</mark>`:v;
+  return `<div class="card"><div class="row tcab"><h2>Um lote, passo a passo</h2>${seloEx()}</div><ol class="tpassos"><li>Lote de <b>N = ${NBR_BASE.N}</b> peças, nível <b>${NBR_BASE.nivel}</b>, NQA <b>${NQA[NBR_BASE.nqa]}%</b>, inspeção <b>normal</b>.</li><li>Na Tabela 1, esse lote no nível II recebe a letra <b>${b.letter0}</b>.</li><li>Na Tabela 2, a letra ${b.letter} com NQA ${NQA[NBR_BASE.nqa]} dá <b>n = ${b.n}</b>, <b>Ac = ${b.ac}</b> e <b>Re = ${b.re}</b>.</li><li>Inspecionadas as ${b.n} peças, com até ${b.ac} não conforme o lote é aceito. Com ${b.re} ou mais, é rejeitado.</li></ol></div>
+  <div class="card"><h2>O que muda quando um parâmetro muda</h2><p class="muted small" style="margin-bottom:10px">Cada linha altera uma única escolha do caso base (em destaque). A última coluna aplica o mesmo resultado da amostra, d = ${NBR_D}.</p><div class="tw"><table class="t" id="nbrCasos"><thead><tr><th>Cenário</th><th>N</th><th>Nível</th><th>NQA</th><th>Regime</th><th>Letra</th><th>n</th><th>Ac</th><th>Re</th><th>Com d = ${NBR_D}</th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.nome}</td><td>${mark(x,"N",x.c.N.toLocaleString("pt-BR"))}</td><td>${mark(x,"nivel",x.c.nivel)}</td><td>${mark(x,"nqa",NQA[x.c.nqa])}</td><td>${mark(x,"reg",REG[x.c.reg])}</td><td>${x.p.letter}</td><td>${x.p.n}</td><td>${x.p.ac}</td><td>${x.p.re}</td><td>${resPill(x.res)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="hint">Quando n muda, o mesmo d representa uma proporção diferente da amostra: 2 em 50 não é o mesmo que 2 em 200. Por isso os critérios Ac e Re mudam junto.</p></div>`;
+}
+// o simulador só aceita lote inteiro (samplingPlan não muda)
+const nbrPlano=()=>Number.isInteger(+sim.N)&&+sim.N>=1?samplingPlan(sim.N,sim.nivel,sim.nqa===""?null:+sim.nqa,sim.reg):null;
+function nbrSim(){
+  const plan=nbrPlano();
+  return `<div class="split"><div class="card"><h2>Simular um plano</h2><div class="grid g2"><label class="f">Tamanho do lote (N)<input type="number" id="sN" value="${esc(sim.N)}" min="1"></label><label class="f">Nível de inspeção<select id="sNiv">${LEVELS.map(l=>`<option ${l===sim.nivel?"selected":""}>${l}</option>`).join("")}</select></label><label class="f">NQA<select id="sNqa">${NQA_P.map((v,i)=>`<option value="${i}" ${String(i)===String(sim.nqa)?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">Regime<select id="sReg">${Object.entries(REG).map(([k,l])=>`<option value="${k}" ${k===sim.reg?"selected":""}>${l}</option>`).join("")}</select></label></div>
+    <h3 style="margin:18px 0 8px">Como o sistema chega ao plano</h3><ol class="small" style="padding-left:18px;line-height:1.7;margin:0"><li>Define o NQA e o tamanho do lote N (4.2 e 3.9).</li><li>Escolhe o nível de inspeção — II é o padrão (4.7.1).</li><li>Pela Tabela 1, obtém a letra-código.</li><li>Com a letra e o NQA, lê n, Ac e Re na tabela do regime (2 normal, 3 severa, 4 atenuada). Se cair numa seta, usa o primeiro plano acima/abaixo.</li><li>Inspeciona n peças: d ≤ Ac aceita; d ≥ Re rejeita. Na atenuada, Ac &lt; d &lt; Re aceita e volta ao normal.</li><li>Aplica as regras de comutação a cada novo lote da série.</li></ol></div>
+    <div class="plan"><div class="ph"><b>Resultado</b><span class="pill" style="background:#fff;color:var(--nav)">${REG[sim.reg]} · ${REG_T[sim.reg]}</span></div><div class="pb">${plan?`<div class="bigs"><div><div class="l">Letra</div><div class="v">${plan.letter}</div></div><div><div class="l">Amostra (<span class="sym">n</span>)</div><div class="v">${plan.n}</div></div><div><div class="l">Ac</div><div class="v" style="color:var(--ok)">${plan.ac}</div></div><div><div class="l">Re</div><div class="v" style="color:var(--nc)">${plan.re}</div></div></div><div class="trace">Tabela 1 → letra <b>${plan.letter0}</b>${plan.arrow?`; seta → <b>${plan.letter}</b>`:""}.${plan.full?"<br><b>Amostra ≥ lote: inspeção 100%.</b>":""}<br>Fração amostrada: ${(plan.n/ +sim.N*100).toFixed(1).replace(".",",")}% do lote.</div>`:'<p class="muted">Informe um tamanho de lote válido: um número inteiro, a partir de 1.</p>'}</div></div></div>
+    ${plan&&plan.letter!=="—"?`<div class="card"><div class="row tcab"><h2>Do lote à decisão</h2>${seloEx("Simulação: nada é gravado")}</div>${nbrTrilha(plan)}
+    <label class="f tdcampo">Peças não conformes encontradas (d)<input id="sD" inputmode="numeric" autocomplete="off" value="${esc(sim.d)}" placeholder="de 0 a ${plan.n}"></label>
+    <div id="nbrVer" aria-live="polite">${nbrVerBox(plan)}</div></div>`:plan?`<div class="card"><p class="muted">Com um lote de 1 peça não há amostragem: inspecione a própria peça.</p></div>`:""}`;
+}
+function nbrBind(){
+  $$("[data-sreg]").forEach(b=>b.onclick=()=>{sim.reg=b.dataset.sreg;pgTeoria()});
+  // depois do redesenho, o foco volta para o campo em que a pessoa está (ela pode ter clicado em outro antes do "change")
+  const redesenha=()=>setTimeout(()=>{if(route.p!=="teoria"||route.id!=="nbr")return;const id=document.activeElement?.id;pgTeoria();if(id)$("#"+id)?.focus()},0);
+  const s=(id,k)=>{const el=$("#"+id);if(el)el.onchange=el.oninput=e=>{sim[k]=e.target.value;if(e.type==="change"||id!=="sN"){clearTimeout(el._t);redesenha()}else{clearTimeout(el._t);el._t=setTimeout(()=>{if(document.activeElement?.id!=="sN")return;pgTeoria();const n=$("#sN");if(!n)return;n.focus();const v=n.value;n.value="";n.value=v},800)}}};
   s("sN","N");s("sNiv","nivel");s("sNqa","nqa");s("sReg","reg");
+  const sd=$("#sD");if(sd)sd.oninput=e=>{sim.d=e.target.value;$("#nbrVer").innerHTML=nbrVerBox(samplingPlan(sim.N,sim.nivel,+sim.nqa,sim.reg))};
+}
+
+/* ---------- página ---------- */
+const TPAG={nbr:{conceito:nbrConceito,formulas:nbrFormulas,exemplo:nbrExemplo,sim:nbrSim}};
+const TBIND={nbr:nbrBind};
+/* ---------- PPM ---------- */
+const PPM_MAX=1e12,PPM_EX={t:1200,nc:16};
+let ppmSim={t:"",nc:""};
+// aceita só inteiros; o ponto vale como separador de milhar ("1.200")
+function ppmInteiro(txt){const s=String(txt??"").trim();if(!s)return {vazio:true};if(!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(s))return {erro:true};const v=Number(s.replace(/\./g,""));return v>PPM_MAX?{grande:true}:{v}}
+function ppmEntrada(totalStr,ncStr){
+  const le=(txt,campo,nome)=>{const r=ppmInteiro(txt);
+    return r.vazio?{ok:false,campo,vazio:true,msg:`Informe ${nome}.`}:r.erro?{ok:false,campo,msg:`${nome[0].toUpperCase()+nome.slice(1)}: use um número inteiro, sem sinal e sem casas decimais.`}:r.grande?{ok:false,campo,msg:"Use um número de até 1 trilhão."}:{ok:true,v:r.v}};
+  const a=le(totalStr,"t","o total de peças");if(!a.ok)return a;
+  if(a.v<1)return {ok:false,campo:"t",msg:"O total precisa ser de pelo menos 1 peça."};
+  const b=le(ncStr,"nc","a quantidade de peças defeituosas");if(!b.ok)return b;
+  if(b.v>a.v)return {ok:false,campo:"nc",msg:"As peças defeituosas não podem passar do total."};
+  const t=a.v,nc=b.v;
+  return {ok:true,t,nc,ppm:ppmDe(nc,t),pct:nc/t*100,umEm:nc?t/nc:null};
+}
+// valores pequenos mantêm casas decimais para não aparecerem como 0
+const peqTxt=(v,casas)=>v===0?"0":v<0.01?v.toLocaleString("pt-BR",{maximumSignificantDigits:2}):v.toLocaleString("pt-BR",{maximumFractionDigits:casas});
+const ppmTxt=v=>v<10?peqTxt(v,2):ppmFmt(v);
+const pctTxt=v=>peqTxt(v,2)+"%";
+// um resultado parcial nunca é arredondado até o extremo (100%, 1.000.000 PPM ou "1 a cada 1"): ganha casas até mostrar a diferença
+function semExtremo(v,formata,extremo){let t=formata(v);for(let c=1;t===extremo&&c<=12;c++)t=v.toLocaleString("pt-BR",{maximumFractionDigits:c});return t}
+const ppmNum=v=>v.toLocaleString("pt-BR");
+function ppmVisual(r){
+  const barra=(w,rot)=>`<div class="pbar" role="img" aria-label="${esc(rot)}"><i style="width:${w}%"></i></div>`;
+  let h=`<p class="small muted pleg">A barra inteira é o total; o trecho vermelho são as defeituosas.</p>${barra(r.pct,pctTxt(r.pct)+" do total")}`;
+  if(r.nc&&r.pct<25){const janela=r.pct*4;h+=`<p class="small muted pleg">Ampliação: os primeiros ${pctTxt(janela)} da barra acima.</p>${barra(25,"Trecho ampliado")}`}
+  if(r.nc){const pos=Math.max(0,Math.min(100,Math.log10(r.ppm)/6*100));
+    h+=`<p class="small muted pleg">Onde fica numa escala de 1 a 1.000.000 PPM (cada marca vale 10 vezes a anterior).${r.ppm<1?" O valor está abaixo de 1 PPM.":""}</p>
+    <div class="plog" role="img" aria-label="${ppmTxt(r.ppm)} PPM na escala logarítmica"><b style="left:${pos}%"></b>${["1","10","100","1 mil","10 mil","100 mil","1 milhão"].map((l,i)=>`<span style="left:${i/6*100}%">${l}</span>`).join("")}</div>`}
+  return h;
+}
+function ppmResultado(){
+  const r=ppmEntrada(ppmSim.t,ppmSim.nc);
+  if(!r.ok)return r.vazio?`<p class="muted">${r.msg}</p>`:`<p class="terro" role="alert">${r.msg}</p>`;
+  const parcial=r.nc<r.t,f={
+    ppm:parcial?semExtremo(r.ppm,ppmTxt,"1.000.000"):ppmTxt(r.ppm),
+    pct:parcial?semExtremo(r.pct,v=>peqTxt(v,2),"100")+"%":pctTxt(r.pct),
+    um:!r.nc?"":parcial?semExtremo(r.umEm,v=>peqTxt(v,v<10?1:0),"1"):"1"};
+  return `<div class="bigs pbigs"><div><div class="l">PPM</div><div class="v">${f.ppm}</div></div><div><div class="l">Percentual</div><div class="v">${f.pct}</div></div><div><div class="l">Proporção</div><div class="v">${r.nc?"1 a cada "+f.um:"nenhuma"}</div></div></div>
+  <p class="tlead">${r.nc?`Foram ${ppmNum(r.nc)} defeituosa(s) em ${ppmNum(r.t)}. Na mesma proporção, seriam ${f.ppm} a cada 1.000.000 de peças.`:`Nenhuma não conforme observada nesta contagem de ${ppmNum(r.t)} peça(s). <b>Isso não garante processo sem defeito:</b> em outra contagem, ou numa maior, elas podem aparecer.`}</p>
+  ${ppmVisual(r)}`;
+}
+function ppmConceito(){
+  return `<div class="card"><h2>O que é PPM</h2><p class="tlead">PPM significa <b>partes por milhão</b>. No controle de qualidade, diz quantas peças não conformes haveria em um milhão de peças, mantida a proporção que foi observada. É a mesma ideia da porcentagem, em uma escala que mostra bem os valores pequenos: 1% equivale a 10.000 PPM.</p></div>
+  ${tconc([
+    ["Por que usar","Quando poucas peças saem não conformes, a porcentagem vira uma sequência de zeros. 0,005% é mais fácil de ler como 50 PPM."],
+    ["Como compara","Permite comparar lotes, meses e produtos de tamanhos diferentes, porque tudo é levado para a mesma base de um milhão."],
+    ["Como interpretar","Quanto menor, menor a proporção de não conformes no que foi contado. Olhe sempre junto o total contado: 0 em 10 peças diz muito menos que 0 em 100.000."],
+    ["Para que acompanhar","A evolução no tempo mostra se uma ação funcionou e onde estão as maiores oportunidades de melhoria."],
+    ["No sistema","É calculado nas inspeções 100% e aparece no lote e no Painel, por produto e por mês. Conta <b>peças</b>: uma peça com dois defeitos conta uma vez."],
+    ["O que não é","Não é DPMO, que conta defeitos por milhão de oportunidades. O sistema não calcula DPMO."]
+  ])}
+  <div class="banner warn" style="margin-top:14px"><span>O PPM é a <b>proporção observada</b> na população ou na amostra informada. Sozinho, não é previsão do desempenho futuro do processo.</span></div>`;
+}
+function ppmFormulas(){
+  return `<div class="card"><h2>Fórmula usada pelo sistema</h2><div class="fxs">${fx(`PPM = ${frac("<i>NC</i>","<i>T</i>")} × 1.000.000`,"PPM é igual a NC dividido por T, vezes um milhão")}${fx(`Percentual = ${frac("<i>NC</i>","<i>T</i>")} × 100`,"Percentual é igual a NC dividido por T, vezes cem")}</div>
+  ${vars([["NC","peças não conformes (na inspeção 100%, as peças trocadas)"],["T","total de peças inspecionadas ou produzidas; precisa ser maior que zero"],["1.000.000","a base de comparação: um milhão de peças"]])}
+  <p class="hint">Relação útil: 1% = 10.000 PPM.</p></div>
+  <div class="card"><h2>Nível sigma, mostrado junto no Painel</h2><div class="fxs">${fx(`σ = <i>z</i>(1 − ${frac("PPM","1.000.000")}) + 1,5`,"Nível sigma é o valor z de um menos PPM dividido por um milhão, mais um vírgula cinco")}</div>
+  ${vars([["z(p)","valor da distribuição normal padrão que deixa a proporção p abaixo dele"],["1,5","deslocamento adotado pela convenção Seis Sigma. É uma convenção, não uma lei estatística"]])}
+  <p class="small" style="margin-top:10px">Valores negativos aparecem como 0. <b>Com zero não conformes, o sistema mostra “&gt; 6” para qualquer total</b>, mesmo com 10 peças. Isso não prova que o processo é 6 sigma. O nível sigma também supõe que a proporção observada representa um processo estável com distribuição normal.</p></div>`;
+}
+function ppmExemplo(){
+  const r=ppmEntrada(String(PPM_EX.t),String(PPM_EX.nc));
+  return `<div class="card"><div class="row tcab"><h2>Inspeção 100% de um lote</h2>${seloEx()}</div><ol class="tpassos"><li>O lote de <b>${ppmNum(r.t)}</b> peças foi inspecionado por inteiro.</li><li>Foram encontradas <b>${r.nc}</b> peças não conformes.</li></ol>
+  <div class="fxs">${fx(`PPM = ${frac(r.nc,ppmNum(r.t))} × 1.000.000 = <b id="ppmExV">${ppmTxt(r.ppm)}</b>`,`PPM é igual a ${r.nc} dividido por ${r.t}, vezes um milhão, igual a ${ppmTxt(r.ppm)}`)}${fx(`Percentual = ${frac(r.nc,ppmNum(r.t))} × 100 = ${pctTxt(r.pct)}`,`Percentual igual a ${pctTxt(r.pct)}`)}</div>
+  <p class="tlead">Neste lote, a proporção foi de 1 não conforme a cada ${peqTxt(r.umEm,0)} peças. O nível sigma que o sistema mostraria é ${sigFmt(sigmaDe(r.ppm))}.</p>${ppmVisual(r)}
+  <p class="hint">A conclusão vale para este lote. Para falar do processo, acompanhe vários lotes ao longo do tempo.</p></div>`;
+}
+function ppmCalc(){
+  return `<div class="card"><div class="row tcab"><h2>Calculadora de PPM</h2>${seloEx("Simulação: nada é gravado")}</div>
+  <div class="grid g2"><label class="f">Total de peças produzidas ou inspecionadas<input id="ppmT" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.t)}" placeholder="Ex.: 1.200"></label><label class="f">Peças defeituosas<input id="ppmNC" inputmode="numeric" autocomplete="off" value="${esc(ppmSim.nc)}" placeholder="Ex.: 16"></label></div>
+  <div id="ppmRes" aria-live="polite">${ppmResultado()}</div></div>
+  <div class="banner warn" style="margin-top:14px" id="ppmAviso"><span>O resultado é a <b>proporção observada</b> no total informado. Sozinho, não é previsão do desempenho futuro do processo.</span></div>`;
+}
+function ppmBind(){
+  [["ppmT","t"],["ppmNC","nc"]].forEach(([id,k])=>{const el=$("#"+id);if(el)el.oninput=e=>{ppmSim[k]=e.target.value;$("#ppmRes").innerHTML=ppmResultado()}});
+}
+TPAG.ppm={conceito:ppmConceito,formulas:ppmFormulas,exemplo:ppmExemplo,sim:ppmCalc};TBIND.ppm=ppmBind;
+
+// abre direto as regras de comutação (botão do Painel)
+function abrirComutacao(){tsec.nbr="formulas";tabre.com=true;go("teoria","nbr");$("#tb_com")?.scrollIntoView({block:"start"})}
+function pgTeoria(){
+  const mod=Object.hasOwn(TMODS,route.id||"")?route.id:null;
+  if(!mod){head("Referência","Teoria e Simulações");setPage(tHub());$$("[data-tm]").forEach(b=>b.onclick=()=>go("teoria",b.dataset.tm));return}
+  const M=TMODS[mod],pag=TPAG[mod]||{},k=tsec[mod];
+  head("Teoria e Simulações",M.nome);
+  setPage(`<div class="tnav noprint"><button type="button" class="lnk" id="tVolta">‹ Teoria e Simulações</button></div><div class="tabs tsecs" role="tablist" aria-label="Seções de ${esc(M.curto)}">${M.sec.map(([id,l])=>`<button type="button" role="tab" data-ts="${id}" aria-selected="${id===k}">${l}</button>`).join("")}</div><div class="teoria" id="tcorpo">${pag[k]?pag[k]():""}</div>`);
+  $("#tVolta").onclick=()=>go("teoria");
+  $$("[data-ts]").forEach(b=>b.onclick=()=>{tsec[mod]=b.dataset.ts;pgTeoria();$(`[data-ts="${b.dataset.ts}"]`)?.focus()});
+  $$("details[data-bl]").forEach(d=>d.ontoggle=()=>{tabre[d.dataset.bl]=d.open});
+  TBIND[mod]?.(k);
 }
 
 /* =========================================================================
@@ -2780,7 +3054,7 @@ const MANUAL=[
  acesso:"Aparece em todas as telas depois de entrar.",
  img:{id:"navegar",perfil:"g",rota:"inspecoes",cap:"Tela Inspeções, com o menu lateral."},
  passos:[
-  "No menu lateral {1}, as telas estão agrupadas por assunto: <b>Operação</b> (Painel, Tela do operador, Inspeções, Ocorrências, Pesagem), <b>Análise</b> (Árvores de falha, Biblioteca causa/efeito), <b>Referência</b> (Cadastros, Planos NBR 5426, Dados e configuração) e, por último, <b>Ajuda</b> (este manual).",
+  "No menu lateral {1}, as telas estão agrupadas por assunto: <b>Operação</b> (Painel, Tela do operador, Inspeções, Ocorrências, Pesagem), <b>Análise</b> (Árvores de falha, Biblioteca causa/efeito), <b>Referência</b> (Cadastros, Teoria e Simulações, Dados e configuração) e, por último, <b>Ajuda</b> (este manual).",
   "Um número vermelho ao lado de um item {2} mostra pendências: em Inspeções, lotes aguardando decisão ou em inspeção 100%; em Ocorrências, ocorrências com análise em aberto; em Árvores de falha, árvores sem preencher; em Cadastros, pedidos de acesso.",
   "No pé do menu {3}, o ponto colorido mostra a situação do banco. Verde: conectado e tudo enviado. Amarelo: sem conexão, modo local ou alterações ainda sendo enviadas.",
   "No alto da área de trabalho ficam o caminho da tela e o título {4}. Nas páginas de detalhe (um lote, uma árvore, um produto) aparece o botão <b>Voltar para …</b>, que leva à tela de onde você veio.",
@@ -2899,7 +3173,7 @@ const MANUAL=[
   "Em <b>Quais defeitos apareceram nessas peças?</b> {11}, toque em todos os defeitos que você viu. Cada defeito marcado abre depois as perguntas da árvore de falha.",
   "Se o ponto tiver defeitos que não separam o lote (cartão “Defeito que não separa o lote”), informe quantas peças tinham esse defeito. Exemplo: rebarba na moldagem. Essas peças continuam no lote e não entram na contagem acima.",
   "Marque a confirmação <b>Confirmo que inspecionei as … peças da amostra</b> {12} e toque em <b>Terminei de inspecionar</b> {13}.",
-  "<b>Passo 3 · Resultado.</b> O sistema mostra <b>Lote aprovado</b> ou <b>Lote reprovado</b> {14} e o que fazer agora.",
+  "<b>Passo 3 · Resultado.</b> O sistema mostra <b>Lote aprovado</b> ou <b>Lote reprovado</b> {14} e o que fazer agora. Quando a série está em inspeção atenuada e a quantidade fica entre Ac e Re, o lote é aprovado e a inspeção volta ao regime normal.",
   "Se quiser, escreva uma <b>Observação</b> {15}, por exemplo onde estava o defeito ou de qual cavidade vieram as peças.",
   "Toque em <b>Registrar inspeção</b> ou, se houver defeitos, em <b>Registrar e responder as perguntas</b> {16}. O sistema grava a inspeção e abre as perguntas do primeiro defeito."
  ],
@@ -3119,7 +3393,7 @@ const MANUAL=[
   "Cada bolinha é um subgrupo. Passe o mouse em cima (ou toque, no celular) para ver o balão {1} com o número do subgrupo, o valor, data, hora e lote, e se é sinal de causa especial.",
   "As linhas <b>LSC</b>, <b>LC</b> e <b>LIC</b> {2} são os limites de controle e a linha central, calculados com os dados do próprio processo. O valor de cada uma aparece ao lado da linha.",
   "As linhas roxas <b>LSE</b> e <b>LIE</b> {3} são a especificação da FTP, fixa, cadastrada no produto. Só aparecem no gráfico das médias.",
-  "Bolinha vermelha é <b>sinal de causa especial</b>: ponto fora dos limites ou uma sequência fora do comum (regras da ISO 8258). Investigue o que mudou no processo naquele horário.",
+  "Bolinha vermelha é <b>sinal de causa especial</b>: ponto fora dos limites ou uma sequência fora do comum (cada regra está explicada em <b>Teoria e Simulações › Carta X̄-R › Sinais</b>). Investigue o que mudou no processo naquele horário.",
   "Para ver a lista de subgrupos, os limites e os sinais em detalhe, use o link <b>Subgrupos, limites e sinais</b>, que abre a tela Pesagem."
  ],
  campos:[
@@ -3422,24 +3696,61 @@ const MANUAL=[
  resultado:"A falha aparece nas listas de inspeção e ocorrência dos pontos marcados e na Biblioteca.",
  cuidados:[{t:"warn",x:"Falha já usada em inspeções ou árvores não pode ser excluída; desative."}]},
 
-{id:"planos",mod:"cad",r:"ga",t:"Planos NBR 5426 e simulador",
- d:"Como o sistema chega ao tamanho da amostra e ao critério.",
- oque:"Tela de consulta com o simulador de planos e as tabelas da NBR 5426: código literal, planos normal, severo e atenuado e regras de comutação.",
- serve:"Explicar a um auditor ou a um colega de onde vem o plano de uma inspeção, e simular o efeito de outro NQA ou tamanho de lote antes de mudar o cadastro.",
- acesso:"Menu lateral › Planos NBR 5426.",
- img:{id:"planos",perfil:"g",rota:"planos",cap:"Simulador de planos."},
+{id:"planos",mod:"cad",r:"ga",t:"Teoria e Simulações: amostragem NBR 5426",
+ d:"Como o sistema chega ao tamanho da amostra, ao critério e à decisão do lote.",
+ oque:"Área de consulta com três módulos: amostragem pela NBR 5426, PPM e carta X̄-R. O módulo da NBR 5426 tem o conceito, a regra de decisão com as tabelas, um exemplo e o simulador de planos.",
+ serve:"Explicar a um auditor ou a um colega de onde vem o plano de uma inspeção, e simular o efeito de outro NQA, tamanho de lote ou resultado antes de mudar o cadastro.",
+ acesso:"Menu lateral › Teoria e Simulações › Plano de amostragem · NBR 5426.",
+ img:{id:"planos",perfil:"g",rota:"teoria/nbr",prep:"nbrSim",cap:"Simulador de planos e decisão do lote."},
  passos:[
-  "Na aba <b>Simulador</b>, digite o <b>Tamanho do lote (N)</b> {1} e escolha nível, NQA e regime.",
+  "Na seção <b>Simulação</b>, digite o <b>Tamanho do lote (N)</b> {1} e escolha nível, NQA e regime.",
   "O quadro <b>Resultado</b> {2} mostra a letra-código, o tamanho da amostra (n), Ac e Re e a fração amostrada.",
-  "As outras abas {3} mostram a Tabela 1, as Tabelas 2 a 4 e as regras de comutação."
+  "Para ver a decisão, preencha <b>Peças não conformes encontradas (d)</b> {3}. A régua e o veredito mostram se o lote é aceito ou rejeitado.",
+  "As outras seções {4} trazem o <b>Conceito</b>, as <b>Fórmulas e tabelas</b> (Tabela 1, Tabelas 2 a 4 e regras de comutação, em blocos que abrem e fecham) e o <b>Exemplo</b>."
  ],
  campos:[
   {m:"#sN",n:"Dados do plano",d:"N, nível, NQA e regime. A inspeção real usa sempre o nível II."},
-  {m:"text=Resultado",n:"Resultado",d:"Plano lido nas tabelas da norma."},
-  {m:".tabs",n:"Abas",d:"Tabelas e regras da norma."}
+  {m:".plan",n:"Resultado",d:"Plano lido nas tabelas da norma."},
+  {m:"#sD",n:"Não conformes (d)",d:"De 0 até o tamanho da amostra. Serve só para a simulação."},
+  {m:".tsecs",n:"Seções",d:"Conceito, fórmulas e tabelas, exemplo e simulação."}
  ],
  exemplo:"Lote de 500 peças, nível II, NQA 1,0, regime normal: letra H, amostra de 50 peças, aceita com até 1 não conforme e rejeita com 2.",
  resultado:"Simular não altera nada no sistema."},
+
+{id:"teoria_ppm",mod:"cad",r:"ga",t:"Teoria e Simulações: PPM",
+ d:"O que significa o PPM do sistema e como calcular.",
+ oque:"Módulo com o conceito de PPM, a fórmula usada nas inspeções 100%, um exemplo e uma calculadora.",
+ serve:"Explicar o indicador do Painel e comparar proporções de lotes de tamanhos diferentes.",
+ acesso:"Menu lateral › Teoria e Simulações › PPM · partes por milhão.",
+ img:{id:"teoria_ppm",perfil:"g",rota:"teoria/ppm",prep:"ppmCalc",cap:"Calculadora de PPM."},
+ passos:[
+  "Na seção <b>Calculadora</b>, informe o <b>total de peças</b> {1} e as <b>peças defeituosas</b> {2}. O resultado aparece enquanto você digita.",
+  "Leia o <b>PPM</b>, o percentual e a proporção {3}. As barras e a escala mostram o tamanho dessa proporção."
+ ],
+ campos:[
+  {m:"#ppmT",n:"Total de peças",d:"Número inteiro, a partir de 1. O ponto pode separar os milhares."},
+  {m:"#ppmNC",n:"Peças defeituosas",d:"Número inteiro, de zero até o total. Uma peça com vários defeitos conta uma vez."},
+  {m:".pbigs",n:"Resultado",d:"Proporção observada nessa contagem. Não é previsão do desempenho futuro."}
+ ],
+ exemplo:"16 não conformes em 1.200 peças: 13.333 PPM, ou 1,33%.",
+ resultado:"A calculadora não grava nada."},
+
+{id:"teoria_xr",mod:"cad",r:"ga",t:"Teoria e Simulações: carta X̄-R",
+ d:"Fundamentos, fórmulas, sinais e uma carta para experimentar.",
+ oque:"Módulo com o conceito da carta de médias e amplitudes, as fórmulas e constantes, um exemplo, os cinco sinais usados pelo sistema e uma simulação.",
+ serve:"Entender por que um ponto foi marcado na Pesagem e testar outros conjuntos de valores sem mexer nos dados reais.",
+ acesso:"Menu lateral › Teoria e Simulações › Gráficos de controle X̄-R. Na tela Pesagem, o link <b>Ver cada regra</b> abre os sinais.",
+ img:{id:"teoria_xr",perfil:"g",rota:"teoria/xr",prep:"xrSinais",cap:"Sinais de instabilidade, com uma ilustração de cada regra."},
+ passos:[
+  "Use a barra de seções {1}: <b>Conceito</b>, <b>Fórmulas</b>, <b>Exemplo</b>, <b>Sinais</b> e <b>Simulação</b>.",
+  "Em <b>Sinais</b>, a tabela {2} mostra em qual gráfico cada regra é aplicada, e cada regra tem uma ilustração.",
+  "Em <b>Simulação</b>, escolha n e digite ou cole os subgrupos. São necessários 10 para ver limites provisórios e 20 para estabelecê-los."
+ ],
+ campos:[
+  {m:".tsecs",n:"Seções",d:"Partes do módulo."},
+  {m:"#xrRegras",n:"Regras",d:"As regras 2 e 3 no gráfico R são uma escolha do sistema."}
+ ],
+ resultado:"A simulação não grava nada e não usa as pesagens registradas."},
 
 /* ---------------- ADMINISTRAÇÃO ---------------- */
 {id:"usuarios",mod:"adm",r:"a",t:"Liberar acessos e gerenciar usuários",
@@ -3741,7 +4052,7 @@ async function loadDemo(){
     else if((x.pecas||[]).length>pl.n)x.pecas=x.pecas.slice(0,pl.n);
     const d=(x.pecas||[]).length,defeitos={};x.pecas.forEach(pc=>pc.def.forEach(k=>defeitos[k]=(defeitos[k]||0)+1));
     const mudou=novo||x.regime!==rs.reg||x.n!==pl.n||x.ac!==pl.ac||x.re!==pl.re;
-    Object.assign(x,{regime:rs.reg,letra0:pl.letter0,letra:pl.letter,n:pl.n,ac:pl.ac,re:pl.re,inspecao100:pl.full,d,defeitos,result:d<=pl.ac?"A":d>=pl.re?"R":"AR"});
+    Object.assign(x,{regime:rs.reg,letra0:pl.letter0,letra:pl.letter,n:pl.n,ac:pl.ac,re:pl.re,inspecao100:pl.full,d,defeitos,result:resultadoAmostra(d,pl)});
     if(mudou)await persist("inspecoes",x);
   }
   for(const x of novos)if(x.ponto==="MOLD"&&defsNS("MOLD").length&&chance(.35)){x.naoSeg={[defsNS("MOLD")[0].id]:1+rnd(3)};await persist("inspecoes",x)}
@@ -3781,34 +4092,32 @@ async function loadDemo(){
    Protótipo: só a Caixa de ferramentas Toyota (1500130050). Peso seco (final de linha) e peso úmido
    (moldagem) são características separadas: registros, subgrupos, limites e gráficos próprios.
    Cada registro é um subgrupo racional de n = 5 peças pesadas no mesmo horário (folha "Liberação de
-   produto acabado" da JSP: Peça 1 a Peça 5). Teoria: Montgomery / material da disciplina (ISO 8258).
+   produto acabado" da JSP: Peça 1 a Peça 5). Teoria: Montgomery / material da disciplina.
    ========================================================================= */
 const PESO_PROD="1500130050",PESO_N=5,CEP_KMIN=10,CEP_KBASE=20,CEP_RECENTES=10;
 const PESO_T={seco:{nome:"Peso seco",ponto:"Final de linha · após a estufa",ftp:"peso_seco"},umido:{nome:"Peso úmido",ponto:"Moldagem · antes da estufa",ftp:"peso_umido"}};
 // Constantes da carta X̄-R por tamanho do subgrupo n (tabela "Parâmetros de ajuste" da disciplina)
 const CEP_K={2:{A2:1.880,D3:0,D4:3.267,d2:1.128},3:{A2:1.023,D3:0,D4:2.574,d2:1.693},4:{A2:.729,D3:0,D4:2.282,d2:2.059},5:{A2:.577,D3:0,D4:2.114,d2:2.326},6:{A2:.483,D3:0,D4:2.004,d2:2.534},7:{A2:.419,D3:.076,D4:1.924,d2:2.704},8:{A2:.373,D3:.136,D4:1.864,d2:2.847},9:{A2:.337,D3:.184,D4:1.816,d2:2.970},10:{A2:.308,D3:.223,D4:1.777,d2:3.078}};
-// Regras de causa especial (ISO 8258, como no material da disciplina)
+// Regras de causa especial: testes de Nelson (1984), com a numeração citada no material da disciplina como ISO 8258.
+// Usar as regras 2 e 3 na carta R é escolha do sistema.
 const CEP_REGRAS={1:"Ponto fora dos limites de controle",2:"9 pontos seguidos do mesmo lado da linha central",3:"6 pontos seguidos subindo ou descendo",5:"2 de 3 pontos seguidos na zona A (além de 2σ), do mesmo lado",6:"4 de 5 pontos seguidos na zona B ou A (além de 1σ), do mesmo lado"};
 const kgFmt=(v,d=3)=>v==null||!isFinite(v)?"—":v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const pesoSpec=tipo=>{const q=ftpParam(prod(PESO_PROD),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
 const pesoValido=(v,sp)=>v!=null&&isFinite(v)&&v>0&&(sp.min==null||v>=sp.min*.5)&&(sp.max==null||v<=sp.max*1.5)&&v<20;
 const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
-// Subgrupos em ordem cronológica, X̄ e R de cada um, fase dos limites e sinais de causa especial
-function cepDados(tipo){
-  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo);
-  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===PESO_PROD).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
-  const sgs=regs.map((r,i)=>{const vals=(r.valores||[]).map(Number);const ok=vals.filter(v=>pesoValido(v,sp));
-    const comp=(r.valores||[]).length===n&&ok.length===n;
-    return {r,seq:i+1,vals,comp,inval:(r.valores||[]).length-ok.length,xb:comp?media(ok):null,R:comp?Math.max(...ok)-Math.min(...ok):null}});
-  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id==="base_"+tipo&&r.kind==="base");
-  const elig=comp.filter(s=>!s.r.foraBase&&(!base?.inicioEm||s.r.em>=base.inicioEm));
+// Motor da carta X̄-R, sem acesso aos dados salvos: usado pela Pesagem e por Teoria e Simulações.
+// comp = subgrupos completos em ordem, cada um {r:{id,em,foraBase},seq,xb,R}; recebem os sinais em sx (carta X̄) e sr (carta R).
+// op.inicioEm = início da base redefinida; op.limites = limites já prontos (não calcula, só avalia os sinais).
+function cepCalc(comp,K,op={}){
+  const {inicioEm,limites}=op;
+  const elig=comp.filter(s=>!s.r.foraBase&&(!inicioEm||s.r.em>=inicioEm));
   const fase=elig.length>=CEP_KBASE?"estab":elig.length>=CEP_KMIN?"prov":"form";
   const usados=fase==="estab"?elig.slice(0,CEP_KBASE):fase==="prov"?elig:[];
-  let L=null;
-  if(usados.length){const xbb=media(usados.map(s=>s.xb)),rb=media(usados.map(s=>s.R));
+  let L=limites||null;
+  if(!L&&usados.length){const xbb=media(usados.map(s=>s.xb)),rb=media(usados.map(s=>s.R));
     L={lc:xbb,lsc:xbb+K.A2*rb,lic:xbb-K.A2*rb,rlc:rb,rlsc:K.D4*rb,rlic:K.D3*rb,sig:rb/K.d2,k:usados.length,de:usados[0].seq,ate:usados[usados.length-1].seq,ids:new Set(usados.map(s=>s.r.id))}}
   // sinais: carta X̄ (regras 1,2,3,5,6) e carta R (regras 1,2,3); avaliados nos subgrupos completos a partir do início da base
-  const aval=comp.filter(s=>!base?.inicioEm||s.r.em>=base.inicioEm);
+  const aval=comp.filter(s=>!inicioEm||s.r.em>=inicioEm);
   const sinais=[];comp.forEach(s=>{s.sx=[];s.sr=[]});
   if(L){const sx=(L.lsc-L.lc)/3;
     const lado=(v,c)=>v>c?1:v<c?-1:0;
@@ -3821,6 +4130,17 @@ function cepDados(tipo){
     regras(aval,s=>s.xb,L.lc,L.lsc,L.lic,true,"sx");regras(aval,s=>s.R,L.rlc,L.rlsc,L.rlic,false,"sr");
     aval.forEach(s=>{s.sx.forEach(r=>sinais.push({s,carta:"X̄",r}));s.sr.forEach(r=>sinais.push({s,carta:"R",r}))})}
   const recentes=aval.slice(-CEP_RECENTES),instavel=!!L&&recentes.some(s=>s.sx.length||s.sr.length);
+  return {elig,fase,L,sinais,instavel,recentes};
+}
+// Subgrupos em ordem cronológica, X̄ e R de cada um, fase dos limites e sinais de causa especial
+function cepDados(tipo){
+  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo);
+  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===PESO_PROD).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
+  const sgs=regs.map((r,i)=>{const vals=(r.valores||[]).map(Number);const ok=vals.filter(v=>pesoValido(v,sp));
+    const comp=(r.valores||[]).length===n&&ok.length===n;
+    return {r,seq:i+1,vals,comp,inval:(r.valores||[]).length-ok.length,xb:comp?media(ok):null,R:comp?Math.max(...ok)-Math.min(...ok):null}});
+  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id==="base_"+tipo&&r.kind==="base");
+  const {elig,fase,L,sinais,instavel,recentes}=cepCalc(comp,K,{inicioEm:base?.inicioEm});
   const todosV=sgs.flatMap(s=>s.vals.filter(v=>pesoValido(v,sp)));
   return {tipo,n,K,sp,sgs,comp,base,elig,fase,L,sinais,instavel,recentes,
     kpi:{med:todosV.length,sg:comp.length,inc:sgs.length-comp.length,xbb:comp.length?media(comp.map(s=>s.xb)):null,rb:comp.length?media(comp.map(s=>s.R)):null,max:todosV.length?Math.max(...todosV):null,min:todosV.length?Math.min(...todosV):null}};
@@ -3872,6 +4192,184 @@ function cepCartasHtml(D){const T=PESO_T[D.tipo],L=D.L;
     <h3 class="cepth">Gráfico 2 · Controle das amplitudes (R) · kg</h3>${cepSvg({pts:ptsR,L,lsc:L?.rlsc,lc:L?.rlc,lic:L?.rlic,prov:D.fase==="prov",carta:"R",fmt:v=>kgFmt(v),aria:"Carta das amplitudes do "+T.nome})}
     <p class="small muted" style="margin-top:6px">Eixo horizontal: número do subgrupo (SG). Passe o mouse (ou toque) em um ponto para ver o subgrupo e o valor. <a href="#pesagem/${D.tipo}">Subgrupos, limites e sinais →</a></p></div>`;
 }
+/* ---------- Carta X̄-R ---------- */
+// 20 subgrupos fictícios de 5 pesos (kg), usados só no exemplo e no botão "Carregar exemplo"
+const XR_EXEMPLO=[
+ [1.262,1.271,1.258,1.266,1.263],[1.255,1.269,1.264,1.272,1.260],[1.268,1.261,1.275,1.259,1.267],[1.259,1.254,1.266,1.262,1.269],[1.270,1.263,1.257,1.268,1.272],
+ [1.264,1.258,1.261,1.253,1.269],[1.266,1.274,1.262,1.270,1.258],[1.257,1.265,1.271,1.260,1.252],[1.272,1.266,1.261,1.275,1.263],[1.260,1.267,1.256,1.264,1.268],
+ [1.263,1.251,1.269,1.265,1.262],[1.269,1.273,1.260,1.266,1.257],[1.258,1.262,1.267,1.254,1.264],[1.271,1.259,1.268,1.263,1.274],[1.261,1.265,1.255,1.270,1.259],
+ [1.267,1.272,1.264,1.258,1.269],[1.253,1.263,1.260,1.268,1.266],[1.265,1.269,1.273,1.261,1.257],[1.262,1.256,1.264,1.271,1.267],[1.268,1.260,1.266,1.263,1.259]];
+// séries de ilustração dos sinais: médias fictícias com limites fixos (LC = 10 e σ = 1)
+const XR_SL={lc:10,lsc:13,lic:7,rlc:2,rlsc:4.228,rlic:0,sig:1};
+const XR_SINAIS={
+  1:{v:[9.6,10.4,9.8,10.3,9.7,13.5,10.2,9.9,10.1],
+     o:"Um valor muito distante do centro, que quase nunca aparece só pela variação natural.",ver:"Um ponto acima do LSC ou abaixo do LIC.",
+     pode:"Um acontecimento pontual: troca de material, ajuste na máquina, falha momentânea, erro de pesagem ou de digitação."},
+  2:{v:[9.6,10.3,10.5,10.2,10.6,10.4,10.7,10.3,10.5,10.4,9.7],
+     o:"O centro do processo parece ter se deslocado, mesmo sem nenhum ponto sair dos limites.",ver:"9 pontos seguidos acima da linha central, ou 9 abaixo.",
+     pode:"Mudança que ficou: novo lote de matéria-prima, regulagem alterada, troca de operador ou de instrumento."},
+  3:{v:[10.2,9.8,9.3,9.6,9.9,10.2,10.5,10.8,10.1,9.9],
+     o:"Uma tendência: o processo está caminhando sempre na mesma direção.",ver:"6 pontos seguidos, cada um maior que o anterior, ou cada um menor.",
+     pode:"Desgaste, aquecimento ou resfriamento gradual, acúmulo de sujeira, entupimento que avança."},
+  5:{v:[9.8,10.3,9.7,12.3,10.4,12.4,9.9,10.2],
+     o:"Alerta antecipado de deslocamento grande: valores perto do limite se repetem.",ver:"2 de 3 pontos seguidos além de 2σ do mesmo lado. O ponto marcado é o que completa a regra.",
+     pode:"Começo de um deslocamento da média ou aumento da variação entre os horários."},
+  6:{v:[9.7,10.2,9.8,11.3,11.5,10.4,11.2,11.4,9.9,10.1],
+     o:"Alerta antecipado de deslocamento menor, que se mantém.",ver:"4 de 5 pontos seguidos além de 1σ do mesmo lado. O ponto marcado é o que completa a regra.",
+     pode:"Pequena mudança de ajuste ou de material que ainda não levou pontos para fora dos limites."}
+};
+const XR_NMAX=100;
+const xrLinhaVazia=n=>Array(n).fill("");
+let xrSim={n:PESO_N,linhas:[xrLinhaVazia(PESO_N)],cola:"",aviso:""};
+// uma linha digitada: precisa de exatamente n números maiores ou iguais a zero
+function xrAvalia(cel,n){
+  const t=cel.map(v=>String(v??"").trim()).filter(Boolean);
+  if(!t.length)return {vazia:true,ok:false,erro:"",valores:[]};
+  const ruim=t.find(v=>!/^\d+([.,]\d+)?$/.test(v)||!isFinite(Number(v.replace(",","."))));
+  if(ruim!==undefined)return {ok:false,erro:`“${ruim.slice(0,12)}” não é um número válido`,valores:[]};
+  if(t.length!==n)return {ok:false,erro:`tem ${t.length} valor(es); precisa de ${n}`,valores:[]};
+  return {ok:true,erro:"",valores:t.map(v=>Number(v.replace(",",".")))};
+}
+// texto colado: um subgrupo por linha; separadores: espaço, tabulação ou ponto e vírgula
+const xrSepara=texto=>String(texto??"").split(/\r?\n/).map(l=>l.split(/[\s;]+/).filter(Boolean)).filter(l=>l.length);
+const xrLer=(texto,n)=>xrSepara(texto).map(c=>xrAvalia(c,n));
+const xrMonta=lista=>lista.map(({valores,seq})=>({r:{id:"s"+seq,em:String(seq).padStart(4,"0")},seq,vals:valores,xb:media(valores),R:Math.max(...valores)-Math.min(...valores)}));
+function xrCalc(linhas,n){
+  const av=linhas.map(c=>xrAvalia(c,n)),comp=xrMonta(av.map((a,i)=>({...a,seq:i+1})).filter(a=>a.ok)),D=cepCalc(comp,CEP_K[n]);
+  // sem nenhuma variação dentro dos subgrupos não há como estimar os limites
+  const semVar=!!D.L&&D.L.rlc<=1e-12*Math.max(1,Math.abs(D.L.lc));
+  if(semVar){comp.forEach(s=>{s.sx=[];s.sr=[]});D.L=null;D.sinais=[];D.instavel=false}
+  return {...D,av,comp,semVar,n};
+}
+// casas decimais de acordo com os dados
+const xrCasas=comp=>Math.min(6,Math.max(2,...comp.flatMap(s=>s.vals.map(v=>(String(v).split(".")[1]||"").length))));
+const xrFmt=(v,c)=>kgFmt(v,c);
+function xrCarta(comp,L,carta,fmt,prov,rot){
+  const pts=comp.map(s=>{const y=carta==="R"?s.R:s.xb,rg=(carta==="R"?s.sr:s.sx)||[];
+    return {y,lab:s.seq,sinal:rg.length>0,tip:`Subgrupo ${s.seq} · ${carta} = ${fmt(y)}${rg.length?" · regra "+rg.join(", "):""}`,
+      tt:{sg:s.seq,c:carta,v:fmt(y),q:rot||"",st:rg.length?"Sinal de causa especial · regra "+rg.join(", "):L?"Dentro dos limites de controle":"Ainda sem limites"}}});
+  return cepSvg({pts,L,lsc:carta==="R"?L?.rlsc:L?.lsc,lc:carta==="R"?L?.rlc:L?.lc,lic:carta==="R"?L?.rlic:L?.lic,prov,carta,fmt,aria:(carta==="R"?"Carta das amplitudes":"Carta das médias")+" · "+(rot||"")});
+}
+const xrLimTab=(L,f)=>`<div class="tw"><table class="t" id="xrLim"><thead><tr><th>Carta</th><th>LSC</th><th>LC</th><th>LIC</th></tr></thead><tbody><tr><td>X̄ (médias)</td><td>${f(L.lsc)}</td><td>${f(L.lc)}</td><td>${f(L.lic)}</td></tr><tr><td>R (amplitudes)</td><td>${f(L.rlsc)}</td><td>${f(L.rlc)}</td><td>${f(L.rlic)}</td></tr></tbody></table></div>`;
+const xrSinaisTab=D=>D.sinais.length?`<div class="tw"><table class="t"><thead><tr><th>Subgrupo</th><th>Carta</th><th>Regra</th></tr></thead><tbody>${D.sinais.map(g=>`<tr><td>${g.s.seq}</td><td>${g.carta}</td><td>${g.r} · ${CEP_REGRAS[g.r]}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted small">Nenhum sinal pelas regras aplicadas.</p>`;
+const dec=v=>String(v).replace(".",",");
+
+function xrConceito(){
+  return `<div class="card"><h2>Variação natural do processo</h2><p class="tlead">Duas peças nunca saem exatamente iguais, mesmo com a máquina bem regulada. A carta de controle acompanha essa variação ao longo do tempo e ajuda a separar o que é próprio do processo do que indica que algo mudou.</p></div>
+  <div class="grid g2"><div class="card xcausa"><h3><span class="pill ok">Causas comuns</span></h3><p class="small">Muitas fontes pequenas e sempre presentes: pequenas oscilações de matéria-prima, pressão, temperatura e medição. O resultado varia, mas de forma previsível. Para reduzir essa variação, é preciso mudar o processo.</p></div>
+  <div class="card xcausa"><h3><span class="pill nc">Causas especiais</span></h3><p class="small">Algo específico que apareceu ou mudou: um ajuste, uma quebra, um lote diferente de material. O comportamento deixa de ser previsível. A ação é descobrir o que aconteceu naquele momento.</p></div></div>
+  <div class="card"><h2>Do subgrupo aos dois gráficos</h2><div class="xfluxo"><div><small>Subgrupo racional</small><b>n peças</b><span>medidas juntas, no mesmo horário</span></div><div><small>Gráfico X̄</small><b>média</b><span>mostra a posição: o centro do processo mudou?</span></div><div><small>Gráfico R</small><b>amplitude</b><span>maior menos menor: a dispersão mudou?</span></div></div>
+  <p class="tlead"><b>Os dois são analisados juntos, começando pelo R.</b> Os limites do gráfico X̄ são calculados com a amplitude média. Se a dispersão está instável, esses limites não são confiáveis. E um processo pode ter média estável com dispersão aumentando, ou o contrário.</p></div>
+  <div class="card"><h2>Quando o processo está sob controle estatístico</h2><p class="tlead">Quando os dois gráficos mostram só variação de causas comuns: nenhum ponto fora dos limites e nenhuma sequência fora do comum. Para avaliar os dados que formam os limites, olhe <b>todos</b> os pontos.</p>
+  <p class="hint">Na tela de Pesagem, o rótulo “Sob controle” tem um critério de acompanhamento: nenhum sinal nos ${CEP_RECENTES} subgrupos mais recentes. Sinais mais antigos continuam listados e marcados.</p></div>
+  <div class="card"><h2>Limite de controle não é especificação</h2><div class="tw"><table class="t"><thead><tr><th></th><th>Limites de controle (LSC, LIC)</th><th>Especificação (LSE, LIE)</th></tr></thead><tbody><tr><td><b>De onde vêm</b></td><td>Calculados com os dados do próprio processo</td><td>Definidos pelo cliente ou pela ficha técnica</td></tr><tr><td><b>Pergunta</b></td><td>O processo continua se comportando como antes?</td><td>A peça atende ao que foi pedido?</td></tr><tr><td><b>Ponto fora</b></td><td>Investigar a causa no processo</td><td>Peça não conforme</td></tr></tbody></table></div>
+  <p class="hint">Um processo pode estar sob controle e produzir fora da especificação, ou ter um sinal com todas as peças dentro dela.</p></div>`;
+}
+function xrFormulas(){
+  const L=[
+    [`${ov("X")}<sub>i</sub> = ${frac("Σ <i>x</i>","<i>n</i>")}`,"Média do subgrupo: soma das medidas dividida por n"],
+    [`<i>R</i><sub>i</sub> = <i>x</i><sub>máx</sub> − <i>x</i><sub>mín</sub>`,"Amplitude do subgrupo: maior valor menos o menor"],
+    [`${ov2("X")} = ${frac(`Σ ${ov("X")}<sub>i</sub>`,"<i>k</i>")}`,"Média geral: soma das médias dividida pelo número de subgrupos k"],
+    [`${ov("R")} = ${frac("Σ <i>R</i><sub>i</sub>","<i>k</i>")}`,"Amplitude média: soma das amplitudes dividida por k"]];
+  const C=[
+    ["Gráfico X̄",`LSC = ${ov2("X")} + <i>A</i><sub>2</sub>·${ov("R")} &nbsp; LC = ${ov2("X")} &nbsp; LIC = ${ov2("X")} − <i>A</i><sub>2</sub>·${ov("R")}`,"No gráfico X barra, o limite superior é a média geral mais A2 vezes R barra, a linha central é a média geral e o limite inferior é a média geral menos A2 vezes R barra"],
+    ["Gráfico R",`LSC = <i>D</i><sub>4</sub>·${ov("R")} &nbsp; LC = ${ov("R")} &nbsp; LIC = <i>D</i><sub>3</sub>·${ov("R")}`,"No gráfico R, o limite superior é D4 vezes R barra, a linha central é R barra e o limite inferior é D3 vezes R barra"],
+    ["Desvio-padrão estimado e zonas",`<span class="hat">σ</span> = ${frac(ov("R"),"<i>d</i><sub>2</sub>")} &nbsp;&nbsp; largura de cada zona = ${frac("LSC − LC","3")}`,"Sigma estimado é R barra dividido por d2. A largura de cada zona é um terço da distância entre o limite superior e a linha central"]];
+  return `<div class="card"><h2>De cada subgrupo para o conjunto</h2><div class="fxs fx2">${L.map(([h,f])=>fx(h,f)).join("")}</div></div>
+  <div class="card"><h2>Limites de controle</h2>${C.map(([t,h,f])=>`<h3 style="margin-top:12px">${t}</h3>${fx(h,f)}`).join("")}
+  ${vars([[`${ov("X")}<sub>i</sub>`,"média do subgrupo i"],[ov2("X"),"média geral das médias dos subgrupos"],["R<sub>i</sub>","amplitude do subgrupo i"],[ov("R"),"média das amplitudes"],["n","quantidade de observações por subgrupo (na Pesagem, 5)"],["k","quantidade de subgrupos usados no cálculo"],["A<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>","constantes estatísticas que dependem de n"],["d<sub>2</sub>","constante que converte a amplitude média em estimativa do desvio-padrão"]])}
+  <p class="hint">No sistema, as zonas das regras 5 e 6 usam um terço da distância entre o LSC e a linha central do gráfico X̄.</p></div>
+  <div class="card"><h2>Constantes por tamanho do subgrupo</h2><div class="tw"><table class="t t1" id="xrConst"><thead><tr><th>n</th><th>A₂</th><th>D₃</th><th>D₄</th><th>d₂</th></tr></thead><tbody>${Object.entries(CEP_K).map(([n,k])=>`<tr class="${+n===PESO_N?"xrn":""}"><td><b>${n}</b></td>${["A2","D3","D4","d2"].map(c=>`<td>${k[c].toFixed(3).replace(".",",")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <p class="hint">A linha n = ${PESO_N} é a usada na Pesagem. Fonte: tabela de constantes AIAG/ASTM (reproduzida no material do curso 2.810 do MIT) e Montgomery, <i>Introdução ao controle estatístico da qualidade</i>. O manual do NIST mostra D₄ = 2,575 (n = 3) e 2,115 (n = 5); a diferença é de arredondamento. O LIC do gráfico R é zero até n = 6, porque D₃ = 0.</p></div>
+  <div class="card"><h2>Quando os limites passam a valer no sistema</h2><div class="xfluxo"><div><small>Menos de ${CEP_KMIN} subgrupos</small><b>Sem limites</b><span>a amplitude média ainda varia demais</span></div><div><small>De ${CEP_KMIN} a ${CEP_KBASE-1}</small><b>Provisórios</b><span>calculados com todos, a cada novo registro</span></div><div><small>${CEP_KBASE} ou mais</small><b>Estabelecidos</b><span>os ${CEP_KBASE} primeiros da base; depois ficam fixos</span></div></div>
+  <p class="hint">O mínimo de ${CEP_KMIN} é uma escolha do sistema; a recomendação usual é formar os limites com 20 a 25 subgrupos. O sistema não retira sozinho da base um ponto fora de controle. O Gestor pode retirar, e o recomendado é fazer isso só quando a causa foi identificada.</p></div>`;
+}
+function xrExemploDados(){return xrCalc(XR_EXEMPLO.map(g=>g.map(v=>v.toFixed(3).replace(".",","))),PESO_N)}
+function xrExemplo(){
+  const D=xrExemploDados(),L=D.L,K=CEP_K[PESO_N],f=v=>xrFmt(v,4),g=D.comp[0];
+  return `<div class="card"><div class="row tcab"><h2>20 subgrupos de 5 pesos</h2>${seloEx("Exemplo didático: pesos fictícios, em kg")}</div>
+  <h3>1. Um subgrupo</h3><p class="small">Subgrupo 1: ${g.vals.map(v=>xrFmt(v,3)).join(" · ")}</p>
+  <div class="fxs fx2">${fx(`${ov("X")}<sub>1</sub> = ${frac(g.vals.map(v=>xrFmt(v,3)).join(" + "),"5")} = ${f(g.xb)}`,"Média do subgrupo 1: "+f(g.xb))}${fx(`<i>R</i><sub>1</sub> = ${xrFmt(Math.max(...g.vals),3)} − ${xrFmt(Math.min(...g.vals),3)} = ${f(g.R)}`,"Amplitude do subgrupo 1: "+f(g.R))}</div>
+  <h3 style="margin-top:14px">2. O conjunto</h3><p class="small">Com os k = ${L.k} subgrupos: ${ov2("X")} = <b>${f(L.lc)}</b> kg e ${ov("R")} = <b>${f(L.rlc)}</b> kg.</p>
+  <h3 style="margin-top:14px">3. Os limites (n = 5)</h3><div class="fxs">${fx(`LSC = ${f(L.lc)} + ${dec(K.A2)} × ${f(L.rlc)} = ${f(L.lsc)}`,"LSC do gráfico X barra: "+f(L.lsc))}${fx(`LIC = ${f(L.lc)} − ${dec(K.A2)} × ${f(L.rlc)} = ${f(L.lic)}`,"LIC do gráfico X barra: "+f(L.lic))}${fx(`LSC<sub>R</sub> = ${dec(K.D4)} × ${f(L.rlc)} = ${f(L.rlsc)} &nbsp;&nbsp; LIC<sub>R</sub> = ${dec(K.D3)} × ${f(L.rlc)} = ${f(L.rlic)}`,"Limites do gráfico R")}</div><p class="hint">As contas usam os valores sem arredondar; a tela mostra 4 casas. Refazendo com os números arredondados, a última casa pode mudar.</p>${xrLimTab(L,f)}
+  <details class="tmais"><summary>Ver os 20 subgrupos</summary><div class="tw"><table class="t t1"><thead><tr><th>Subgrupo</th>${[1,2,3,4,5].map(i=>`<th>x${i}</th>`).join("")}<th>X̄</th><th>R</th></tr></thead><tbody>${D.comp.map(s=>`<tr><td>${s.seq}</td>${s.vals.map(v=>`<td>${xrFmt(v,3)}</td>`).join("")}<td><b>${f(s.xb)}</b></td><td>${f(s.R)}</td></tr>`).join("")}</tbody></table></div></details></div>
+  <div class="card"><h2>4. Os gráficos e a leitura</h2><h3>Amplitudes (R), o primeiro a olhar</h3>${xrCarta(D.comp,L,"R",f,false,"exemplo fictício")}<h3 style="margin-top:10px">Médias (X̄)</h3>${xrCarta(D.comp,L,"X̄",f,false,"exemplo fictício")}
+  <div class="banner ${D.sinais.length?"nc":"ok"}" style="margin:12px 0 0"><span>${D.sinais.length?`Há ${D.sinais.length} sinal(is). Investigue a causa antes de usar esses limites.`:"Nenhum sinal nos dois gráficos pelas regras aplicadas: não há indício de causa especial nesses dados. Isso não diz se os pesos atendem à especificação."}</span></div></div>`;
+}
+function xrIlustra(r){
+  const comp=XR_SINAIS[r].v.map((v,i)=>({r:{id:"i"+i,em:String(i).padStart(3,"0")},seq:i+1,xb:v,R:XR_SL.rlc}));
+  const D=cepCalc(comp,CEP_K[PESO_N],{limites:XR_SL});
+  return {comp,D};
+}
+function xrSinaisPag(){
+  const f=v=>kgFmt(v,1);
+  return `<div class="card"><h2>Referência e critérios</h2><p class="tlead">As regras seguem a numeração dos testes de <b>L. S. Nelson</b> (<i>Journal of Quality Technology</i>, 1984), citada no material da disciplina como ISO 8258. A ISO 8258:1991 foi substituída pela ISO 7870-2, hoje na edição de 2023; o texto das regras nessa edição não foi conferido.</p>
+  <div class="tw" style="margin-top:12px"><table class="t" id="xrRegras"><thead><tr><th>Nº</th><th>Regra</th><th>Gráfico X̄</th><th>Gráfico R</th></tr></thead><tbody>${Object.entries(CEP_REGRAS).map(([r,t])=>`<tr><td><b>${r}</b></td><td>${t}</td><td>sim</td><td>${+r<=3?"sim":"não"}</td></tr>`).join("")}</tbody></table></div>
+  <ul class="small tcrit"><li>As comparações são estritas: um ponto exatamente na linha central interrompe a sequência.</li><li>O sinal é marcado no último ponto da sequência ou da janela. Nas regras 5 e 6, esse ponto precisa estar além da zona.</li><li>No gráfico R, o limite inferior só conta quando é maior que zero.</li><li>Os testes 4, 7 e 8 de Nelson não são usados, por isso a numeração tem saltos.</li></ul>
+  <div class="banner warn" style="margin:10px 0 0"><span>Nelson indica os testes para gráficos de médias e de valores individuais, supondo distribuição normal. <b>Usar as regras 2 e 3 no gráfico R é uma escolha do sistema, fora dessa referência</b>, e a amplitude não tem distribuição simétrica. Leia esses sinais no R com mais cautela.</span></div></div>
+  ${Object.entries(XR_SINAIS).map(([r,s])=>{const {comp,D}=xrIlustra(+r);
+    return `<div class="card xsinal" data-regra="${r}"><div class="row tcab"><h2>Regra ${r} · ${CEP_REGRAS[r]}</h2>${seloEx("Ilustração com valores fictícios")}</div>
+    <dl class="xdl"><div><dt>O que representa</dt><dd>${s.o}</dd></div><div><dt>Como identificar</dt><dd>${s.ver}</dd></div><div><dt>O que pode indicar (investigar)</dt><dd>${s.pode}</dd></div></dl>
+    ${xrCarta(comp,D.L,"X̄",f,false,"ilustração da regra "+r)}</div>`}).join("")}
+  <p class="hint">Um sinal pede investigação no processo. Ele não reprova o produto: a conformidade é dada pela especificação.</p>`;
+}
+function xrSaida(){
+  const D=xrCalc(xrSim.linhas,xrSim.n),L=D.L,c=D.comp.length?xrCasas(D.comp)+1:3,f=v=>xrFmt(v,c),k=D.comp.length;
+  const inval=D.av.filter(a=>!a.vazia&&!a.ok).length;
+  const fase=D.semVar?"Todas as amplitudes são zero: não há variação para calcular os limites, e nenhum sinal é apontado."
+    :D.fase==="form"?`Sem limites ainda: ${k} subgrupo(s) válido(s). São necessários ${CEP_KMIN} (faltam ${CEP_KMIN-k}).`
+    :D.fase==="prov"?`Limites <b>provisórios</b>, calculados com os ${L.k} subgrupos válidos.`
+    :`Limites <b>estabelecidos</b> com os ${CEP_KBASE} primeiros subgrupos válidos. Os seguintes são só comparados com eles.`;
+  return `<div class="banner ${D.semVar?"warn":L&&D.sinais.length?"nc":L?"ok":"info"}" style="margin:14px 0"><span>${fase}${inval?` <b>${inval} linha(s) fora do cálculo</b>; veja a coluna Situação.`:""}</span></div>
+  ${k?`<div class="card"><h2>Gráfico R · amplitudes</h2>${xrCarta(D.comp,L,"R",f,D.fase==="prov","simulação")}<h2 style="margin-top:14px">Gráfico X̄ · médias</h2>${xrCarta(D.comp,L,"X̄",f,D.fase==="prov","simulação")}<p class="hint">Eixo horizontal: número da linha na tabela. Constantes para n = ${D.n}: A₂ = ${dec(CEP_K[D.n].A2)} · D₃ = ${dec(CEP_K[D.n].D3)} · D₄ = ${dec(CEP_K[D.n].D4)}.</p></div>`:""}
+  ${L?`<div class="grid g2"><div class="card"><h2>Linhas de controle</h2>${xrLimTab(L,f)}<p class="small" style="margin-top:8px"><span class="hat">σ</span> = R̄ ÷ d₂ = ${f(L.sig)}</p></div><div class="card"><h2>Sinais encontrados</h2>${xrSinaisTab(D)}</div></div>`:""}`;
+}
+// preenche X̄, R e situação de cada linha sem redesenhar a tabela (para não perder o foco)
+function xrAtualiza(){
+  const D=xrCalc(xrSim.linhas,xrSim.n),c=D.comp.length?xrCasas(D.comp)+1:3;
+  D.av.forEach((a,i)=>{const tr=$(`#xrTab tr[data-i="${i}"]`);if(!tr)return;const s=D.comp.find(x=>x.seq===i+1),sg=s?[...(s.sx||[]),...(s.sr||[]).map(r=>"R"+r)]:[];
+    tr.querySelector(".xrx").textContent=s?xrFmt(s.xb,c):"—";tr.querySelector(".xrr").textContent=s?xrFmt(s.R,c):"—";
+    tr.querySelector(".xrst").innerHTML=a.vazia?"":!a.ok?`<span class="pill warn">${esc(a.erro)}</span>`:sg.length?`<span class="pill nc">sinal ${sg.join(", ")}</span>`:'<span class="pill ok">válido</span>';
+    tr.classList.toggle("xrbad",!a.vazia&&!a.ok)});
+  const out=$("#xrOut");if(out)out.innerHTML=xrSaida();
+}
+function xrSimPag(){
+  const n=xrSim.n,cols=Math.max(n,...xrSim.linhas.map(l=>l.length));
+  return `<div class="card"><div class="row tcab"><h2>Monte a sua carta</h2>${seloEx("Simulação: nada é gravado")}</div>
+  <p class="small muted" style="margin-bottom:10px">Cada linha é um subgrupo, com valores maiores ou iguais a zero (pesos, medidas). Estes valores não se misturam com as pesagens registradas e somem quando a página é recarregada.</p>
+  <div class="row xrbar"><label class="f">Observações por subgrupo (n)<select id="xrN">${Object.keys(CEP_K).map(v=>`<option ${+v===n?"selected":""}>${v}</option>`).join("")}</select></label><button type="button" class="btn" id="xrEx">Carregar exemplo</button><button type="button" class="btn" id="xrLimpar">Limpar</button></div>
+  ${xrSim.aviso?`<p class="terro" role="alert">${esc(xrSim.aviso)}</p>`:""}
+  <div class="tw xrtw"><table class="t" id="xrTab"><thead><tr><th>Subgrupo</th>${Array.from({length:cols},(_,j)=>`<th>${j<n?"x"+(j+1):"extra"}</th>`).join("")}<th>X̄</th><th>R</th><th>Situação</th><th></th></tr></thead><tbody>${xrSim.linhas.map((l,i)=>`<tr data-i="${i}"><td><b>${i+1}</b></td>${Array.from({length:cols},(_,j)=>`<td><input data-xr="${i},${j}" inputmode="decimal" autocomplete="off" value="${esc(l[j]??"")}" aria-label="Subgrupo ${i+1}, valor ${j+1}"></td>`).join("")}<td class="xrx">—</td><td class="xrr">—</td><td class="xrst"></td><td><button type="button" class="iconbtn" data-xrdel="${i}" aria-label="Remover o subgrupo ${i+1}">✕</button></td></tr>`).join("")}</tbody></table></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="xrMais" ${xrSim.linhas.length>=XR_NMAX?"disabled":""}>+ Subgrupo</button><span class="muted small">${xrSim.linhas.length} de ${XR_NMAX} linhas</span></div>
+  <details class="tmais" ${xrSim.cola?"open":""}><summary>Colar vários subgrupos de uma vez</summary><label class="f">Um subgrupo por linha. Separe os valores com espaço, tabulação ou ponto e vírgula; a vírgula é a casa decimal.<textarea id="xrCola" rows="5" placeholder="1,262 1,271 1,258 1,266 1,263">${esc(xrSim.cola)}</textarea></label><button type="button" class="btn sm" id="xrColar" style="margin-top:8px">Adicionar linhas coladas</button></details></div>
+  <div id="xrOut" aria-live="polite"></div>`;
+}
+// acrescenta o texto colado depois das linhas já preenchidas, até o limite
+function xrAdiciona(texto){
+  const novas=xrSepara(texto);if(!novas.length){xrSim.aviso="Cole pelo menos uma linha com valores.";return}
+  const cheias=xrSim.linhas.filter(l=>l.some(v=>String(v).trim())),cabem=XR_NMAX-cheias.length;
+  const entram=novas.slice(0,Math.max(0,cabem)).map(c=>c.length<xrSim.n?[...c,...Array(xrSim.n-c.length).fill("")]:c.slice(0,25));
+  xrSim.linhas=[...cheias,...entram];if(!xrSim.linhas.length)xrSim.linhas=[xrLinhaVazia(xrSim.n)];
+  xrSim.aviso=novas.length>entram.length?`O limite é de ${XR_NMAX} subgrupos: ${novas.length-entram.length} linha(s) não entraram.`:"";xrSim.cola="";
+}
+function xrBind(k){
+  if(k!=="sim")return;
+  const re=()=>pgTeoria();
+  $("#xrN").onchange=e=>{const n=+e.target.value;xrSim.n=n;
+    // nada é apagado: completa com vazios e tira só as colunas finais que estavam vazias
+    xrSim.linhas=xrSim.linhas.map(l=>{const c=[...l];while(c.length>n&&!String(c[c.length-1]).trim())c.pop();while(c.length<n)c.push("");return c});re()};
+  $("#xrEx").onclick=async()=>{if(xrSim.linhas.some(l=>l.some(v=>String(v).trim()))&&!await pergunta("Substituir os valores digitados pelos do exemplo?",{botao:"Substituir"}))return;
+    xrSim={n:PESO_N,linhas:XR_EXEMPLO.map(g=>g.map(v=>v.toFixed(3).replace(".",","))),cola:"",aviso:""};re()};
+  $("#xrLimpar").onclick=async()=>{if(xrSim.linhas.some(l=>l.some(v=>String(v).trim()))&&!await pergunta("Limpar todos os valores da simulação?"))return;xrSim={n:xrSim.n,linhas:[xrLinhaVazia(xrSim.n)],cola:"",aviso:""};re()};
+  $("#xrMais").onclick=()=>{if(xrSim.linhas.length<XR_NMAX){xrSim.linhas.push(xrLinhaVazia(xrSim.n));xrSim.aviso="";re();$(`[data-xr="${xrSim.linhas.length-1},0"]`)?.focus()}};
+  $$("[data-xrdel]").forEach(b=>b.onclick=()=>{xrSim.linhas.splice(+b.dataset.xrdel,1);if(!xrSim.linhas.length)xrSim.linhas=[xrLinhaVazia(xrSim.n)];xrSim.aviso="";re()});
+  $$("[data-xr]").forEach(el=>el.oninput=()=>{const [i,j]=el.dataset.xr.split(",").map(Number);while(xrSim.linhas[i].length<=j)xrSim.linhas[i].push("");xrSim.linhas[i][j]=el.value;xrAtualiza()});
+  $("#xrCola").oninput=e=>{xrSim.cola=e.target.value};
+  $("#xrColar").onclick=()=>{xrAdiciona(xrSim.cola);re()};
+  xrAtualiza();
+}
+TPAG.xr={conceito:xrConceito,formulas:xrFormulas,exemplo:xrExemplo,sinais:xrSinaisPag,sim:xrSimPag};TBIND.xr=xrBind;
+
 let psVer=40,psForm=null,psEdit=null,pfPeso="seco",pfPar="insp";
 function psNovoForm(tipo){const d=new Date(),l=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);return {tipo,em:l,lote:"",turno:opTurno(),por:colab?.nome||"",v:Array(PESO_N).fill("")}}
 function pgPesagem(){pesagemPage(false)}
@@ -3905,7 +4403,7 @@ function pesagemPage(op){
     h+=`<div class="grid g2"><div class="card"><h2>Linhas de controle</h2>${L?`<div class="tw"><table class="t"><thead><tr><th>Carta</th><th>LSC</th><th>LC</th><th>LIC</th></tr></thead><tbody><tr><td>X̄ (média)</td><td>${f4(L.lsc)}</td><td>${f4(L.lc)}</td><td>${f4(L.lic)}</td></tr><tr><td>R (amplitude)</td><td>${f4(L.rlsc)}</td><td>${f4(L.rlc)}</td><td>${f4(L.rlic)}</td></tr></tbody></table></div>
       <p class="small" style="margin-top:8px">LSC = X̄̄ + A₂·R̄ = ${f4(L.lc)} + ${String(K.A2).replace(".",",")} × ${f4(L.rlc)} · LSC<sub>R</sub> = D₄·R̄ = ${String(K.D4).replace(".",",")} × ${f4(L.rlc)} · σ̂ = R̄ ÷ d₂ = ${f4(L.sig)} kg</p>`:`<div class="empty small">Os limites aparecem com ${CEP_KMIN} subgrupos completos (faltam ${CEP_KMIN-D.elig.length}).</div>`}
       <p class="small muted" style="margin-top:8px">Os limites de controle mostram a variação natural do processo. Eles não são a especificação: um ponto fora do limite pede investigação, não reprova o produto.</p></div>
-      <div class="card"><h2>Premissas</h2><dl class="list-kv"><dt>Subgrupo</dt><dd>n = ${D.n} peças pesadas no mesmo horário (como na folha de liberação da JSP)</dd><dt>Constantes (n = ${D.n})</dt><dd>A₂ = ${String(K.A2).replace(".",",")} · D₃ = ${String(K.D3).replace(".",",")} · D₄ = ${String(K.D4).replace(".",",")} · d₂ = ${String(K.d2).replace(".",",")}</dd><dt>Limites</dt><dd>provisórios de ${CEP_KMIN} a ${CEP_KBASE-1} subgrupos; estabelecidos com os ${CEP_KBASE} primeiros subgrupos completos da base e depois fixos</dd><dt>Regras</dt><dd>ISO 8258: ${Object.keys(CEP_REGRAS).join(", ")} na carta X̄; 1, 2 e 3 na carta R</dd><dt>Fora dos cálculos</dt><dd>subgrupos incompletos ou com valor inválido; subgrupos tirados da base pelo Gestor (só na base)</dd></dl>
+      <div class="card"><h2>Premissas</h2><dl class="list-kv"><dt>Subgrupo</dt><dd>n = ${D.n} peças pesadas no mesmo horário (como na folha de liberação da JSP)</dd><dt>Constantes (n = ${D.n})</dt><dd>A₂ = ${String(K.A2).replace(".",",")} · D₃ = ${String(K.D3).replace(".",",")} · D₄ = ${String(K.D4).replace(".",",")} · d₂ = ${String(K.d2).replace(".",",")}</dd><dt>Limites</dt><dd>provisórios de ${CEP_KMIN} a ${CEP_KBASE-1} subgrupos; estabelecidos com os ${CEP_KBASE} primeiros subgrupos completos da base e depois fixos</dd><dt>Regras</dt><dd>testes de Nelson (1984), com a numeração citada no material da disciplina como ISO 8258: ${Object.keys(CEP_REGRAS).join(", ")} na carta X̄; 1, 2 e 3 na carta R (usar 2 e 3 na R é escolha do sistema). <a href="#teoria/xr" id="psSinais">Ver cada regra</a></dd><dt>Fora dos cálculos</dt><dd>subgrupos incompletos ou com valor inválido; subgrupos tirados da base pelo Gestor (só na base)</dd></dl>
       ${ed?`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="psRebase">Redefinir a base dos limites</button>${D.base?`<button class="btn sm" id="psBasePad">Voltar à base inicial</button>`:""}</div>`:""}</div></div>`}
   // sinais
   if(D.sinais.length){const ult=D.sinais.slice().reverse().slice(0,op?5:12);
@@ -3972,6 +4470,7 @@ function pesagemPage(op){
     const s=D.sgs.find(x=>x.seq===+String(v).replace(/\D/g,""));if(!s){toast("Subgrupo não encontrado.");return}
     const m=await pedeTexto("Motivo da nova base",{rotulo:"Motivo",dica:"Ex.: manutenção do molde em 12/11",botao:"Definir nova base"});if(m==null)return;
     await persist("pesagens",{id:"base_"+tipo,kind:"base",tipo,productId:PESO_PROD,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
+  if($("#psSinais"))$("#psSinais").onclick=()=>{tsec.xr="sinais"};
   if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens","base_"+tipo,{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
 }
 
@@ -4056,7 +4555,7 @@ $("#logout").onclick=signOut;
   await openDB();await loadAll();if(draftHasContent(S.meta.rascunho)){draft=S.meta.rascunho;draftRestored=true}await initCloud();
   if(cloudState!=="login"&&cloudState!=="negado")await ensureProducts();
   if(PILOTO&&!S.meta.pilotoIni){await setMeta("pilotoIni",1);try{await loadDemo()}catch(e){}}
-  const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]))route={p,id:id||null};
+  const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]||p==="planos"))route={p,id:id||null};
   render();
   const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open};
   let _tick=0;
