@@ -3976,42 +3976,73 @@ function pesagemPage(op){
 }
 
 // Demonstração da Pesagem: subgrupos fictícios do peso seco e do peso úmido da Caixa Toyota (só neste aparelho, marcados DEMO).
-// Os primeiros 20 subgrupos formam uma base estável; depois entram causas especiais de propósito, para mostrar os alertas.
-const DEMO_PESO_SEED=24;
-async function demoPesagens(seed=DEMO_PESO_SEED){
-  if(S.pesagens.some(r=>r.demo&&r.kind==="sg"))return 0;
-  // gerador com semente: a demonstração sai sempre igual (base estável e sinais nos mesmos subgrupos)
-  let t=seed>>>0;const rnd=()=>{t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296};
+// Cada clique sorteia um mês novo, anterior ao que já existe. Os 20 primeiros subgrupos de cada mês ficam estáveis
+// (são a base dos limites); depois entram causas especiais em posições e intensidades sorteadas, para a carta mostrar os alertas.
+async function demoPesagens(){
+  const ja=S.pesagens.filter(r=>r.demo&&r.kind==="sg"),DIA=864e5,primeira=!ja.length;
+  const fim=primeira?Date.now()-4*3600e3:Math.min(...ja.map(r=>Date.parse(r.em)))-6*3600e3,ini=fim-30*DIA;
+  const rnd=Math.random,entre=(a,b)=>a+rnd()*(b-a),inteiro=(a,b)=>a+Math.floor(rnd()*(b-a+1)),sinal=()=>rnd()<.5?-1:1;
   const g=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
   const cfg={seco:{mu:1.208,sw:.016,sb:.004},umido:{mu:1.392,sw:.019,sb:.005}},nomes=["Ana (DEMO)","Bruno (DEMO)","Carla (DEMO)","Diego (DEMO)"];
-  const turno=d=>{const h=d.getHours();return h>=6&&h<14?"1º":h>=14&&h<22?"2º":"3º"};let n=0;
-  for(const tipo of ["seco","umido"]){const c=cfg[tipo],K=34,ini=Date.now()-9*864e5,passo=(9*864e5-4*3600e3)/K;
-    for(let i=0;i<K;i++){const em=new Date(ini+i*passo+rnd()*1800e3);let sh=c.sb*g(),sw=c.sw;
-      if(tipo==="seco"&&i===26)sh+=.075;          // horário com peças bem mais pesadas (ponto acima do LSC)
-      if(tipo==="seco"&&i===30)sw*=3.4;           // pesos muito espalhados no subgrupo (amplitude acima do LSC da carta R)
-      if(tipo==="umido"&&i>=22)sh+=.0075;         // média deslocada um pouco para cima (sequência do mesmo lado da LC)
-      const valores=Array.from({length:PESO_N},()=>+(c.mu+sh+sw*g()).toFixed(3));
-      await persist("pesagens",{id:uid(),createdAt:em.getTime(),kind:"sg",tipo,productId:PESO_PROD,n:PESO_N,em:em.toISOString(),lote:String(118+Math.floor(i/4)),turno:turno(em),por:nomes[i%4],valores,incompleto:false,demo:true});n++}}
-  const em=new Date(Date.now()-25*6e4);
-  await persist("pesagens",{id:uid(),createdAt:em.getTime(),kind:"sg",tipo:"seco",productId:PESO_PROD,n:PESO_N,em:em.toISOString(),lote:"127",turno:turno(em),por:"Ana (DEMO)",valores:[1.214,1.198,1.221],incompleto:true,demo:true});
-  return n+1;
-}
-// Demonstração das ocorrências no processo: o operador viu defeito fora da inspeção. As antigas já têm a árvore respondida;
-// uma recente fica pendente, para aparecer na tela do operador e no aviso do painel.
-async function demoOcorrencias(){
-  if(S.investigacoes.some(v=>v.demo&&v.ocId)||!S.produtos.length)return 0;
-  const pick=a=>a[Math.floor(Math.random()*a.length)],nomes=["Ana (DEMO)","Bruno (DEMO)","Carla (DEMO)","Diego (DEMO)"],turnos=["1º","2º","3º"];
-  const presCands=pt=>pt==="FL"?[{fl:"S",est:"S"},{fl:"S",est:"N"},{fl:"N"}]:pt==="EST"?[{est:"S"},{est:"N"}]:[{}];
-  const casos=[[22,"MOLD",["rebarba"],4,"Rebarba grossa saindo da cavidade 2 desde o começo do turno."],[17,"FL",["corte"],2,"Peças cortadas na mesa de rebarbação."],[12,"MOLD",["falha_injecao","bico_baixo"],5,"Falha de injeção perto do bico 3; bico parece baixo."],
-    [8,"EST",["inchaco"],3,"Peças inchadas na saída da estufa, carrinho da porta."],[4,"FL",["esfarelamento"],2,"Canto esfarelando ao manusear."],[1,"MOLD",["murcha"],3,"Peças murchas logo após a troca de matéria-prima."],[0,"FL",["deformada"],1,"Peça fechada no encaixe da ferramenta."]];
+  const turno=d=>{const h=d.getHours();return h>=6&&h<14?"1º":h>=14&&h<22?"2º":"3º"};
+  const K=inteiro(30,36),nLotes=Math.ceil(K/4),lotesJa=ja.map(r=>parseInt(r.lote,10)).filter(Number.isFinite);
+  const lote0=lotesJa.length?Math.min(...lotesJa)-nLotes:118;
+  // causas especiais: cada peso recebe 1 ou 2, sorteadas entre ponto fora (alto ou baixo), amplitude alta e sequência deslocada
+  const tipos=["seco","umido"],plano={seco:[],umido:[]};
+  for(const tipo of tipos){const ks=["ponto","amplitude","sequencia"].sort(()=>rnd()-.5).slice(0,inteiro(1,2));
+    for(const k of ks){if(k==="sequencia"){const s=inteiro(21,K-10);plano[tipo].push({k,de:s,ate:s+inteiro(9,12),d:sinal()*cfg[tipo].sw*entre(.65,.8)})}
+      else plano[tipo].push({k,i:inteiro(21,K-1),d:k==="ponto"?sinal()*entre(.06,.09):entre(3,3.8)})}}
   let n=0;
-  for(const [dias,ponto,defs0,qtd,obs] of casos){const defs=defs0.filter(k=>DEF[k]&&DEF[k].pts.includes(ponto));if(!defs.length)continue;
-    const p=S.produtos.find(x=>x.id===PESO_PROD)||pick(S.produtos),em0=Date.now()-dias*864e5-(dias?3600e3*(2+Math.random()*6):40*6e4),em=new Date(em0).toISOString();
-    const ocId=uid(),oc={id:ocId,em,data:em.slice(0,10),productId:p.id,produto:p.nome,ponto,maquina:p.maquina||S.maquinas[0]?.codigo||"",lote:"RACK-"+(10+Math.floor(Math.random()*40)),turno:pick(turnos),op:"",molde:"",qtd,obs:obs+" (fictício)",defs,por:pick(nomes)};
+  for(const tipo of tipos){const c=cfg[tipo],passo=(fim-ini)/K;
+    for(let i=0;i<K;i++){const em=new Date(ini+i*passo+rnd()*passo*.3);let sh=c.sb*g(),sw=c.sw;
+      for(const p of plano[tipo]){
+        if(p.k==="ponto"&&p.i===i)sh+=p.d;                       // horário com peças bem mais pesadas ou mais leves (ponto fora dos limites)
+        if(p.k==="amplitude"&&p.i===i)sw*=p.d;                   // pesos muito espalhados no subgrupo (amplitude acima do LSC da carta R)
+        if(p.k==="sequencia"&&i>=p.de&&i<p.ate)sh+=p.d}          // média deslocada por vários subgrupos (sequência do mesmo lado da LC)
+      const valores=Array.from({length:PESO_N},()=>+(c.mu+sh+sw*g()).toFixed(3));
+      await persist("pesagens",{id:uid(),createdAt:em.getTime(),kind:"sg",tipo,productId:PESO_PROD,n:PESO_N,em:em.toISOString(),lote:String(lote0+Math.floor(i/4)),turno:turno(em),por:nomes[inteiro(0,3)],valores,incompleto:false,demo:true});n++}}
+  if(primeira){ // um subgrupo começado há pouco e ainda sem as 5 peças
+    const em=new Date(Date.now()-25*6e4),c=cfg.seco;
+    await persist("pesagens",{id:uid(),createdAt:em.getTime(),kind:"sg",tipo:"seco",productId:PESO_PROD,n:PESO_N,em:em.toISOString(),lote:String(lote0+nLotes),turno:turno(em),por:nomes[inteiro(0,3)],valores:Array.from({length:3},()=>+(c.mu+c.sw*g()).toFixed(3)),incompleto:true,demo:true});n++}
+  return n;
+}
+// Demonstração das ocorrências no processo: o operador viu defeito fora da inspeção. Cada clique sorteia de 5 a 9
+// ocorrências num mês anterior ao que já existe. As antigas já têm a árvore respondida; na primeira carga, as mais
+// recentes ficam pendentes, para aparecer na tela do operador e no aviso do painel.
+const DEMO_OC_TXT={
+  rebarba:["Rebarba grossa saindo da cavidade {c} desde o começo do turno.","Rebarba na linha de fechamento do molde, lado do operador.","Rebarba acima do calibrador em várias peças do rack."],
+  falha_injecao:["Falha de injeção perto do bico {b}.","Canto sem preencher na cavidade {c}.","Falha de injeção depois da parada para limpeza do molde."],
+  inchaco:["Peças inchadas na saída da estufa, carrinho da porta.","Peça não entra no dispositivo de controle, parece maior.","Inchaço nas peças do último carrinho que saiu da estufa."],
+  corte:["Peças cortadas na mesa de rebarbação.","Corte na borda ao retirar do rack.","Marca de estilete na lateral da peça."],
+  esfarelamento:["Canto esfarelando ao manusear.","Superfície soltando grânulos na embalagem.","Esfarelamento na região do bico {b}."],
+  murcha:["Peças murchas logo após a troca de matéria-prima.","Peça afundando no centro minutos depois de sair do molde.","Murchamento na cavidade {c} durante todo o turno."],
+  deformada:["Peça fechada no encaixe da ferramenta.","Peça empenada na saída da estufa.","Encaixe da chave apertado em peças do mesmo rack."],
+  bico_baixo:["Bico {b} parece baixo; marca funda na peça."],bico_alto:["Bico {b} alto, marcando a face da peça."],
+  furo:["Furo obstruído na cavidade {c}."],queima:["Peça com mancha escura perto do bico {b}."],pinos:["Pinos tortos em peças do mesmo lote."]};
+async function demoOcorrencias(){
+  if(!S.produtos.length)return 0;
+  const ja=S.investigacoes.filter(v=>v.demo&&v.ocId),DIA=864e5,primeira=!ja.length;
+  const fim=primeira?Date.now():Math.min(...ja.map(v=>Date.parse(v.oc?.em)||v.createdAt))-DIA/2;
+  const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],chance=p=>Math.random()<p;
+  const wpick=pairs=>{let t=pairs.reduce((a,x)=>a+x[1],0),r=Math.random()*t;for(const [v,w] of pairs){r-=w;if(r<=0)return v}return pairs[0][0]};
+  const nomes=["Ana (DEMO)","Bruno (DEMO)","Carla (DEMO)","Diego (DEMO)"],turnos=["1º","2º","3º"];
+  const presCands=pt=>pt==="FL"?[{fl:"S",est:"S"},{fl:"S",est:"N"},{fl:"N"}]:pt==="EST"?[{est:"S"},{est:"N"}]:[{}];
+  const pesos={rebarba:5,falha_injecao:3,inchaco:3,corte:3,esfarelamento:2,murcha:2,deformada:2,bico_baixo:1,bico_alto:1,furo:1,queima:1,pinos:1};
+  const usaveis=pt=>Object.keys(pesos).filter(k=>DEF[k]&&DEF[k].ativo!==false&&(DEF[k].pts||[]).includes(pt)&&CAUSES.some(c=>c.defs.includes(k)));
+  const texto=k=>pick(DEMO_OC_TXT[k]||["Visto no posto: "+(DEF[k]?.nome||k).toLowerCase()+"."]).replace("{c}",1+rnd(4)).replace("{b}",1+rnd(6));
+  const pPeso=S.produtos.find(x=>x.id===PESO_PROD),N=5+rnd(5);let n=0;
+  for(let j=0;j<N;j++){
+    const ponto=wpick([["FL",4],["MOLD",4],["EST",1]]),cand=usaveis(ponto);if(!cand.length)continue;
+    const k1=wpick(cand.map(k=>[k,pesos[k]])),resto=cand.filter(k=>k!==k1),defs=[k1];if(resto.length&&chance(.2))defs.push(wpick(resto.map(k=>[k,pesos[k]])));
+    // na primeira carga, a primeira ocorrência é de pouco tempo atrás (fica pendente); as outras se espalham pelo mês
+    const em0=primeira&&j===0?Date.now()-(20+rnd(60))*6e4:fim-(primeira?1+Math.random()*29:Math.random()*30)*DIA,em=new Date(em0).toISOString(),idade=Date.now()-em0;
+    const p=pPeso&&chance(.6)?pPeso:pick(S.produtos),qtd=1+rnd(5);
+    const ocId=uid(),oc={id:ocId,em,data:em.slice(0,10),productId:p.id,produto:p.nome,ponto,maquina:p.maquina||(S.maquinas.length?pick(S.maquinas).codigo:""),lote:"RACK-"+(10+rnd(80)),turno:pick(turnos),op:"",molde:"",qtd,obs:defs.map(texto).join(" ")+" (fictício)",defs,por:pick(nomes)};
     for(const k of defs){const v={id:uid(),createdAt:em0,inspecaoId:null,ocId,oc,origem:"ocorrencia",defeito:k,ponto,pecas:qtd,presenca:{},respostas:{},conclusao:{status:"aberta"},demo:true};
-      if(dias>=3||(dias>=1&&Math.random()<.5)){let cs=[];for(const pr of presCands(ponto)){v.presenca=pr;cs=CAUSES.filter(c=>c.defs.includes(k)&&stageActive(v,c.st));if(cs.length)break}
+      const concluida=idade>=3*DIA,andamento=!concluida&&idade>=DIA&&chance(.5);
+      if(concluida||andamento){let cs=[];for(const pr of presCands(ponto)){v.presenca=pr;cs=CAUSES.filter(c=>c.defs.includes(k)&&stageActive(v,c.st));if(cs.length)break}
         if(cs.length){const c=pick(cs);v.respostas={[c.id]:{a:"S",note:"Desvio fictício para demonstração."}};cs.filter(o=>o!==c).slice(0,2).forEach(o=>v.respostas[o.id]={a:"N"});
-          v.conclusao=dias>=3?{status:"concluida",classif:"confirmada",sintese:c.nome+" observado(a) no posto (fictício)."}:{status:"andamento",classif:"provavel"}}else v.presenca={}}
+          v.conclusao=concluida?{status:"concluida",classif:"confirmada",sintese:c.nome+" observado(a) no posto (fictício)."}:{status:"andamento",classif:"provavel"}}else v.presenca={}}
       await persist("investigacoes",v);n++}}
   return n;
 }
