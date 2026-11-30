@@ -34,6 +34,8 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 - `manual/gerar_capturas.py`: gera as 31 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
 - `ferramentas/gerar_piloto.py`: gera a versão piloto (troca `PILOTO=false` por `true`, apaga `CLOUD_CFG`, usa outro nome de banco local). `--site` grava em `piloto/index.html`.
 - `fontes/`: IBM Plex Sans (OFL), servida pelo próprio site.
+- `sw.js`, `manifest.webmanifest` e `icones/`: sistema instalável no tablet e abrindo sem internet (página buscada na rede primeiro; nenhum dado do banco no cache). O piloto tem cópia própria em `piloto/`, gerada pelo `gerar_piloto.py --site`.
+- Confirmações e perguntas usam as janelas do próprio sistema (`pergunta`, `pedeTexto`, `aviso` no `index.html`), nunca `confirm`, `prompt` ou `alert` do navegador.
 - `.github/workflows/`: segurança (TruffleHog, CodeQL, OWASP ZAP), backup semanal criptografado, manter o Supabase ativo. `.zap/rules.tsv` explica os alertas aceitos.
 - `README.md` e `SECURITY.md`: documentação; o SECURITY.md é o checklist de quem assumir o sistema.
 

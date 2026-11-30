@@ -20,6 +20,12 @@ python manual/gerar_capturas.py
 
 Ao mudar uma tela, atualize o tópico correspondente em `MANUAL` e rode o script de novo.
 
+## Instalar no tablet
+
+O site pode ser instalado como aplicativo (`manifest.webmanifest`, ícones em `icones/` e `sw.js`). Na Tela do operador aparece o aviso **Instale o sistema neste aparelho**; no iPad e no iPhone, use Compartilhar › Adicionar à Tela de Início. Instalado, o sistema abre em tela cheia e continua abrindo sem internet.
+
+O `sw.js` guarda só a página, as fontes, os ícones e as imagens do manual. Nenhum dado do banco vai para esse cache: as chamadas ao Supabase passam direto. A página é sempre buscada na rede primeiro, então cada mudança publicada chega aos aparelhos na próxima abertura com internet. Se um dia for preciso forçar a troca dos arquivos guardados, mude o nome `jsp-qualidade-v1` no `sw.js`.
+
 ## Versão piloto (para compartilhar)
 
 `python ferramentas/gerar_piloto.py pasta_de_saida` gera `Sistema_JSP_Piloto.html`: o mesmo sistema, mas que abre direto, sem login e sem o endereço do banco, com dados de demonstração. O que for registrado fica só no navegador de quem abriu. Serve para mostrar e testar o sistema sem dar acesso aos dados da JSP. A mesma versão fica publicada em https://jsp-qualidade.github.io/piloto/ (`python ferramentas/gerar_piloto.py piloto --site`).
