@@ -345,6 +345,50 @@ def t_xr_pesagem_link(pg):
     assert pg.evaluate("location.hash==='#teoria/xr'&&!!document.querySelector('.xsinal')")
 
 
+# ---------- telas ----------
+# elementos que passam da largura da janela, fora dos quadros que rolam
+JS_VAZA = """()=>{const rola=e=>{for(let p=e.parentElement;p&&p.id!=='page';p=p.parentElement){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll'||o==='hidden')return true}return false};
+  return [...document.querySelectorAll('#page *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!rola(e)&&!(e instanceof SVGElement&&e.tagName!=='svg')}).slice(0,3).map(e=>e.tagName+'.'+e.getAttribute('class')+' '+Math.round(e.getBoundingClientRect().right))}"""
+
+
+@teste
+def t_telas_larguras(pg):
+    ruins = []
+    for largura in [375, 768, 1280]:
+        pg.set_viewport_size({"width": largura, "height": 900})
+        pg.evaluate("()=>{sim.d='2';ppmSim={t:'1200',nc:'16'};xrSim={n:5,linhas:XR_EXEMPLO.map(g=>g.map(v=>String(v).replace('.',','))),cola:'',aviso:''}}")
+        pg.evaluate("go('teoria')"); pg.wait_for_timeout(150)
+        telas = [("hub", None)] + [(m, s) for m, secs in pg.evaluate("Object.entries(TMODS).map(([k,m])=>[k,m.sec.map(x=>x[0])])") for s in secs]
+        for mod, sec in telas:
+            if sec:
+                ir(pg, mod, sec)
+                pg.evaluate("()=>document.querySelectorAll('#tcorpo details').forEach(d=>d.open=true)"); pg.wait_for_timeout(80)
+            v = pg.evaluate(JS_VAZA)
+            rolagem = pg.evaluate("document.documentElement.scrollWidth-innerWidth")
+            if v or rolagem > 0:
+                ruins.append((largura, mod, sec, rolagem, v))
+    assert not ruins, ruins[:5]
+
+
+@teste
+def t_rotas_do_sistema(pg):
+    pg.evaluate("loadDemo()"); pg.wait_for_timeout(3000)
+    for rota in ["painel", "operador", "inspecoes", "ocorrencias", "pesagem", "investigacoes", "biblioteca", "cadastros", "teoria", "dados", "ajuda"]:
+        pg.evaluate("r=>go(r)", rota); pg.wait_for_timeout(200)
+        assert len(texto(pg)) > 80, rota
+        assert not pg.erros, (rota, pg.erros[:2])
+    for js in ["go('inspecao',S.inspecoes[0].id)", "go('arvore',S.investigacoes[0].id)", "go('ajuda','teoria')"]:
+        pg.evaluate(js); pg.wait_for_timeout(200)
+        assert not pg.erros, (js, pg.erros[:2])
+
+
+@teste
+def t_inspetor_sem_acesso(pg):
+    r = pg.evaluate("""()=>{colab={email:"i@x.com",nome:"I",papel:"inspetor",ativo:true};user={email:"i@x.com"};cloudState="ok";sessionStorage.removeItem("jsp-modo-local");
+      const out=[];for(const h of [["teoria",null],["teoria","xr"],["planos",null]]){route={p:h[0],id:h[1]};render();out.push([soOperador(),route.p])}return out}""")
+    igual(r, [[True, "operador"]] * 3, "inspetor")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
