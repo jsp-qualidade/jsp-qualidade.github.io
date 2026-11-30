@@ -1,0 +1,85 @@
+# Sistema JSP Qualidade e Amostragem: contexto do projeto
+
+Este arquivo é lido automaticamente pelo Claude Code ao abrir esta pasta. Ele resume tudo o que já foi feito, para continuar o trabalho sem repetir explicações.
+
+## O que é o projeto
+
+Trabalho em grupo da disciplina Engenharia da Qualidade (Engenharia de Produção, PUC-Campinas, professor E. Prancic). O grupo é o de **Processos e Qualidade**; outro grupo da turma cuida da Manutenção. A empresa é a **JSP Brasil** (peças de espuma moldada para a indústria automotiva). Produto usado como exemplo: BOX, DECK FLOOR, RR, código JSP 1500130050, cliente Toyota 64993-BZ100.
+
+A pedido do professor, o grupo entrega à JSP um sistema web com banco de dados que reúne:
+
+- inspeção por amostragem por atributos (NBR 5426): tamanho do lote → letra-código → amostra, Ac/Re pelo NQA;
+- árvores de falha, que partem do defeito encontrado no fim do processo e voltam etapa por etapa até a origem (nunca usar a palavra "reversa" para descrevê-las);
+- biblioteca causa/efeito e ação/decisão para os defeitos definidos pela JSP (incluindo rebarba);
+- decisão sobre o lote: aceitar mesmo assim, segregar com inspeção 100% ou rejeitar;
+- pesagem (peso seco e peso úmido) com carta de controle X̄-R e especificação;
+- PPM, painel de acompanhamento, ocorrências, auditoria e manual de uso por perfil.
+
+O custo da não qualidade fica a cargo da JSP, não do grupo.
+
+## Onde está cada coisa
+
+| O quê | Onde |
+|---|---|
+| Sistema publicado | https://jsp-qualidade.github.io/ |
+| Versão piloto online (sem login, dados de demonstração) | https://jsp-qualidade.github.io/piloto/ |
+| Repositório | github.com/jsp-qualidade/jsp-qualidade.github.io (organização criada para o nome pessoal não aparecer no link; antes era rafaelbt04/jsp-qualidade) |
+| Banco | Supabase, projeto `okcnwdoxxwslmpptlyhs` ("JSP Qualidade Amostragem"), organização "JSP", plano gratuito, região sa-east-1 |
+| Pasta com todas as entregas | `C:\Users\rafae\Downloads\Projeto_JSP_Qualidade` (ver abaixo) |
+
+### Arquivos do repositório
+
+- `index.html`: o sistema inteiro (≈4.000 linhas). Telas, regras, cálculos NBR 5426, X̄-R, PPM, manual (constantes `MANUAL`, `MAN_MOD`, `MAN_PERFIL`) e estilo. `supabase-js` embutido, sem CDN.
+- `banco/01` a `banco/12`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
+- `manual/gerar_capturas.py`: gera as 31 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
+- `ferramentas/gerar_piloto.py`: gera a versão piloto (troca `PILOTO=false` por `true`, apaga `CLOUD_CFG`, usa outro nome de banco local). `--site` grava em `piloto/index.html`.
+- `fontes/`: IBM Plex Sans (OFL), servida pelo próprio site.
+- `.github/workflows/`: segurança (TruffleHog, CodeQL, OWASP ZAP), backup semanal criptografado, manter o Supabase ativo. `.zap/rules.tsv` explica os alertas aceitos.
+- `README.md` e `SECURITY.md`: documentação; o SECURITY.md é o checklist de quem assumir o sistema.
+
+### Pasta de entregas (`Downloads\Projeto_JSP_Qualidade`)
+
+- `ABRIR_PRIMEIRO_Projeto_JSP_Qualidade.html`: página inicial com links para tudo.
+- `01_Sistema`: sistema oficial, versão piloto (`Sistema_JSP_Piloto.html`), fontes, manual/img e scripts do banco.
+- `02_Apresentacao`: `JSP_atualizada.pptx` (37 slides; 28 a 33 são as novidades: carta X̄ com especificação, controle × especificação, manual, entrada e segurança, versão piloto) e a versão anterior.
+- `03_Roteiro`: roteiro de fala (.docx e .pdf). Ainda não inclui os slides 28 a 33.
+- `04_Fluxogramas`, `05_Documentos_do_projeto` (A3, relatório de diagnóstico), `06_Documentos_JSP` (FS 070 rev. 06, FS 071, Plano de Controle 64993-BZ100, Formulário A de auditoria), `07_Seguranca`, `08_Codigo_fonte` (cópia do repositório e `Codigo_fonte_completo.zip`).
+
+## Como o sistema funciona por dentro
+
+- Perfis: **Inspetor** (Tela do operador), **Gestor** e **Administrador**. O perfil fica na tabela `colaboradores`, que só o Administrador altera.
+- Proteção dos dados: RLS em todas as tabelas, funções de verificação no esquema `private` (`e_colaborador()`, `sessao_ok` exigindo aal2 para quem ativou a verificação em duas etapas), padrão `(select auth.uid())`, grants por coluna, funções `security invoker` sempre que possível.
+- Funções `SECURITY DEFINER` intencionais (o Security Advisor avisa e está aceito): `acessos_pendentes`, `auditoria_recente`, `excluir_usuario`, `primeiro_acesso_admin`. Cada uma confere no início se quem chama é Administrador.
+- Modo local: sem conta, "Usar modo local" grava no navegador (IndexedDB). A versão piloto entra direto nesse modo e carrega dados de demonstração.
+- Orientação de primeiro acesso: tabela `orientacao_usuario` (uma linha por usuário), com cache em `localStorage` (`jsp-orient-<uid>`).
+- Manter ativo: `public.manter_ativo()` atualiza a tabela `batimento` (uma linha, sem dados da JSP). A rotina do GitHub chama a cada 4 horas. Motivo: em 28/11/2026 o Supabase avisou que ia pausar o projeto, porque a chamada antiga (1 por dia, só lia a hora) não contava como atividade.
+
+## Bases teóricas usadas no sistema e na apresentação
+
+- ABNT NBR 5426 (1985): planos de amostragem por atributos.
+- Montgomery, *Introdução ao controle estatístico da qualidade*, 7. ed. (2016) e ISO 8258 (1991): CEP, causas comuns × especiais, carta X̄-R (subgrupos racionais, LSC/LIC com A2, D3, D4).
+- Ishikawa, *Controle de qualidade total* (1993): causa e efeito.
+- AIAG/VDA, *FMEA Handbook* (2019): gravidade e decisão sobre o defeito.
+- Vesely et al., *Fault tree handbook* NUREG-0492 (1981): árvore de falha.
+- Juran e De Feo, *Juran's quality handbook*, 7. ed. (2016); Pyzdek e Keller, *The Six Sigma handbook*, 4. ed. (2014): PPM e gestão da qualidade.
+- Prancic, material de aula de inspeção por amostragem (PUC-Campinas, 2025).
+- Documentos da JSP: FS 070 rev. 06 (inspeção visual de defeitos), FS 071 rev. 03 (POP final de linha), Plano de Controle 64993-BZ100.
+- Mensagem central da apresentação: limite de controle (o que o processo faz) é diferente de especificação (o que o cliente aceita).
+
+## Regras de trabalho (não mudar sem combinar)
+
+- **Nunca** colocar a chave `service_role`/secret do Supabase no HTML, no repositório, num workflow ou num log. O navegador usa só a chave publicável que já está no `index.html`.
+- Não pedir senha do banco, frase do backup ou chave secreta do Turnstile no chat. A chave secreta do Turnstile vai só no painel do Supabase.
+- Não escrever a palavra "reversa".
+- Enviar mudanças direto para a `main` (o GitHub Pages atualiza o link sozinho). Commits com:
+  `git -c user.name="Rafael Teixeira" -c user.email="rafaelbt04@users.noreply.github.com" commit ...`
+- Textos em português, com escrita natural (sem vícios de texto de IA).
+- Depois de mudar o `index.html`: regenerar o piloto (`python ferramentas/gerar_piloto.py piloto --site` e a cópia em `01_Sistema`), atualizar as capturas do manual se a tela mudou e copiar os arquivos alterados para `Downloads\Projeto_JSP_Qualidade`.
+- Arquivos criados no computador do Rafael ficam em `C:\Users\rafae\Downloads`, sempre informando o caminho completo.
+
+## Pendências
+
+- Pendências do Rafael: cadastrar a chave secreta do Turnstile no painel do Supabase (configuração de CAPTCHA da autenticação); ativar a verificação em duas etapas na conta de administrador; cadastrar os segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE` no GitHub para o backup funcionar.
+- Ofertas que ficaram sem resposta: incluir os slides 28 a 33 no roteiro (Word); gerar o manual por perfil em PDF/Word; tabela de boas práticas e referências pedidas pelo professor.
+- Acompanhar se o Supabase volta a avisar sobre pausa (o GitHub pula parte das execuções a cada 4 horas).
+- **Só depois da apresentação à JSP:** transferir o banco e o repositório para a pessoa responsável na JSP e limpar os dados de demonstração.
