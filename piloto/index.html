@@ -2675,7 +2675,6 @@ function nbrBind(){
 
 /* ---------- página ---------- */
 const TPAG={nbr:{conceito:nbrConceito,formulas:nbrFormulas,exemplo:nbrExemplo,sim:nbrSim}};
-const TBIND={nbr:nbrBind};
 /* ---------- PPM ---------- */
 const PPM_MAX=1e12,PPM_EX={t:1200,nc:16};
 let ppmSim={t:"",nc:""};
@@ -2754,12 +2753,12 @@ function ppmCalc(){
 function ppmBind(){
   [["ppmT","t"],["ppmNC","nc"]].forEach(([id,k])=>{const el=$("#"+id);if(el)el.oninput=e=>{ppmSim[k]=e.target.value;$("#ppmRes").innerHTML=ppmResultado()}});
 }
-TPAG.ppm={conceito:ppmConceito,formulas:ppmFormulas,exemplo:ppmExemplo,sim:ppmCalc};TBIND.ppm=ppmBind;
+TPAG.ppm={conceito:ppmConceito,formulas:ppmFormulas,exemplo:ppmExemplo,sim:ppmCalc};
 
 // abre direto as regras de comutação (botão do Painel)
 function abrirComutacao(){tsec.nbr="formulas";tabre.com=true;go("teoria","nbr");$("#tb_com")?.scrollIntoView({block:"start"})}
 function pgTeoria(){
-  const mod=Object.hasOwn(TMODS,route.id||"")?route.id:null;
+  const mod=Object.keys(TMODS).find(m=>m===route.id)||null;
   if(!mod){head("Referência","Teoria e Simulações");setPage(tHub());$$("[data-tm]").forEach(b=>b.onclick=()=>go("teoria",b.dataset.tm));return}
   const M=TMODS[mod],pag=TPAG[mod]||{},k=tsec[mod];
   head("Teoria e Simulações",M.nome);
@@ -2767,7 +2766,7 @@ function pgTeoria(){
   $("#tVolta").onclick=()=>go("teoria");
   $$("[data-ts]").forEach(b=>b.onclick=()=>{tsec[mod]=b.dataset.ts;pgTeoria();$(`[data-ts="${b.dataset.ts}"]`)?.focus()});
   $$("details[data-bl]").forEach(d=>d.ontoggle=()=>{tabre[d.dataset.bl]=d.open});
-  TBIND[mod]?.(k);
+  if(mod==="nbr")nbrBind();else if(mod==="ppm")ppmBind();else if(mod==="xr")xrBind(k);
 }
 
 /* =========================================================================
@@ -4368,7 +4367,7 @@ function xrBind(k){
   $("#xrColar").onclick=()=>{xrAdiciona(xrSim.cola);re()};
   xrAtualiza();
 }
-TPAG.xr={conceito:xrConceito,formulas:xrFormulas,exemplo:xrExemplo,sinais:xrSinaisPag,sim:xrSimPag};TBIND.xr=xrBind;
+TPAG.xr={conceito:xrConceito,formulas:xrFormulas,exemplo:xrExemplo,sinais:xrSinaisPag,sim:xrSimPag};
 
 let psVer=40,psForm=null,psEdit=null,pfPeso="seco",pfPar="insp";
 function psNovoForm(tipo){const d=new Date(),l=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);return {tipo,em:l,lote:"",turno:opTurno(),por:colab?.nome||"",v:Array(PESO_N).fill("")}}
