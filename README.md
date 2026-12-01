@@ -24,6 +24,10 @@ Ao mudar uma tela, atualize o tópico correspondente em `MANUAL` e rode o script
 
 Menu **Teoria e Simulações** (Gestor e Administrador): fundamentos, fórmulas, exemplos e simulações da amostragem pela NBR 5426, do PPM e da carta X̄-R. As simulações usam os mesmos cálculos do sistema e não gravam nada. A calculadora de PPM mostra também o nível sigma.
 
+**Funil de NQA:** só o NQA do final de linha é informado no cadastro do produto. Estufa fica 5 degraus acima na série da norma e Moldagem 10 (cada etapa para trás é 10 vezes mais liberal), até o limite de 10%. Na Toyota: 0,010 → 0,10 → 1,0. É uma regra deste sistema, não da NBR 5426.
+
+**Pesagem por produto:** a carta X̄-R tem escolha de produto (Painel, Pesagem e Tela do operador); cada produto tem subgrupos, limites e base próprios.
+
 **Inspeção atenuada:** quando uma série (produto, ponto e NQA) fica elegível (NBR 5426, 5.3.3), o Gestor ou o Administrador usa **Aprovar atenuada** no Painel. **Voltar ao normal** encerra, com o motivo.
 
 Testes (precisam do Playwright com Chromium):

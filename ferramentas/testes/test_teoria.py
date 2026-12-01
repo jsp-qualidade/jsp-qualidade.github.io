@@ -31,7 +31,8 @@ def t_resultado_amostra(pg):
 def _operador(pg, regime, d_de):
     """Percorre a Tela do operador até o passo 3 e registra. d_de = função JS (plano)->d."""
     plano = pg.evaluate("""([reg])=>{window.__rs=window.__rs||regimeState;regimeState=()=>({reg,reason:"teste",lots:0});
-      const p=S.produtos[0];OP=null;go("operador");go("opnova");OP=opNovo();
+      const p=S.produtos[0];p.preset.FL={...p.preset.FL,nqa:10,proposta:false}; // NQA 1,0 confirmado, para haver plano atenuado com folga
+      OP=null;go("operador");go("opnova");OP=opNovo();
       for(const N of [500,800,1200,3200,200,5000,10000]){Object.assign(OP,{ponto:"FL",productId:p.id,maquina:"K1014",lote:"T-"+reg,N:String(N)});
         const P=opPlan(OP);if(P.plan&&(reg!=="R"||P.plan.re>P.plan.ac+1))return P.plan}return null}""", [regime])
     assert plano, "nenhum plano com Re > Ac+1"
@@ -559,6 +560,99 @@ def t_atenuada_so_vale_com_as_condicoes(pg):
     # aprovação gravada em série que nunca foi elegível é ignorada
     pg.evaluate("async()=>{for(const x of [...S.inspecoes])await delLocal('inspecoes',x.id);await __lote('so',1,{regime:'N',comutacao:{tipo:'atenuada',em:'2026-11-01',por:''}})}")
     igual(pg.evaluate("__est()"), "N", "sem elegibilidade")
+
+
+# ---------- funil de NQA ----------
+@teste
+def t_funil_regra(pg):
+    r = pg.evaluate("""()=>{const f=(fl,extra)=>{const p={id:'z',preset:{FL:Object.assign({nqa:fl},extra||{}),EST:{nqa:12,N:300},MOLD:{nqa:12}}};return ['FL','EST','MOLD'].map(k=>presetOf(p,k).nqa)};
+      return {zero:f(0),meio:f(3),teto:f(8),sem:f(null),n:presetOf({preset:{FL:{nqa:0},EST:{nqa:12,N:300}}},'EST').N,
+        toyota:['FL','EST','MOLD'].map(k=>NQA[presetOf(S.produtos.find(x=>x.id==='1500130050'),k).nqa]),
+        antigo:presetOf({ref:true,preset:{FL:{nqa:10,proposta:true}}},'MOLD').nqa,
+        confirmado:['FL','EST'].map(k=>presetOf({ref:true,preset:{FL:{nqa:10,proposta:false}}},k).nqa)}}""")
+    igual(r["zero"], [0, 5, 10], "FL 0,010")
+    igual(r["meio"], [3, 8, 13], "FL 0,040")
+    igual(r["teto"], [8, 13, 15], "teto em 10%")
+    igual(r["sem"], [None, None, None], "sem FL não há NQA")
+    igual(r["n"], 300, "tamanho do lote continua por ponto")
+    igual(r["toyota"], ["0,010", "0,10", "1,0"], "Toyota")
+    igual(r["antigo"], 10, "cadastro antigo (1,0 proposto) passa a usar o funil de 0,010")
+    igual(r["confirmado"], [10, 15], "NQA confirmado pela Qualidade é respeitado")
+
+
+@teste
+def t_funil_ordem(pg):
+    # em todo lote, a chance de aceitar é: final de linha <= estufa <= moldagem (normal e severa)
+    r = pg.evaluate("""()=>{const pa=(pl,p)=>{let s=0,t=Math.pow(1-p,pl.n);for(let k=0;k<=pl.ac;k++){s+=t;t*=(pl.n-k)/(k+1)*p/(1-p)}return s},ruins=[];
+      for(let f=0;f<=15;f++)for(const reg of ['N','T'])for(const [a] of T1_RANGES)for(const N of [Math.max(2,a),a+1])for(const p of [.0005,.001,.005,.01,.03,.08]){
+        const preset={FL:{nqa:f}},q=['FL','EST','MOLD'].map(k=>samplingPlan(N,'II',presetOf({preset},k).nqa,reg));if(q.some(x=>!x))continue;const v=q.map(x=>pa(x,p));
+        if(v[1]<v[0]-.001||v[2]<v[1]-.001)ruins.push([f,reg,N,p])}
+      const t=['FL','EST','MOLD'].map(k=>{const x=samplingPlan(500,'II',presetOf(S.produtos[0],k).nqa,'N');return [x.n,x.ac]});return [ruins.slice(0,5),t]}""")
+    igual(r[0], [], "ordem do funil")
+    igual(r[1], [[500, 0], [125, 0], [50, 1]], "planos da Toyota para lote de 500")
+
+
+@teste
+def t_funil_cadastro_e_operador(pg):
+    pg.evaluate("go('produto','1500130050')"); pg.wait_for_timeout(500)
+    igual(pg.evaluate("[...document.querySelectorAll('select[data-f=nqa]')].map(e=>e.dataset.pp)"), ["FL"], "só o final de linha é editável")
+    t = texto(pg); assert "funil" in t.lower() and "não faz parte da NBR 5426" in t, t[:600]
+    pg.select_option('select[data-pp="FL"][data-f="nqa"]', "2"); pg.wait_for_timeout(400)
+    igual(pg.evaluate("()=>[...document.querySelectorAll('[data-nqaauto]')].map(e=>e.dataset.nqaauto+':'+e.innerText)"), ["MOLD:2,5", "EST:0,25"], "derivados atualizam na hora")
+    pg.click("#pdS"); pg.wait_for_timeout(500)
+    r = pg.evaluate("()=>{const p=S.produtos.find(x=>x.id==='1500130050');return ['FL','EST','MOLD'].map(k=>opPlan({productId:p.id,ponto:k,N:'500'}).nqa)}")
+    igual(r, [2, 7, 12], "a Tela do operador usa o funil")
+
+
+# ---------- carta X-R por produto ----------
+DOIS = """async()=>{await persist('produtos',{id:'P2',nome:'Produto Dois',preset:{},ftp:{rev:'',data:'',params:ftpTemplate(false)}});
+  const g=(pid,k,base)=>({id:pid+'_'+k,createdAt:k,kind:'sg',tipo:'seco',productId:pid,n:5,em:new Date(Date.UTC(2026,9,1,8)+k*36e5).toISOString(),lote:'1',turno:'1º',por:'t',valores:[0,1,2,3,4].map(i=>+(base+((k*3+i*7)%5)/1000).toFixed(3)),demo:false});
+  for(let k=0;k<12;k++)await persist('pesagens',g(PESO_PROD,k,1.26));
+  for(let k=0;k<22;k++)await persist('pesagens',g('P2',k,2.50));
+  await persist('inspecoes',{id:'i1',createdAt:1,data:'2026-10-01',productId:PESO_PROD,produto:'x',ponto:'FL',nqa:0,nivel:'II',regime:'N',result:'A',d:0,n:50,N:50,ac:0,re:1,defeitos:{},lote:'I1'});
+  await setMeta('pesoProd',null);go('painel')}"""
+
+
+@teste
+def t_xr_por_produto(pg):
+    pg.evaluate(DOIS); pg.wait_for_timeout(700)
+    resumo = lambda: texto(pg, "#cepCard .cepsum")
+    assert "12 subgrupos" in resumo(), resumo()
+    pg.select_option("#cepCard select[data-pesoprod]", "P2"); pg.wait_for_timeout(500)
+    assert "22 subgrupos" in resumo() and "2,50" in resumo(), resumo()
+    assert "Produto Dois" in texto(pg, ".kpi.pesok")
+    # o filtro de produto do painel manda no gráfico
+    pg.select_option("#pfP", "1500130050"); pg.wait_for_timeout(500)
+    assert "12 subgrupos" in resumo() and pg.evaluate("document.querySelector('#cepCard select[data-pesoprod]').disabled")
+    pg.select_option("#pfP", ""); pg.wait_for_timeout(500)
+    assert "22 subgrupos" in resumo(), "volta à escolha do gráfico"
+    # limites calculados só com os dados do próprio produto
+    r = pg.evaluate("()=>[cepDados('seco','P2').L.lc,cepDados('seco',PESO_PROD).L.lc,cepDados('seco','P2').sgs.length]")
+    assert r[0] > 2.4 and r[1] < 1.3 and r[2] == 22, r
+    pg.evaluate("go('pesagem','seco')"); pg.wait_for_timeout(500)
+    igual(pg.evaluate("document.querySelector('select[data-pesoprod]').value"), "P2", "a escolha acompanha")
+    assert "Protótipo" not in texto(pg)
+    # base redefinida de um produto não afeta o outro
+    pg.evaluate("persist('pesagens',{id:pesoBaseId('seco','P2'),kind:'base',tipo:'seco',productId:'P2',inicioEm:S.pesagens.find(r=>r.id==='P2_5').em,inicioSeq:6})")
+    igual(pg.evaluate("[pesoBaseId('seco',PESO_PROD),!!cepDados('seco','P2').base,!!cepDados('seco',PESO_PROD).base]"), ["base_seco", True, False], "base por produto")
+
+
+@teste
+def t_xr_operador_escolhe_produto(pg):
+    pg.evaluate(DOIS); pg.wait_for_timeout(500)
+    pg.evaluate("go('oppeso','seco')"); pg.wait_for_timeout(500)
+    pg.select_option("select[data-pesoprod]", "P2"); pg.wait_for_timeout(500)
+    assert "Produto Dois" in texto(pg, "#psFormCard")
+    for i in range(5):
+        pg.fill(f'[data-psv="{i}"]', "2,501")
+    pg.dispatch_event('[data-psv="4"]', "change"); pg.wait_for_timeout(300)
+    pg.click("#psSave"); pg.wait_for_timeout(600)
+    r = pg.evaluate("()=>{const n=S.pesagens.filter(r=>r.kind==='sg');return [n.filter(r=>r.productId==='P2').length,n.filter(r=>r.productId===PESO_PROD).length]}")
+    igual(r, [23, 12], "o subgrupo vai para o produto escolhido")
+    # trocar de produto limpa o que foi digitado
+    pg.fill('[data-psv="0"]', "2,5"); pg.dispatch_event('[data-psv="0"]', "change"); pg.wait_for_timeout(300)
+    pg.select_option("select[data-pesoprod]", "1500130050"); pg.wait_for_timeout(500)
+    igual(pg.input_value('[data-psv="0"]'), "", "formulário limpo")
 
 
 if __name__ == "__main__":

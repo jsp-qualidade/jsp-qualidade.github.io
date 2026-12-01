@@ -34,5 +34,5 @@ JS_CEP = """()=>{const guardadas=S.pesagens,res={};
   fora_da_base:gera(30,5,{fora:3,desvio:true}),incompleto:gera(26,6,{incompleto:true,larga:true})};
  casos.base_nova=gera(40,7,{salto:true,desvio:true});casos.base_nova.push({id:"base_seco",kind:"base",tipo:"seco",productId:PESO_PROD,inicioEm:casos.base_nova[12].em,inicioSeq:13});
  for(const [nome,L] of Object.entries(casos)){S.pesagens=L;const D=cepDados("seco");
-  res[nome]=JSON.parse(JSON.stringify(D,(k,v)=>v instanceof Set?[...v]:v))}
+  res[nome]=JSON.parse(JSON.stringify(D,(k,v)=>k==="pid"?undefined:v instanceof Set?[...v]:v))}
  S.pesagens=guardadas;return res}"""

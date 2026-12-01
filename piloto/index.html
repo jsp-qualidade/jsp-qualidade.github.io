@@ -528,6 +528,12 @@ table.t th{font-size:12.5px;color:var(--ink2);font-weight:600;background:#F1F3F6
 /* aviso de demonstração: uma linha */
 .demostrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#6B4800;background:#FFF6E2;border:1px solid #F0DDB0;border-radius:8px;padding:6px 12px;margin-bottom:14px}
 .demostrip button{color:#6B4800;font:inherit;font-weight:600;margin-left:auto;background:none;border:0;padding:2px 4px;text-decoration:underline;cursor:pointer}
+.pssel{margin:0;max-width:430px;flex:1 1 240px}.pssel select{width:100%}.pssel-card{padding-bottom:14px}
+.psdequem{margin:2px 0 8px;font-size:14px}.pesonome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px}
+.funil{margin:0 0 14px}.funil ol{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+.funil li{width:100%;display:flex;gap:10px;justify-content:center;align-items:baseline;flex-wrap:wrap;background:var(--brand-soft);border-radius:8px;padding:8px 12px;text-align:center}
+.funil li:nth-child(2){width:82%}.funil li:nth-child(3){width:64%}.funil li small{color:var(--muted);font-weight:600}.funil li span{font-size:13px}
+@media (max-width:820px){.funil li:nth-child(2),.funil li:nth-child(3){width:100%}}
 .demotag{font-weight:700;background:#F5C26B;color:#3D2A00;border-radius:4px;padding:1px 7px;font-size:12px}
 body.opmode .demostrip{font-size:12.5px}
 /* resultado do lote: etiqueta de identificação (faixa colorida com o furo da etiqueta) */
@@ -740,7 +746,7 @@ const POINTS={
 // NQA 1,0 é um valor inicial de trabalho proposto pelo grupo: deve ser validado pela Qualidade JSP (NBR 5426, 4.2).
 // O tamanho do lote fica em branco até a JSP informar a quantidade por rack/carrinho/carga.
 const SEED_PRODUCTS=[{id:"1500130050",nome:"Caixa de ferramentas · BOX, DECK FLOOR, RR",cliente:"Toyota",codCliente:"64993-BZ100",maquina:"K1014",ref:true,ftp:null,
-  preset:{MOLD:{N:null,nivel:"II",nqa:10,proposta:true},EST:{N:null,nivel:"II",nqa:10,proposta:true},FL:{N:null,nivel:"II",nqa:10,proposta:true}}}];
+  preset:{MOLD:{N:null,nivel:"II"},EST:{N:null,nivel:"II"},FL:{N:null,nivel:"II",nqa:0,proposta:true}}}];
 // Parâmetros da FTP (Ficha Técnica de Processo). Modelo sugerido pelo grupo: a JSP ajusta nomes, unidades e faixas.
 const FTP_TEMPLATE=[
  ["Matéria-prima","mp_material","Material / grade","",1],["Matéria-prima","mp_dens","Densidade do material","g/L"],["Matéria-prima","mp_press","Pressão de pressurização da MP","bar"],["Matéria-prima","mp_tpress","Tempo de pressurização da MP","h"],
@@ -768,7 +774,14 @@ const maqLabel=m=>m.codigo+(m.tipo?" · "+m.tipo:"");
 function machineOptions(cur){const L=[...S.maquinas].sort((a,b)=>a.codigo.localeCompare(b.codigo,"pt-BR",{numeric:true}));
   let o=L.map(m=>`<option value="${esc(m.codigo)}" ${m.codigo===cur?"selected":""}>${esc(maqLabel(m))}</option>`).join("");
   if(cur&&!L.some(m=>m.codigo===cur))o+=`<option value="${esc(cur)}" selected>${esc(cur)} (não cadastrada)</option>`;return o}
-function presetOf(p,pt){const ps=p?.preset?.[pt]||{};return {N:ps.N>0?+ps.N:null,nivel:"II",nqa:ps.nqa??(p?.nqa?.[pt]??null),proposta:!!ps.proposta}}
+// Funil de NQA (regra do projeto, não é da NBR 5426): só o NQA do final de linha é informado. Cada etapa para trás
+// sobe 5 degraus na série da norma (10 vezes mais liberal), até o limite de 10% (último valor para peças não conformes).
+const NQA_FUNIL={FL:0,EST:5,MOLD:10},NQA_TETO=15;
+function nqaFinal(p){const ps=p?.preset?.FL||{},v=ps.nqa??p?.nqa?.FL??null;
+  // 1,0 era a proposta antiga do grupo para a Toyota, que não aceita defeitos: sem confirmação da Qualidade, vale 0,010
+  return p?.ref&&ps.proposta&&v===10?0:v}
+const nqaDoPonto=(fl,pt)=>fl==null?null:Math.min(NQA_TETO,+fl+(NQA_FUNIL[pt]||0));
+function presetOf(p,pt){const ps=p?.preset?.[pt]||{};return {N:ps.N>0?+ps.N:null,nivel:"II",nqa:nqaDoPonto(nqaFinal(p),pt),proposta:!!p?.preset?.FL?.proposta}}
 function applyPreset(d){const p=prod(d.productId),ps=presetOf(p,d.ponto);const last=S.meta["lastN|"+d.productId+"|"+d.ponto];
   if(!p||!d.ponto){d.N="";d.nivel="";d.nqa="";return d}
   d.N=ps.N!=null?String(ps.N):(last!=null?String(last):"");d.nivel="II";d.nqa=ps.nqa!=null?String(ps.nqa):"";return d}
@@ -1018,7 +1031,7 @@ async function ensureProducts(){
     for(const p of S.produtos)if(p.maquina&&!cods.has(p.maquina)){cods.add(p.maquina);await persist("maquinas",{id:uid(),codigo:p.maquina,tipo:"",descricao:""})}await setMeta("seeded|maquinas",1)}
   if(!isGestor())return;
   for(const p of S.produtos){if(!p.ftp){p.ftp={rev:"",data:"",params:ftpTemplate(!!p.ref)};await persist("produtos",p)}}
-  for(const p of S.produtos){if(!p.preset){p.preset={};for(const k of ["MOLD","EST","FL"])p.preset[k]={N:null,nivel:p.nivel||"II",nqa:p.nqa?.[k]??(p.ref?10:null),proposta:p.ref&&p.nqa?.[k]==null};await persist("produtos",p)}}
+  for(const p of S.produtos){if(!p.preset){p.preset={};for(const k of ["MOLD","EST","FL"])p.preset[k]={N:null,nivel:p.nivel||"II",nqa:k==="FL"?p.nqa?.FL??(p.ref?0:null):null,proposta:k==="FL"&&!!p.ref&&p.nqa?.FL==null};await persist("produtos",p)}}
 }
 async function putLocal(store,obj){const arr=S[store],i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);if(idb)await tx(store,"readwrite",st=>st.put(obj));else saveLS()}
 async function delLocal(store,id){S[store]=S[store].filter(x=>x.id!==id);if(idb)await tx(store,"readwrite",st=>st.delete(id));else saveLS()}
@@ -1506,14 +1519,14 @@ function pgPainel(){
   const PL=pendingLots().filter(x=>(!lim||x.data>=lim)&&(!pf.prod||x.productId===pf.prod)).sort(byTime).reverse();
   const OCs=ocGrupos(36500).filter(g=>{const oc=g[0].oc||{};return (!lim||(oc.data||"")>=lim)&&(!pf.prod||oc.productId===pf.prod)});
   const ocAb=OCs.filter(g=>!g.every(v=>(v.conclusao?.status||"aberta")==="concluida")).length;
-  const pesoOk=!pf.prod||pf.prod===PESO_PROD,DP={seco:cepDados("seco"),umido:cepDados("umido")};
+  const pesoId=pf.prod||pesoProd(),DP={seco:cepDados("seco",pesoId),umido:cepDados("umido",pesoId)};
   const sit=D=>!D.L?{v:"Em formação",c:"",s:`${D.elig.length} de ${CEP_KMIN} subgrupos`}:D.instavel?{v:"Instável",c:"var(--nc)",s:`sinais nos últimos ${CEP_RECENTES} subgrupos`}:{v:"Sob controle",c:"var(--ok)",s:`${D.comp.length} subgrupos · X̄̄ ${kgFmt(D.kpi.xbb)} kg`};
   const nDec=PL.filter(x=>lotStage(x).k==="disp").length,nCem=PL.length-nDec;
   h+=`<section class="atencao" aria-label="Precisa de atenção"><h2 class="atencao-t">Precisa de atenção</h2><div class="grid g4 kpis">
    <div class="kpi click ${nDec?"alerta nc":""}" data-atn="dec" role="link" tabindex="0" title="Ver os lotes aguardando decisão"><div class="l">Lotes para decidir</div><div class="v">${nDec}</div><div class="s">${nCem?`${nCem} em inspeção 100% com o operador`:"rejeitados na amostragem"}</div></div>
    <div class="kpi click ${open?"alerta warn":""}" data-atn="arv" role="link" tabindex="0" title="Ver as árvores de falha em aberto"><div class="l">Árvores de falha em aberto</div><div class="v">${open}</div><div class="s">de ${V.length} registradas</div></div>
    <div class="kpi click ${ocAb?"alerta warn":""}" data-atn="oc" role="link" tabindex="0" title="Ver as ocorrências sem análise concluída"><div class="l">Ocorrências sem análise</div><div class="v">${ocAb}</div><div class="s">de ${OCs.length} ocorrências no processo</div></div>
-   ${pesoOk?`<div class="kpi pesok ${["seco","umido"].some(t=>DP[t].instavel)?"alerta nc":""}"><div class="l">Pesagem (carta X̄-R)</div>${["seco","umido"].map(t=>{const z=sit(DP[t]);return `<button class="pesolin" type="button" data-pfpk="${t}"><span>${PESO_T[t].nome}</span><b ${z.c?`style="color:${z.c}"`:""}>${z.v}</b></button>`}).join("")}</div>`:`<div class="kpi"><div class="l">Pesagem</div><div class="v">—</div><div class="s">só a Caixa Toyota (${PESO_PROD})</div></div>`}</div></section>`+statsH;
+   <div class="kpi pesok ${["seco","umido"].some(t=>DP[t].instavel)?"alerta nc":""}"><div class="l">Pesagem (carta X̄-R)</div><div class="s pesonome" title="${esc(prod(pesoId)?.nome||pesoId)}">${esc(prod(pesoId)?.nome||pesoId)}</div>${["seco","umido"].map(t=>{const z=sit(DP[t]);return `<button class="pesolin" type="button" data-pfpk="${t}"><span>${PESO_T[t].nome}</span><b ${z.c?`style="color:${z.c}"`:""}>${z.v}</b></button>`}).join("")}</div></div></section>`+statsH;
   // Pareto
   const cnt={};if(pfPar==="oc")OCs.forEach(g=>[...new Set(g.map(v=>v.defeito))].forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
   else I.forEach(x=>[...new Set([...Object.keys(x.defeitos||{}),...Object.keys(x.naoSeg||{})])].forEach(k=>{cnt[k]=(cnt[k]||0)+1}));
@@ -1525,7 +1538,7 @@ function pgPainel(){
    ${(()=>{const M={};orig.forEach(x=>{const k=x.maquina||"Sem máquina";(M[k]=M[k]||[]).push(x)});const L=Object.entries(M).sort((a,b)=>b[1].length-a[1].length).slice(0,6);return L.length>1||(L.length===1&&L[0][0]!=="Sem máquina")?`<h3 style="margin:16px 0 8px">Por máquina</h3>${L.map(([k,a])=>{const ok=a.filter(x=>x.result!=="R").length;return `<div class="barrow"><span title="${esc(k)}">${esc(k)} <span class="muted">(${a.length})</span></span><div class="track"><div class="bar" style="width:${ok/a.length*100}%;background:var(--ok)"></div></div><b>${Math.round(ok/a.length*100)}%</b></div>`}).join("")}`:""})()}
    <h3 style="margin:16px 0 8px">Últimos lotes</h3><div class="dots">${orig.slice().sort(byTime).slice(-40).map(x=>`<i title="${esc(fmtD(x.data)+" · lote "+(x.lote||"")+" · "+(x.result==="R"?"rejeitado":"aceito"))}" style="background:${x.result==="R"?"var(--nc)":x.result==="AR"?"var(--warn)":"var(--ok)"}"></i>`).join("")||'<span class="muted small">—</span>'}</div></div></div>`;
   // pesagem: carta X̄-R do peso seco ou do úmido (escolha no próprio quadro)
-  if(pesoOk)h+=cepCartasHtml(DP[pfPeso]);
+  h+=cepCartasHtml(DP[pfPeso]);
   // PPM e nível sigma (inspeções 100%)
   {const todos=cemFeitos(S.inspecoes.filter(x=>!pf.prod||x.productId===pf.prod)),per=cemFeitos(I);
    const prods=[...new Set(todos.map(x=>x.productId))],mes=x=>(x.c100.fim||x.data||"").slice(0,7),meses=[...new Set(todos.map(mes))].sort();
@@ -1554,6 +1567,7 @@ function pgPainel(){
   $$("[data-atn]").forEach(b=>{b.onclick=()=>atn(b.dataset.atn);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();atn(b.dataset.atn)}}});
   $$("[data-pfpk]").forEach(b=>b.onclick=()=>{pfPeso=b.dataset.pfpk;reP();$("#cepCard")?.scrollIntoView({block:"start",behavior:"smooth"})});
   if($("#psVer"))$("#psVer").onchange=e=>{psVer=+e.target.value;reP()};
+  $$("select[data-pesoprod]").forEach(el=>el.onchange=async()=>{await setMeta("pesoProd",el.value);psForm=null;psEdit=null;reP()});
   $$("[data-lote]").forEach(b=>b.onclick=()=>go(lotStage(S.inspecoes.find(x=>x.id===b.dataset.lote)).k==="disp"?"disposicao":"inspecao",b.dataset.lote));$$("[data-go2]").forEach(b=>b.onclick=()=>go(b.dataset.go2));$$("[data-inv]").forEach(r=>r.onclick=()=>go("arvore",r.dataset.inv));
 }
 
@@ -2632,7 +2646,8 @@ const nbrVerBox=(plan)=>{const v=nbrVeredito(sim.d,plan);
   return nbrRegua(plan,v)+(!v?'<p class="hint">Preencha d para ver a decisão.</p>':!v.ok?`<p class="terro" role="alert">${v.msg}</p>`:`<div class="verdict ${v.res==="R"?"nc":v.res==="AR"?"warn":"ok"}"><span class="big">${v.titulo}</span><span>${v.msg}</span></div>`)};
 const nbrTrilha=plan=>`<ol class="trilha" aria-label="Caminho até o plano"><li><small>Lote N</small><b>${(+sim.N).toLocaleString("pt-BR")}</b><span>nível ${sim.nivel}</span></li><li><small>Letra</small><b>${plan.letter}</b><span>${plan.arrow?"da "+plan.letter0+", pela seta":"Tabela 1"}</span></li><li><small>Amostra n</small><b>${plan.n}</b><span>${REG_T[sim.reg]}, NQA ${NQA[+sim.nqa]}</span></li><li><small>Ac · Re</small><b>${plan.ac} · ${plan.re}</b><span>regime ${REG[sim.reg].toLowerCase()}</span></li></ol>`;
 function nbrConceito(){
-  return `<div class="card"><h2>Para que serve</h2><p class="tlead">Em vez de medir todas as peças, a inspeção por amostragem separa algumas, ao acaso, e decide sobre o lote inteiro. A NBR 5426 diz quantas separar e quantas não conformes ainda permitem aceitar. Como só uma parte é vista, sempre há risco de aceitar um lote ruim ou rejeitar um bom. A norma controla esse risco, mas não o elimina.</p></div>
+  return `<div class="card"><h2>NQA por etapa neste sistema: o funil</h2><p class="muted small" style="margin-bottom:10px">Exemplo com a Caixa Toyota (cliente que não aceita defeitos). Só o NQA do final de linha é informado.</p>${funilHtml(prod(PESO_PROD)||{preset:{FL:{nqa:0}}})}</div>
+  <div class="card"><h2>Para que serve</h2><p class="tlead">Em vez de medir todas as peças, a inspeção por amostragem separa algumas, ao acaso, e decide sobre o lote inteiro. A NBR 5426 diz quantas separar e quantas não conformes ainda permitem aceitar. Como só uma parte é vista, sempre há risco de aceitar um lote ruim ou rejeitar um bom. A norma controla esse risco, mas não o elimina.</p></div>
   ${tconc([
     ["Tamanho do lote (N)","Quantas peças formam o lote que será julgado. No sistema, é o número informado em cada inspeção."],
     ["Nível de inspeção","Define o quanto a amostra cresce com o lote. Há três níveis gerais (I, II e III) e quatro especiais (S1 a S4). O II é o padrão, e é o que o sistema usa na inspeção real. O III pede amostra maior, e o I, menor."],
@@ -2935,6 +2950,13 @@ function pgCadastros(){
 async function delProduto(id){const p=prod(id);if(!p)return;const ni=S.inspecoes.filter(x=>x.productId===id).length;
   if(!await pergunta(`Excluir o produto ${p.id} · ${p.nome}?`+(ni?`\n\nAs ${ni} inspeção(ões) já registradas deste produto continuam guardadas no histórico.`:"")+"\n\nA FTP e as pré-definições deste produto serão apagadas."))return;
   await remove("produtos",id);if(draft?.productId===id)draft=null;toast("Produto excluído.");cadTab="produtos";go("cadastros")}
+// Quadro do funil no cadastro e na teoria: NQA e plano normal de cada etapa para um lote de exemplo
+function funilHtml(p,N=500){
+  const fl=nqaFinal(p);
+  const passo=k=>{const j=nqaDoPonto(fl,k),pl=j==null?null:samplingPlan(N,"II",j,"N");
+    return `<li><small>${POINTS[k].nome}</small><b>NQA ${j==null?"—":NQA[j]}</b><span>${!pl?"a definir":`${pl.full?"100% do lote":"amostra de "+pl.n}, ${pl.ac===0?"não aceita defeito":"aceita até "+pl.ac}`}</span></li>`};
+  return `<div class="funil"><ol>${["MOLD","EST","FL"].map(passo).join("")}</ol><p class="hint">Funil de NQA: cada etapa para trás sobe ${NQA_FUNIL.EST} degraus na série da norma (10 vezes mais liberal), até o limite de ${NQA[NQA_TETO]}%. Os planos acima são os da inspeção normal para um lote de ${N} peças e mudam com o tamanho do lote; em lotes pequenos, mais de uma etapa pode ficar em 100%. O funil é uma regra definida para este sistema e não faz parte da NBR 5426.${fl!=null&&fl+NQA_FUNIL.MOLD>NQA_TETO?` <b>Com este NQA de final de linha, o funil encosta no limite de ${NQA[NQA_TETO]}% e as etapas anteriores ficam muito liberais: confirme com a Qualidade.</b>`:""}</p></div>`;
+}
 function pgProduto(){
   const isNew=route.id==="novo",orig=isNew?null:prod(route.id);if((!isNew&&!orig)||(isNew&&!isGestor())){go("cadastros");return}
   const ed=isGestor();
@@ -2949,10 +2971,11 @@ function pgProduto(){
     <label class="f">Código do cliente<input id="pd_codCliente" value="${esc(P.codCliente||"")}"></label>
     <label class="f">Máquina padrão<select id="pd_maquina"><option value="">—</option>${machineOptions(P.maquina)}</select></label>
     <div style="align-self:end"><button class="lnk" id="pd_newm" type="button">+ Adicionar outra máquina</button></div></div></div>`;
-  h+=`<div class="card"><p class="sec-title">2 · Pré-definições de amostragem (NBR 5426)</p><p class="muted small" style="margin-bottom:10px">Preenchem a nova inspeção automaticamente e podem ser alteradas em cada lote. O NQA deve ser confirmado pela Qualidade da JSP ou pelo contrato com o cliente (NBR 5426, 4.2).</p>
+  h+=`<div class="card"><p class="sec-title">2 · Pré-definições de amostragem (NBR 5426)</p><p class="muted small" style="margin-bottom:10px">Preenchem a nova inspeção automaticamente. Informe o NQA <b>só do Final de linha</b>, confirmado pela Qualidade da JSP ou pelo contrato com o cliente (NBR 5426, 4.2). O da Estufa e o da Moldagem saem do funil.</p>
+    ${funilHtml(P)}
     <div class="presets">${Object.entries(POINTS).map(([k,pt])=>{const ps=presetOf(P,k),pl=ps.N&&ps.nqa!=null?samplingPlan(ps.N,ps.nivel,ps.nqa,"N"):null;
-      return `<div class="preset"><b>${pt.nome}</b><span class="small muted">${pt.op}</span><div class="grid g3" style="margin-top:6px"><label class="f">Tamanho do lote (N)<input type="number" min="1" data-pp="${k}" data-f="N" value="${ps.N??""}" placeholder="A definir"></label><label class="f">Nível<div class="fixval" style="font-size:15px;padding:7px 10px">II (fixo)</div></label><label class="f">NQA (%)<select data-pp="${k}" data-f="nqa"><option value="">A definir</option>${NQA_P.map((v,i)=>`<option value="${i}" ${ps.nqa===i?"selected":""}>${v}</option>`).join("")}</select></label></div>
-        <div class="small" style="margin-top:6px">${ps.proposta?'<span class="pill warn">NQA proposto pelo grupo · validar</span> ':""}${pl?`Plano normal: letra ${pl.letter} · <b>tamanho da amostra n = ${pl.n}</b> · Ac ${pl.ac} / Re ${pl.re}`:'<span class="muted">Informe lote e NQA para ver o plano.</span>'}</div></div>`}).join("")}</div></div>`;
+      return `<div class="preset"><b>${pt.nome}</b><span class="small muted">${pt.op}</span><div class="grid g3" style="margin-top:6px"><label class="f">Tamanho do lote (N)<input type="number" min="1" data-pp="${k}" data-f="N" value="${ps.N??""}" placeholder="A definir"></label><label class="f">Nível<div class="fixval" style="font-size:15px;padding:7px 10px">II (fixo)</div></label>${k==="FL"?`<label class="f">NQA (%)<select data-pp="${k}" data-f="nqa"><option value="">A definir</option>${NQA_P.map((v,i)=>`<option value="${i}" ${ps.nqa===i?"selected":""}>${v}</option>`).join("")}</select></label>`:`<label class="f">NQA (%)<div class="fixval" style="font-size:15px;padding:7px 10px" data-nqaauto="${k}">${ps.nqa==null?"—":NQA[ps.nqa]}</div></label>`}</div>
+        <div class="small" style="margin-top:6px">${k!=="FL"?'<span class="pill brand">automático pelo funil</span> ':ps.proposta?'<span class="pill warn">NQA proposto pelo grupo · validar</span> ':""}${pl?`Plano normal: letra ${pl.letter} · <b>tamanho da amostra n = ${pl.n}</b>${pl.full?" (lote inteiro, 100%)":""} · Ac ${pl.ac} / Re ${pl.re}`:'<span class="muted">Informe o lote e o NQA do final de linha para ver o plano.</span>'}</div></div>`}).join("")}</div></div>`;
   const groups=[...FTP_GROUPS.filter(g=>P.ftp.params.some(q=>q.grupo===g)),...[...new Set(P.ftp.params.map(q=>q.grupo))].filter(g=>!FTP_GROUPS.includes(g))];
   h+=`<div class="card"><p class="sec-title">3 · Parâmetros de processo (FTP)</p><p class="muted small" style="margin-bottom:10px">Preencha conforme a Ficha Técnica de Processo vigente. A lista é um modelo sugerido pelo grupo: ajuste nomes e unidades, remova o que não se aplica e inclua parâmetros que faltarem. A faixa de peso úmido e de peso seco aparece para o inspetor na hora de registrar a falha.</p>
     <div class="grid g3" style="margin-bottom:12px"><label class="f">FTP nº / revisão<input id="ftp_rev" value="${esc(P.ftp.rev||"")}" placeholder="Ex.: FTP 1500130050 rev. 03"></label><label class="f">Data da revisão<input type="date" id="ftp_data" value="${esc(P.ftp.data||"")}"></label></div>
@@ -3365,6 +3388,7 @@ const MANUAL=[
  img:{id:"op_peso",perfil:"i",rota:"oppeso/seco",prep:"opPeso",alvo:"#psFormCard",cap:"Registro de um subgrupo de peso seco."},
  passos:[
   "Toque em <b>Registrar pesagem</b>.",
+  "No alto da tela, confira o <b>Produto</b> e troque se for outro. O aparelho lembra a última escolha.",
   "Escolha <b>Peso seco</b> ou <b>Peso úmido</b> nas abas do topo {1}.",
   "Confira a <b>Data e hora</b> {2}; ela vem com o momento atual.",
   "Digite o <b>Lote</b>, confira o <b>Turno</b> e o <b>Responsável</b> {3}.",
@@ -3434,7 +3458,7 @@ const MANUAL=[
  ],
  campos:[
   {m:".ceptip",n:"Ponto (subgrupo)",d:"Média ou amplitude de um subgrupo de 5 peças. Verde no balão: dentro dos limites. Vermelho: sinal."},
-  {m:"text=LSC 1,232",n:"LSC, LC e LIC",d:"Carta X̄: LSC = X̄̄ + A₂·R̄ e LIC = X̄̄ − A₂·R̄. Carta R: LSC = D₄·R̄ e LIC = D₃·R̄. Constantes de n = 5: A₂ = 0,577, D₃ = 0, D₄ = 2,114."},
+  {m:"text=LSC 1,",n:"LSC, LC e LIC",d:"Carta X̄: LSC = X̄̄ + A₂·R̄ e LIC = X̄̄ − A₂·R̄. Carta R: LSC = D₄·R̄ e LIC = D₃·R̄. Constantes de n = 5: A₂ = 0,577, D₃ = 0, D₄ = 2,114."},
   {m:"text=LSE · especificação máx. 1,392",n:"LSE e LIE",d:"Mínimo e máximo de peso da FTP. Dizem se a peça atende à JSP."},
   {n:"Limites provisórios e estabelecidos",d:"Com 10 a 19 subgrupos completos, os limites são provisórios. Com 20, ficam estabelecidos e fixos; não mudam a cada registro."},
   {n:"Situação",d:"Em formação, Sob controle ou Instável (há sinais nos últimos 10 subgrupos)."}
@@ -3609,6 +3633,7 @@ const MANUAL=[
  acesso:"Menu lateral › Pesagem, ou o link “Subgrupos, limites e sinais” da carta no Painel.",
  img:{id:"pesagem",perfil:"g",rota:"pesagem/seco",cap:"Pesagem · subgrupos e limites."},
  passos:[
+  "No alto da tela, escolha o <b>Produto</b>. Cada produto tem a sua própria carta.",
   "Escolha <b>Peso seco</b> ou <b>Peso úmido</b> {1}.",
   "Leia a faixa de situação e os indicadores {2}: medições, subgrupos, X̄̄, R̄, maior e menor valor, situação e especificação da FTP.",
   "Em <b>Linhas de controle</b> {3}, confira LSC, LC e LIC das duas cartas e a conta feita.",
@@ -3627,7 +3652,7 @@ const MANUAL=[
  resultado:"Os limites refletem o processo atual, e cada ajuste fica registrado com motivo e usuário.",
  cuidados:[
   {t:"warn",x:"Só tire um subgrupo da base quando a causa especial foi identificada. Tirar pontos só porque estão fora deixa os limites apertados demais e esconde a variação real."},
-  {t:"info",x:"Protótipo: a pesagem está configurada só para a Caixa de ferramentas Toyota (1500130050 · 64993-BZ100)."}
+  {t:"info",x:"Cada produto tem a sua carta. Escolha o <b>Produto</b> no alto da Pesagem ou no quadro da carta, no Painel, antes de registrar ou de ler o gráfico. A especificação vem da FTP do produto escolhido."}
  ]},
 
 {id:"biblioteca",mod:"analise",r:"ga",t:"Usar e manter a Biblioteca causa/efeito",
@@ -3665,21 +3690,21 @@ const MANUAL=[
 
 /* ---------------- CADASTROS E REFERÊNCIA ---------------- */
 {id:"produtos",mod:"cad",r:"ga",t:"Cadastrar e editar produtos",
- d:"Identificação, NQA por ponto e parâmetros da FTP.",
- oque:"O cadastro do produto guarda a identificação, o NQA de cada ponto de inspeção e os parâmetros da Ficha Técnica de Processo (FTP), inclusive as faixas de peso úmido e seco.",
+ d:"Identificação, NQA do final de linha (funil) e parâmetros da FTP.",
+ oque:"O cadastro do produto guarda a identificação, o NQA do final de linha (o das outras etapas sai do funil) e os parâmetros da Ficha Técnica de Processo (FTP), inclusive as faixas de peso úmido e seco.",
  serve:"O NQA cadastrado é o que define o plano de amostragem na inspeção, e as faixas de peso viram as linhas LSE e LIE da carta X̄. Sem produto cadastrado, ninguém consegue inspecioná-lo.",
  acesso:"Menu lateral › Cadastros › aba Produtos › + Adicionar produto, ou Editar no produto.",
  img:{id:"produto",perfil:"g",rota:"produto",prep:"produto",cap:"Cadastro de produto."},
  passos:[
   "Clique em <b>+ Adicionar produto</b> ou em <b>Editar</b> no produto.",
   "Em <b>1 · Identificação</b> {1}: código JSP e descrição (obrigatórios), cliente, código do cliente e máquina padrão. <b>+ Adicionar outra máquina</b> cadastra uma máquina sem sair da tela.",
-  "Em <b>2 · Pré-definições de amostragem</b> {2}, para Moldagem, Estufa e Final de linha, escolha o <b>NQA (%)</b> e, se quiser, o tamanho de lote padrão. O nível é sempre II.",
+  "Em <b>2 · Pré-definições de amostragem</b> {2}, escolha o <b>NQA (%) do Final de linha</b>. O da Estufa e o da Moldagem são preenchidos pelo funil: 5 degraus da série da norma por etapa (10 vezes mais liberal), até 10%. Se quiser, informe o tamanho de lote padrão de cada ponto. O nível é sempre II.",
   "Em <b>3 · Parâmetros de processo (FTP)</b> {3}, informe nº e revisão da FTP e, para cada parâmetro, nominal, mínimo e máximo. Ajuste nomes e unidades, remova o que não se aplica com ✕ e inclua o que faltar com <b>+ Incluir parâmetro</b>.",
   "Clique em <b>Salvar produto</b> (ou Adicionar produto) {4} na barra de baixo."
  ],
  campos:[
   {m:"#pd_id",n:"1 · Identificação",d:"O código JSP não pode repetir outro produto."},
-  {m:"text=2 · Pré-definições de amostragem (NBR 5426)@.card",n:"2 · Pré-definições de amostragem",d:"NQA e lote padrão por ponto. “NQA proposto pelo grupo · validar” indica valor ainda não confirmado pela JSP."},
+  {m:"text=2 · Pré-definições de amostragem (NBR 5426)@.card",n:"2 · Pré-definições de amostragem",d:"NQA do final de linha, NQA automático das outras etapas e lote padrão por ponto. “NQA proposto pelo grupo · validar” indica valor ainda não confirmado pela JSP."},
   {m:"#ftp_rev",n:"3 · Parâmetros (FTP)",d:"Copiar da FTP vigente. Peso úmido e seco aparecem para o inspetor e na carta X̄-R."},
   {m:"#pdS",n:"Salvar produto",d:"Grava para todos. Sair sem salvar perde as alterações."},
   {n:"Excluir produto",d:"No alto. As inspeções já feitas com o produto continuam guardadas."}
@@ -3916,7 +3941,7 @@ const MANUAL=[
   ["Registrei uma inspeção errada.","A inspeção registrada não é editável. Avise o Administrador, que exclui com o motivo, e registre de novo.","ig"],
   ["Registrei uma inspeção errada. Como corrijo?","Abra o lote e use Excluir, com o motivo. Depois peça o registro correto. Se excluiu por engano, restaure em Dados e configuração.","a"],
   ["O produto ou a máquina não aparece na lista.","O cadastro é feito por Gestor ou Administrador, em Cadastros. Depois de salvo, aparece em todos os aparelhos.","iga"],
-  ["Aparece “Produto sem NQA cadastrado”.","Falta definir o NQA daquele ponto no cadastro do produto (Cadastros › Produtos › Pré-definições).","iga"],
+  ["Aparece “Produto sem NQA cadastrado”.","Falta definir o NQA do final de linha no cadastro do produto (Cadastros › Produtos › Pré-definições); os outros pontos saem dele.","iga"],
   ["Por que aceitar um lote que a amostragem rejeitou?","Quando o defeito não afeta função, segurança ou desempenho, é só estético ou fica escondido após a montagem. A decisão pede o motivo e fica registrada.","ga"],
   ["Um ponto da carta ficou vermelho. O lote está reprovado?","Não. É sinal de causa especial no processo. A conformidade do peso é dada pela especificação da FTP (LSE e LIE).","iga"],
   ["Como libero o acesso de um colega?","Ele cria a conta na tela de entrada e confirma o e-mail. O Administrador aceita o pedido em Cadastros › Usuários.","iga"],
@@ -4132,7 +4157,7 @@ async function loadDemo(){
 
 /* =========================================================================
    PESAGEM · Controle Estatístico de Processo (carta X̄-R)
-   Protótipo: só a Caixa de ferramentas Toyota (1500130050). Peso seco (final de linha) e peso úmido
+   Uma carta por produto (a demonstração gera dados só da Caixa Toyota, 1500130050). Peso seco (final de linha) e peso úmido
    (moldagem) são características separadas: registros, subgrupos, limites e gráficos próprios.
    Cada registro é um subgrupo racional de n = 5 peças pesadas no mesmo horário (folha "Liberação de
    produto acabado" da JSP: Peça 1 a Peça 5). Teoria: Montgomery / material da disciplina.
@@ -4145,7 +4170,12 @@ const CEP_K={2:{A2:1.880,D3:0,D4:3.267,d2:1.128},3:{A2:1.023,D3:0,D4:2.574,d2:1.
 // Usar as regras 2 e 3 na carta R é escolha do sistema.
 const CEP_REGRAS={1:"Ponto fora dos limites de controle",2:"9 pontos seguidos do mesmo lado da linha central",3:"6 pontos seguidos subindo ou descendo",5:"2 de 3 pontos seguidos na zona A (além de 2σ), do mesmo lado",6:"4 de 5 pontos seguidos na zona B ou A (além de 1σ), do mesmo lado"};
 const kgFmt=(v,d=3)=>v==null||!isFinite(v)?"—":v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
-const pesoSpec=tipo=>{const q=ftpParam(prod(PESO_PROD),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
+// produto escolhido para a carta X̄-R (fica guardado neste aparelho)
+const pesoProd=()=>prod(S.meta.pesoProd)?S.meta.pesoProd:prod(PESO_PROD)?PESO_PROD:S.produtos[0]?.id||PESO_PROD;
+// a Caixa Toyota mantém o identificador antigo da base; os outros produtos têm a sua
+const pesoBaseId=(tipo,pid)=>pid===PESO_PROD?"base_"+tipo:"base_"+tipo+"_"+pid;
+const pesoSel=(pid,travado)=>`<label class="f pssel">Produto<select data-pesoprod ${travado?'disabled title="Segue o filtro de produto do Painel"':""}>${[...S.produtos].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")).map(x=>`<option value="${esc(x.id)}" ${x.id===pid?"selected":""}>${esc(x.nome)} · ${esc(x.id)}</option>`).join("")}</select></label>`;
+const pesoSpec=(tipo,pid=pesoProd())=>{const q=ftpParam(prod(pid),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
 const pesoValido=(v,sp)=>v!=null&&isFinite(v)&&v>0&&(sp.min==null||v>=sp.min*.5)&&(sp.max==null||v<=sp.max*1.5)&&v<20;
 const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
 // Motor da carta X̄-R, sem acesso aos dados salvos: usado pela Pesagem e por Teoria e Simulações.
@@ -4176,16 +4206,16 @@ function cepCalc(comp,K,op={}){
   return {elig,fase,L,sinais,instavel,recentes};
 }
 // Subgrupos em ordem cronológica, X̄ e R de cada um, fase dos limites e sinais de causa especial
-function cepDados(tipo){
-  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo);
-  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===PESO_PROD).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
+function cepDados(tipo,pid=pesoProd()){
+  const n=PESO_N,K=CEP_K[n],sp=pesoSpec(tipo,pid);
+  const regs=S.pesagens.filter(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===pid).sort((a,b)=>a.em<b.em?-1:a.em>b.em?1:(a.createdAt||0)-(b.createdAt||0));
   const sgs=regs.map((r,i)=>{const vals=(r.valores||[]).map(Number);const ok=vals.filter(v=>pesoValido(v,sp));
     const comp=(r.valores||[]).length===n&&ok.length===n;
     return {r,seq:i+1,vals,comp,inval:(r.valores||[]).length-ok.length,xb:comp?media(ok):null,R:comp?Math.max(...ok)-Math.min(...ok):null}});
-  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id==="base_"+tipo&&r.kind==="base");
+  const comp=sgs.filter(s=>s.comp),base=S.pesagens.find(r=>r.id===pesoBaseId(tipo,pid)&&r.kind==="base");
   const {elig,fase,L,sinais,instavel,recentes}=cepCalc(comp,K,{inicioEm:base?.inicioEm});
   const todosV=sgs.flatMap(s=>s.vals.filter(v=>pesoValido(v,sp)));
-  return {tipo,n,K,sp,sgs,comp,base,elig,fase,L,sinais,instavel,recentes,
+  return {tipo,pid,n,K,sp,sgs,comp,base,elig,fase,L,sinais,instavel,recentes,
     kpi:{med:todosV.length,sg:comp.length,inc:sgs.length-comp.length,xbb:comp.length?media(comp.map(s=>s.xb)):null,rb:comp.length?media(comp.map(s=>s.R)):null,max:todosV.length?Math.max(...todosV):null,min:todosV.length?Math.min(...todosV):null}};
 }
 // Gráfico de controle em SVG (desenhado com os dados registrados; sem biblioteca externa)
@@ -4227,7 +4257,7 @@ function cepCartasHtml(D){const T=PESO_T[D.tipo],L=D.L;
   const vis=D.comp.slice(psVer?-psVer:0),tip=(s,v,c)=>`SG-${s.seq} · ${new Date(s.r.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${s.r.lote?" · lote "+s.r.lote:""} · ${c} = ${kgFmt(v,4)} kg${(c==="X̄"?s.sx:s.sr).length?" · sinal: regra "+(c==="X̄"?s.sx:s.sr).join(", "):""}${s.r.foraBase?" · fora da base":""}${s.r.demo?" · DEMO":""}`;
   const tt=(s,v,c)=>{const rg=c==="X̄"?s.sx:s.sr;return{sg:s.seq,c,v:kgFmt(v,4)+" kg",q:new Date(s.r.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(s.r.lote?" · lote "+s.r.lote:"")+(s.r.demo?" · DEMO":""),st:rg.length?"Sinal de causa especial · regra "+rg.join(", "):s.r.foraBase?"Fora da base dos limites":"Dentro dos limites de controle"}};
   const ptsX=vis.map(s=>({y:s.xb,lab:s.seq,sinal:s.sx.length>0,fora:!!s.r.foraBase,tip:tip(s,s.xb,"X̄"),tt:tt(s,s.xb,"X̄")})),ptsR=vis.map(s=>({y:s.R,lab:s.seq,sinal:s.sr.length>0,fora:!!s.r.foraBase,tip:tip(s,s.R,"R"),tt:tt(s,s.R,"R")}));
-  return `<div class="card pscharts" id="cepCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Pesagem · carta X̄-R</h2><div class="pstabs sm" role="tablist">${Object.entries(PESO_T).map(([k,t])=>`<button role="tab" class="pstab ${k===D.tipo?"on":""}" aria-selected="${k===D.tipo}" data-pfp="${k}"><b>${t.nome}</b><small>${t.ponto}</small></button>`).join("")}</div>${D.comp.length>25?`<label class="row small" style="gap:6px">Mostrar <select id="psVer" style="width:auto;margin:0"><option value="25" ${psVer===25?"selected":""}>últimos 25</option><option value="40" ${psVer===40?"selected":""}>últimos 40</option><option value="0" ${!psVer?"selected":""}>todos (${D.comp.length})</option></select></label>`:""}</div>
+  return `<div class="card pscharts" id="cepCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Pesagem · carta X̄-R</h2>${pesoSel(D.pid,!!pf.prod)}<div class="pstabs sm" role="tablist">${Object.entries(PESO_T).map(([k,t])=>`<button role="tab" class="pstab ${k===D.tipo?"on":""}" aria-selected="${k===D.tipo}" data-pfp="${k}"><b>${t.nome}</b><small>${t.ponto}</small></button>`).join("")}</div>${D.comp.length>25?`<label class="row small" style="gap:6px">Mostrar <select id="psVer" style="width:auto;margin:0"><option value="25" ${psVer===25?"selected":""}>últimos 25</option><option value="40" ${psVer===40?"selected":""}>últimos 40</option><option value="0" ${!psVer?"selected":""}>todos (${D.comp.length})</option></select></label>`:""}</div>
     ${(()=>{const L=D.L;return `<div class="cepsum"><span class="pill ${!L?"":D.instavel?"nc":"ok"}">${!L?"Em formação":D.instavel?"Sinais de causa especial":"Sob controle"}</span><span>${D.comp.length} subgrupos (n = ${D.n})</span><span>X̄̄ ${kgFmt(D.kpi.xbb)} kg</span><span>R̄ ${kgFmt(D.kpi.rb)} kg</span><span>${D.fase==="estab"?"limites estabelecidos":D.fase==="prov"?"limites provisórios":"sem limites ainda"}</span><span>FTP ${kgFmt(D.sp.min)} a ${kgFmt(D.sp.max)} kg</span></div>`})()}
     <div class="cepleg"><span><i class="lg lim${D.fase==="prov"?" prov":""}"></i>LSC / LIC · limites de controle${D.fase==="prov"?" (provisórios)":""}</span><span><i class="lg lc"></i>LC · linha central</span>${D.sp.min!=null||D.sp.max!=null?`<span><i class="lg spec"></i>LSE / LIE · especificação da FTP (fixa, só na carta X̄)</span>`:""}<span><i class="lg pt"></i>subgrupo</span><span><i class="lg sinal"></i>sinal de causa especial</span>${D.comp.some(s=>s.r.foraBase)?`<span><i class="lg fora"></i>fora da base dos limites</span>`:""}</div>
     <h3 class="cepth">Gráfico 1 · Controle das médias (X̄) · kg</h3>${cepSvg({pts:ptsX,L,lsc:L?.lsc,lc:L?.lc,lic:L?.lic,spec:D.sp,prov:D.fase==="prov",carta:"X̄",fmt:v=>kgFmt(v),aria:"Carta das médias do "+T.nome})}
@@ -4418,13 +4448,14 @@ function psNovoForm(tipo){const d=new Date(),l=new Date(d.getTime()-d.getTimezon
 function pgPesagem(){pesagemPage(false)}
 function pgOpPeso(){pesagemPage(true)}
 function pesagemPage(op){
-  const tipo=route.id==="umido"?"umido":"seco",T=PESO_T[tipo],D=cepDados(tipo),p=prod(PESO_PROD),ed=!op&&isGestor(),L=D.L,K=D.K;
-  if(!psForm||psForm.tipo!==tipo){psForm=psNovoForm(tipo);psEdit=null}
+  const tipo=route.id==="umido"?"umido":"seco",T=PESO_T[tipo],pid=pesoProd(),D=cepDados(tipo,pid),p=prod(pid),ed=!op&&isGestor(),L=D.L,K=D.K;
+  if(!psForm||psForm.tipo!==tipo||psForm.pid!==pid){psForm={...psNovoForm(tipo),pid};psEdit=null}
   const f=psForm,sp=D.sp;
   head(op?"Tela do operador":"Operação",op?"Pesagem":"Pesagem · subgrupos e limites",op?opTop():"");
   const demo=D.sgs.some(s=>s.r.demo);
   let h=`<div class="${op?"opwrap":""}">`;
-  if(!op)h+=`<div class="banner info"><span>Os gráficos X̄-R ficam no <a href="#painel">Painel</a>. Aqui ficam os subgrupos, os limites e os sinais. As pesagens são registradas pelo operador. <b>Protótipo:</b> só a <b>Caixa de ferramentas Toyota</b> (${esc(PESO_PROD)} · ${esc(p?.codCliente||"64993-BZ100")}). Não há escolha nem cadastro de produto nesta etapa.${demo?" Os subgrupos marcados como <b>DEMO</b> são fictícios, gerados para demonstração.":""}</span></div>`;
+  if(!op)h+=`<div class="banner info"><span>Os gráficos X̄-R ficam no <a href="#painel">Painel</a>. Aqui ficam os subgrupos, os limites e os sinais. As pesagens são registradas pelo operador. Cada produto tem os seus próprios subgrupos, limites e sinais.${demo?" Os subgrupos marcados como <b>DEMO</b> são fictícios, gerados para demonstração.":""}</span></div>`;
+  h+=`<div class="card pssel-card">${pesoSel(pid)}</div>`;
   h+=`<div class="pstabs" role="tablist">${Object.entries(PESO_T).map(([k,t])=>`<button role="tab" class="pstab ${k===tipo?"on":""}" aria-selected="${k===tipo}" data-pst="${k}"><b>${t.nome}</b><small>${t.ponto}</small></button>`).join("")}</div>`;
   // situação
   const st=!L?{c:"info",t:"Gráfico em formação",x:`${D.elig.length} de ${CEP_KMIN} subgrupos completos para calcular limites provisórios (${CEP_KBASE} para estabelecer os limites).`}
@@ -4455,6 +4486,7 @@ function pesagemPage(op){
   const vals=f.v.map(numIn),fil=vals.filter(v=>v!=null).length,inval=vals.map((v,i)=>f.v[i].trim()!==""&&!pesoValido(v,sp)),okv=vals.filter((v,i)=>v!=null&&!inval[i]);
   const prev=okv.length===PESO_N?{xb:media(okv),R:Math.max(...okv)-Math.min(...okv)}:null;
   let fh=`<div class="card" id="psFormCard"><h2>${psEdit?"Completar subgrupo SG-"+(D.sgs.find(s=>s.r.id===psEdit)?.seq||""):"Registrar subgrupo"} · ${T.nome}</h2>
+    <p class="psdequem">Produto: <b>${esc(p?.nome||pid)}</b></p>
     <p class="small muted" style="margin-bottom:10px">Pese ${PESO_N} peças seguidas no mesmo horário e digite os pesos em kg (ex.: 1,215). ${T.ponto}.</p>
     <div class="grid g4"><label class="f">Data e hora<input type="datetime-local" id="psEm" value="${esc(f.em)}"></label><label class="f">Lote<input id="psLote" value="${esc(f.lote)}" placeholder="Ex.: 125" autocomplete="off"></label>
     <label class="f">Turno<select id="psTurno">${["1º","2º","3º","ADM"].map(t=>`<option ${t===f.turno?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Responsável<input id="psPor" value="${esc(f.por)}" placeholder="Seu nome" autocomplete="off"></label></div>
@@ -4491,18 +4523,19 @@ function pesagemPage(op){
   const salvar=async inc=>{
     const vv=f.v.map(numIn).filter(v=>v!=null);if(!vv.length||vv.some(v=>!pesoValido(v,sp)))return;
     const em=new Date(f.em).toISOString();
-    const dup=S.pesagens.find(r=>r.kind==="sg"&&r.tipo===tipo&&r.id!==psEdit&&Math.abs(new Date(r.em)-new Date(em))<30*6e4&&(r.valores||[]).length===vv.length&&(r.valores||[]).every((x,i)=>Math.abs(x-vv[i])<1e-9));
+    const dup=S.pesagens.find(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===pid&&r.id!==psEdit&&Math.abs(new Date(r.em)-new Date(em))<30*6e4&&(r.valores||[]).length===vv.length&&(r.valores||[]).every((x,i)=>Math.abs(x-vv[i])<1e-9));
     if(dup){toast("Este subgrupo já foi registrado (mesmos pesos no mesmo horário).");return}
     const old=psEdit?S.pesagens.find(r=>r.id===psEdit):null;
-    const rec={...(old||{id:uid(),createdAt:Date.now(),kind:"sg",tipo,productId:PESO_PROD,n:PESO_N,demo:false}),em,lote:f.lote.trim(),turno:f.turno,por:f.por.trim()||colab?.nome||user?.email||"",valores:vv,incompleto:!!inc};
-    await persist("pesagens",rec);psForm=psNovoForm(tipo);psEdit=null;
-    const D2=cepDados(tipo),s2=D2.sgs.find(s=>s.r.id===rec.id);
+    const rec={...(old||{id:uid(),createdAt:Date.now(),kind:"sg",tipo,productId:pid,n:PESO_N,demo:false}),em,lote:f.lote.trim(),turno:f.turno,por:f.por.trim()||colab?.nome||user?.email||"",valores:vv,incompleto:!!inc};
+    await persist("pesagens",rec);psForm={...psNovoForm(tipo),pid};psEdit=null;
+    const D2=cepDados(tipo,pid),s2=D2.sgs.find(s=>s.r.id===rec.id);
     toast(inc?`Subgrupo guardado incompleto (${vv.length} de ${PESO_N}). Ele não entra nos cálculos até ser completado.`:s2&&(s2.sx?.length||s2.sr?.length)?`SG-${s2.seq} registrado: sinal de causa especial (regra ${[...(s2.sx||[]),...(s2.sr||[])].join(", ")}).`:`SG-${s2?.seq||""} registrado. X̄ = ${kgFmt(s2?.xb,4)} kg · R = ${kgFmt(s2?.R,4)} kg.`);
     re()};
   $("#psSave").onclick=()=>salvar(false);if($("#psInc"))$("#psInc").onclick=()=>salvar(true);
-  if($("#psCancel"))$("#psCancel").onclick=()=>{psForm=psNovoForm(tipo);psEdit=null;re()};}
+  if($("#psCancel"))$("#psCancel").onclick=()=>{psForm={...psNovoForm(tipo),pid};psEdit=null;re()};}
+  $$("select[data-pesoprod]").forEach(el=>el.onchange=async()=>{await setMeta("pesoProd",el.value);psForm=null;psEdit=null;re()});
   $$("[data-psfix]").forEach(b=>b.onclick=()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psfix);if(!r)return;const l=new Date(new Date(r.em).getTime()-new Date(r.em).getTimezoneOffset()*6e4).toISOString().slice(0,16);
-    psForm={tipo,em:l,lote:r.lote||"",turno:r.turno||opTurno(),por:r.por||"",v:Array.from({length:PESO_N},(_,i)=>r.valores?.[i]!=null?String(r.valores[i]).replace(".",","):"")};psEdit=r.id;re();$("#psFormCard")?.scrollIntoView({block:"start"})});
+    psForm={tipo,pid,em:l,lote:r.lote||"",turno:r.turno||opTurno(),por:r.por||"",v:Array.from({length:PESO_N},(_,i)=>r.valores?.[i]!=null?String(r.valores[i]).replace(".",","):"")};psEdit=r.id;re();$("#psFormCard")?.scrollIntoView({block:"start"})});
   $$("[data-psbase]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psbase);if(!r)return;
     if(r.foraBase){r.foraBase=null}else{const m=await pedeTexto("Tirar este subgrupo da base dos limites?\n\nUse quando uma causa especial foi identificada. Os limites são recalculados sem ele.",{rotulo:"Causa especial identificada",dica:"Ex.: troca de matéria-prima no 2º turno",botao:"Tirar da base"});if(m==null)return;r.foraBase={motivo:m.trim(),por:colab?.nome||user?.email||"",em:new Date().toISOString()}}
     await persist("pesagens",r);toast(r.foraBase?"Subgrupo tirado da base: os limites foram recalculados sem ele.":"Subgrupo devolvido à base.");re()});
@@ -4512,9 +4545,9 @@ function pesagemPage(op){
     const v=await pedeTexto(`A partir de qual subgrupo a nova base começa?\n\nUse quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.`,{rotulo:"Número do subgrupo (SG)",valor:String(ops[Math.max(0,ops.length-CEP_KBASE)].seq),numero:true,botao:"Continuar"});if(v==null)return;
     const s=D.sgs.find(x=>x.seq===+String(v).replace(/\D/g,""));if(!s){toast("Subgrupo não encontrado.");return}
     const m=await pedeTexto("Motivo da nova base",{rotulo:"Motivo",dica:"Ex.: manutenção do molde em 12/11",botao:"Definir nova base"});if(m==null)return;
-    await persist("pesagens",{id:"base_"+tipo,kind:"base",tipo,productId:PESO_PROD,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
+    await persist("pesagens",{id:pesoBaseId(tipo,pid),kind:"base",tipo,productId:pid,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
   if($("#psSinais"))$("#psSinais").onclick=()=>{tsec.xr="sinais"};
-  if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens","base_"+tipo,{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
+  if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens",pesoBaseId(tipo,pid),{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
 }
 
 // Demonstração da Pesagem: subgrupos fictícios do peso seco e do peso úmido da Caixa Toyota (só neste aparelho, marcados DEMO).
