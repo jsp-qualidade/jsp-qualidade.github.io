@@ -4097,6 +4097,7 @@ const pesoProd=()=>prod(S.meta.pesoProd)?S.meta.pesoProd:prod(PESO_PROD)?PESO_PR
 const pesoBaseId=(tipo,pid)=>pid===PESO_PROD?"base_"+tipo:"base_"+tipo+"_"+pid;
 const pesoSel=(pid,travado)=>`<label class="f pssel">Produto<select data-pesoprod ${travado?'disabled title="Segue o filtro de produto do Painel"':""}>${[...S.produtos].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")).map(x=>`<option value="${esc(x.id)}" ${x.id===pid?"selected":""}>${esc(x.nome)} · ${esc(x.id)}</option>`).join("")}</select></label>`;
 const pesoSpec=(tipo,pid=pesoProd())=>{const q=ftpParam(prod(pid),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
+const foraEsp=(v,sp)=>v!=null&&isFinite(v)&&((sp.min!=null&&v<sp.min)||(sp.max!=null&&v>sp.max));
 const pesoValido=(v,sp)=>v!=null&&isFinite(v)&&v>0&&(sp.min==null||v>=sp.min*.5)&&(sp.max==null||v<=sp.max*1.5)&&v<20;
 const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
 // Motor da carta X̄-R, sem acesso aos dados salvos: usado pela Pesagem e por Teoria e Simulações.
@@ -4409,16 +4410,16 @@ function pesagemPage(op){
     <p class="small muted" style="margin-bottom:10px">Pese ${PESO_N} peças seguidas no mesmo horário e digite os pesos em kg (ex.: 1,215). ${T.ponto}.</p>
     <div class="grid g4"><label class="f">Data e hora<input type="datetime-local" id="psEm" value="${esc(f.em)}"></label><label class="f">Lote<input id="psLote" value="${esc(f.lote)}" placeholder="Ex.: 125" autocomplete="off"></label>
     <label class="f">Turno<select id="psTurno">${["1º","2º","3º","ADM"].map(t=>`<option ${t===f.turno?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Responsável<input id="psPor" value="${esc(f.por)}" placeholder="Seu nome" autocomplete="off"></label></div>
-    <div class="psvals">${f.v.map((v,i)=>`<label class="f">Peça ${i+1}<input data-psv="${i}" inputmode="decimal" value="${esc(v)}" placeholder="0,000" class="${inval[i]?"bad":vals[i]!=null&&sp.min!=null&&(vals[i]<sp.min||vals[i]>sp.max)?"warnv":""}" autocomplete="off"></label>`).join("")}</div>
+    <div class="psvals">${f.v.map((v,i)=>`<label class="f">Peça ${i+1}<input data-psv="${i}" inputmode="decimal" value="${esc(v)}" placeholder="0,000" class="${inval[i]?"bad":foraEsp(vals[i],sp)?"warnv":""}" autocomplete="off"></label>`).join("")}</div>
     <div class="psprev"><span>X̄ = <b id="psPxb">${prev?kgFmt(prev.xb,4):"—"}</b> kg</span><span>R = <b id="psPr">${prev?kgFmt(prev.R,4):"—"}</b> kg</span><span class="small muted" id="psPn">${fil}/${PESO_N} pesos</span></div>
     ${inval.some(Boolean)?`<p class="small" style="color:var(--nc)">Valor inválido: confira a vírgula e a unidade (kg). Aceita de ${kgFmt(sp.min!=null?sp.min*.5:0)} a ${kgFmt(sp.max!=null?sp.max*1.5:20)} kg.</p>`:""}
-    ${okv.some(v=>sp.min!=null&&(v<sp.min||v>sp.max))?`<p class="small" style="color:var(--warn)">Há peso fora da especificação da FTP (${kgFmt(sp.min)} a ${kgFmt(sp.max)} kg). O subgrupo é registrado normalmente; a peça segue o fluxo de não conforme.</p>`:""}</div>`;
+    ${okv.some(v=>foraEsp(v,sp))?`<p class="small" style="color:var(--warn)">Há peso fora da especificação da FTP (${kgFmt(sp.min)} a ${kgFmt(sp.max)} kg). O subgrupo é registrado normalmente; a peça segue o fluxo de não conforme.</p>`:""}</div>`;
   h=op?h.replace("%%PSFORM%%",fh):h;
   // tabela de subgrupos
   const lista=D.sgs.slice().reverse(),mostra=lista.slice(0,op?8:30);
   h+=`<div class="card"><h2>Subgrupos registrados · ${T.nome}</h2>${lista.length?`<div class="tw"><table class="t pstab"><thead><tr><th>SG</th><th>Data e hora</th><th>Lote</th><th>Turno</th>${Array.from({length:PESO_N},(_,i)=>`<th>P${i+1}</th>`).join("")}<th>X̄</th><th>R</th><th>Responsável</th><th>Situação</th>${ed||op?"<th></th>":""}</tr></thead><tbody>${mostra.map(s=>{const r=s.r,sx=[...(s.sx||[]),...(s.sr||[]).map(x=>"R"+x)];
       return `<tr class="${sx.length?"sinalrow":""}"><td><b>SG-${s.seq}</b>${r.demo?' <span class="pill">DEMO</span>':""}</td><td class="small">${new Date(r.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(r.lote||"—")}</td><td>${esc(r.turno||"—")}</td>
-      ${Array.from({length:PESO_N},(_,i)=>{const v=s.vals[i];return `<td class="${v!=null&&!pesoValido(v,sp)?"bad":v!=null&&sp.min!=null&&(v<sp.min||v>sp.max)?"foraesp":""}">${v==null||isNaN(v)?"—":kgFmt(v)}</td>`}).join("")}
+      ${Array.from({length:PESO_N},(_,i)=>{const v=s.vals[i];return `<td class="${v!=null&&!pesoValido(v,sp)?"bad":foraEsp(v,sp)?"foraesp":""}">${v==null||isNaN(v)?"—":kgFmt(v)}</td>`}).join("")}
       <td><b>${s.comp?kgFmt(s.xb,4):"—"}</b></td><td>${s.comp?kgFmt(s.R,4):"—"}</td><td class="small">${esc(r.por||"—")}</td>
       <td class="small">${!s.comp?`<span class="pill warn">${s.inval?"valor inválido":"incompleto"}</span>`:sx.length?`<span class="pill nc">sinal ${sx.join(", ")}</span>`:L&&L.ids.has(r.id)?'<span class="pill">base dos limites</span>':'<span class="pill ok">ok</span>'}${r.foraBase?` <span class="pill">fora da base</span>`:""}</td>
       ${ed||op?`<td class="nowrap">${op&&!s.comp?`<button class="btn sm" data-psfix="${r.id}">Completar</button>`:""}${ed&&s.comp?`<button class="btn sm" data-psbase="${r.id}">${r.foraBase?"Devolver à base":"Tirar da base"}</button>`:""}${ed?`<button class="btn sm danger" data-psdel="${r.id}">Excluir</button>`:""}</td>`:""}</tr>`}).join("")}</tbody></table></div>${lista.length>mostra.length?`<p class="small muted" style="margin-top:6px">Mostrando os ${mostra.length} mais recentes de ${lista.length}.</p>`:""}`
@@ -4440,7 +4441,9 @@ function pesagemPage(op){
   $$("[data-psv]").forEach(i=>{i.oninput=e=>{e.target.value=e.target.value.replace(/[^\d.,]/g,"");f.v[+i.dataset.psv]=e.target.value;prevUpd()};i.onchange=()=>setTimeout(re,0);
     i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const nx=$(`[data-psv="${+i.dataset.psv+1}"]`);if(nx)nx.focus();else $("#psSave")?.click()}}});
   const salvar=async inc=>{
-    const vv=f.v.map(numIn).filter(v=>v!=null);if(!vv.length||vv.some(v=>!pesoValido(v,sp)))return;
+    if(salvar._ocupado)return;const vv=f.v.map(numIn).filter(v=>v!=null);if(!vv.length||vv.some(v=>!pesoValido(v,sp)))return;
+    if(!f.em||isNaN(new Date(f.em))||new Date(f.em).getTime()>Date.now()+5*6e4){toast("A data e hora não podem estar vazias nem no futuro.");return}
+    salvar._ocupado=true;try{
     const em=new Date(f.em).toISOString();
     const dup=S.pesagens.find(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===pid&&r.id!==psEdit&&Math.abs(new Date(r.em)-new Date(em))<30*6e4&&(r.valores||[]).length===vv.length&&(r.valores||[]).every((x,i)=>Math.abs(x-vv[i])<1e-9));
     if(dup){toast("Este subgrupo já foi registrado (mesmos pesos no mesmo horário).");return}
@@ -4449,7 +4452,7 @@ function pesagemPage(op){
     await persist("pesagens",rec);psForm={...psNovoForm(tipo),pid};psEdit=null;
     const D2=cepDados(tipo,pid),s2=D2.sgs.find(s=>s.r.id===rec.id);
     toast(inc?`Subgrupo guardado incompleto (${vv.length} de ${PESO_N}). Ele não entra nos cálculos até ser completado.`:s2&&(s2.sx?.length||s2.sr?.length)?`SG-${s2.seq} registrado: sinal de causa especial (regra ${[...(s2.sx||[]),...(s2.sr||[])].join(", ")}).`:`SG-${s2?.seq||""} registrado. X̄ = ${kgFmt(s2?.xb,4)} kg · R = ${kgFmt(s2?.R,4)} kg.`);
-    re()};
+    re()}finally{salvar._ocupado=false}};
   $("#psSave").onclick=()=>salvar(false);if($("#psInc"))$("#psInc").onclick=()=>salvar(true);
   if($("#psCancel"))$("#psCancel").onclick=()=>{psForm={...psNovoForm(tipo),pid};psEdit=null;re()};}
   $$("select[data-pesoprod]").forEach(el=>el.onchange=async()=>{await setMeta("pesoProd",el.value);psForm=null;psEdit=null;re()});
