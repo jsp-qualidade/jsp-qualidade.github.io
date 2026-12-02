@@ -2,7 +2,7 @@
 -- Cria três usuários de mentira (inspetor, gestor, administrador) e um lote, tenta as ações
 -- proibidas e as permitidas, e termina lançando uma exceção de propósito com o resultado:
 -- assim tudo é desfeito e nada fica gravado.
--- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO". Cobre os scripts 13 e 14 (rode os dois antes).
+-- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO". Cobre os scripts 13, 14 e 15 (rode os três antes).
 do $$
 declare
   ui uuid := gen_random_uuid(); ug uuid := gen_random_uuid(); ua uuid := gen_random_uuid();
@@ -66,9 +66,16 @@ begin
   r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | inspetor_restaura=bloqueado(ok)' else ' | inspetor_restaura=ERRO' end;
   begin update public.inspecoes set dados = '[]' where id='teste_a'; r := r || ' | dados_nao_objeto=ERRO';
   exception when others then r := r || ' | dados_nao_objeto=bloqueado(ok)'; end;
+
+  -- script 15: updatedAt no futuro é cortado, não trava o registro para quem grava depois (achado do teste de invasão de 02/12/2026)
+  insert into public.inspecoes(id, dados) values ('teste_f','{"id":"teste_f","updatedAt":200,"obs":"original"}');
+  update public.inspecoes set dados = '{"id":"teste_f","updatedAt":999999999999999,"obs":"envenenado"}' where id='teste_f';
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub',ug,'email','tg@teste.invalid','role','authenticated','aal','aal1')::text, true);
   set local role authenticated;
+  update public.inspecoes set dados = jsonb_build_object('id','teste_f','updatedAt',(extract(epoch from clock_timestamp())*1000)::bigint,'obs','corrigido pelo gestor') where id='teste_f';
+  select dados into v from public.inspecoes where id='teste_f';
+  r := r || ' | updatedAt_futuro_nao_trava=' || case when v->>'obs'='corrigido pelo gestor' then 'ok' else 'ERRO(continua "'||(v->>'obs')||'")' end;
   update public.inspecoes set excluido = false where id='teste_v';
   r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | gestor_restaura=ERRO' else ' | gestor_restaura=ok' end;
   update public.inspecoes set excluido = true where id='teste_a';
