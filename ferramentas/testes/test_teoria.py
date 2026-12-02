@@ -771,6 +771,19 @@ def t_operador_lote_repetido_e_lote_de_uma_peca(pg):
     igual(r, [True, 1], "lote de 1 peça")
 
 
+@teste
+def t_sanear_recusa_ids_perigosos(pg):
+    r = pg.evaluate("""()=>({
+      ruim:sanear('inspecoes',{id:'a"onmouseover="x'}),
+      ruimProd:sanear('inspecoes',{id:'ok1',productId:'<img>'}),
+      bom:sanear('inspecoes',{id:'ok-1',productId:'1500130050',ponto:'FL',result:'<b>',qtd:1}).result,
+      pecas:sanear('investigacoes',{id:'i1',pecas:'<x>'}).pecas})""")
+    igual(r["ruim"], False, "id com aspas")
+    igual(r["ruimProd"], False, "productId com <")
+    igual(r["bom"], "", "result fora de A/R/AR")
+    igual(r["pecas"], 0, "pecas numérico")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

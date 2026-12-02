@@ -1028,16 +1028,28 @@ async function ensureProducts(){
   for(const p of S.produtos){if(!p.preset){p.preset={};for(const k of ["MOLD","EST","FL"])p.preset[k]={N:null,nivel:p.nivel||"II",nqa:k==="FL"?p.nqa?.FL??(p.ref?0:null):null,proposta:k==="FL"&&!!p.ref&&p.nqa?.FL==null};await persist("produtos",p)}}
 }
 // Registros vindos do banco ou de backup entram em várias telas como HTML. Os campos que devem ser números ou códigos curtos são forçados a isso.
+// devolve false quando o registro tem identificador com aspas, < > ou &: ele não entra no aparelho
 function sanear(store,x){
-  if(!x||typeof x!=="object")return x;
+  if(!x||typeof x!=="object")return false;
+  const idRuim=v=>v!==undefined&&v!==null&&(typeof v!=="string"||/["'<>&`\\]/.test(v)||v.length>200);
+  if(typeof x.id!=="string"||!x.id||[x.id,x.productId,x.inspecaoId,x.ocId].some(idRuim))return false;
   const num=v=>{if(v===null||v===undefined||v==="")return v;const n=+v;return Number.isFinite(n)?n:0};
   const cod=(v,re)=>typeof v==="string"&&re.test(v)?v:"";
   if(store==="inspecoes"){
     for(const k of ["N","n","d","ac","re"])if(k in x)x[k]=num(x[k]);
     if("nivel"in x)x.nivel=cod(x.nivel,/^(S[1-4]|I{1,3})$/);
     for(const k of ["letra0","letra"])if(k in x)x[k]=cod(x[k],/^[A-Z]{1,2}$/);
+    if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
+    if("regime"in x)x.regime=cod(x.regime,/^[a-z]{1,12}$/);
+    if("result"in x)x.result=cod(x.result,/^(A|R|AR)$/);
+    if("nqa"in x)x.nqa=num(x.nqa);
     if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
     for(const o of [x.c100,x.c100?.antes])if(o&&typeof o==="object")for(const k of ["N","d","reprov","aprov","total","n"])if(k in o)o[k]=num(o[k]);
+  }
+  if(store==="investigacoes"){
+    if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
+    if("pecas"in x)x.pecas=num(x.pecas);
+    if(x.oc&&typeof x.oc==="object"&&"qtd"in x.oc)x.oc.qtd=num(x.oc.qtd);
   }
   return x;
 }
@@ -1062,7 +1074,7 @@ async function remove(store,id,info){
 async function setMeta(k,v){S.meta[k]=v;if(idb)await tx("meta","readwrite",st=>st.put({id:k,v}));else saveLS()}
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 function snapshot(){return {sistema:"JSP Inspeção por Amostragem",versao:2,exportadoEm:new Date().toISOString(),inspecoes:S.inspecoes.filter(x=>!x.demo),investigacoes:S.investigacoes.filter(x=>!x.demo),produtos:S.produtos,maquinas:S.maquinas,causas:S.causas,falhas:S.falhas,pesagens:S.pesagens.filter(x=>!x.demo)}}
-async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){sanear(st,r);await putLocal(st,r);await enviarOuGuardar(st,r);n++}}}updateDbStatus();return n}
+async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){if(sanear(st,r)===false)continue;await putLocal(st,r);await enviarOuGuardar(st,r);n++}}}updateDbStatus();return n}
 // ---- nuvem ----
 function cfg(){return {url:(S.meta.cloudUrl||CLOUD_CFG.url||"").trim(),key:(S.meta.cloudKey||CLOUD_CFG.key||"").trim()}}
 const cloudConfigured=()=>{const c=cfg();return !!(c.url&&c.key)};
@@ -1079,13 +1091,13 @@ async function enviarLinha(store,id,del,obj,recria){
   if(!del){
     const {data:srv,error:e0}=await sb.from(store).select("excluido,dados").eq("id",id).maybeSingle();if(e0)throw e0;
     if(srv&&((srv.excluido&&!recria)||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
-      if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id){sanear(store,srv.dados);await putLocal(store,srv.dados)}
+      if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id&&sanear(store,srv.dados)!==false){await putLocal(store,srv.dados)}
       pullCloud.mudou=true;return false}
   }
   const {data:gravado,error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email}).select("dados");if(error)throw error;
   // o banco pode ter mantido campos que este aparelho não pode alterar (aprovação da atenuada, por exemplo): a cópia local passa a ser a do banco
   const g=gravado&&gravado[0]&&gravado[0].dados;
-  if(!del&&g&&typeof g==="object"&&g.id===id&&JSON.stringify(g)!==JSON.stringify(obj)){sanear(store,g);await putLocal(store,g);pullCloud.mudou=true}
+  if(!del&&g&&typeof g==="object"&&g.id===id&&JSON.stringify(g)!==JSON.stringify(obj)&&sanear(store,g)!==false){await putLocal(store,g);pullCloud.mudou=true}
   return true;
 }
 async function pushRow(store,id,del,keep,recria){
@@ -1137,7 +1149,7 @@ async function pullCloud(full){
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
         if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
-        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
+        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){if(sanear(t,r.dados)===false)continue;await putLocal(t,r.dados);mudou=true}}
     }
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
     if(cloudState==="offline"){if(!colab&&user){await checkColab();return true}setCloud("ok","");await flushQueue()}
