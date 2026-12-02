@@ -2,7 +2,7 @@
 -- Cria três usuários de mentira (inspetor, gestor, administrador) e um lote, tenta as ações
 -- proibidas e as permitidas, e termina lançando uma exceção de propósito com o resultado:
 -- assim tudo é desfeito e nada fica gravado.
--- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO".
+-- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO". Cobre os scripts 13 e 14 (rode os dois antes).
 do $$
 declare
   ui uuid := gen_random_uuid(); ug uuid := gen_random_uuid(); ua uuid := gen_random_uuid();
@@ -47,6 +47,32 @@ begin
   update public.inspecoes set dados = dados - 'comutacao' where id='teste_lote';
   select dados into v from public.inspecoes where id='teste_lote';
   r := r || case when v ? 'comutacao' then ' | gestor_remove=ERRO' else ' | gestor_remove=ok' end;
+  reset role;
+
+  -- script 14: versão mais antiga é ignorada, excluído só volta por gestor, lote aprovado só é excluído por gestor
+  insert into public.inspecoes(id, dados) values ('teste_v','{"id":"teste_v","updatedAt":200,"obs":"nova"}'), ('teste_a','{"id":"teste_a","updatedAt":200,"comutacao":{"tipo":"atenuada"}}');
+  perform set_config('request.jwt.claims', json_build_object('sub',ui,'email','ti@teste.invalid','role','authenticated','aal','aal1')::text, true);
+  set local role authenticated;
+  update public.inspecoes set dados = '{"id":"teste_v","updatedAt":100,"obs":"velha"}' where id='teste_v';
+  select dados into v from public.inspecoes where id='teste_v';
+  r := r || case when v->>'obs'='nova' then ' | versao_antiga_ignorada=ok' else ' | versao_antiga_ignorada=ERRO' end;
+  update public.inspecoes set dados = '{"id":"teste_v","updatedAt":300,"obs":"mais nova"}' where id='teste_v';
+  select dados into v from public.inspecoes where id='teste_v';
+  r := r || case when v->>'obs'='mais nova' then ' | versao_nova_grava=ok' else ' | versao_nova_grava=ERRO' end;
+  update public.inspecoes set excluido = true where id='teste_a';
+  r := r || case when (select excluido from public.inspecoes where id='teste_a') then ' | inspetor_exclui_lote_aprovado=ERRO' else ' | inspetor_exclui_lote_aprovado=bloqueado(ok)' end;
+  update public.inspecoes set excluido = true where id='teste_v';
+  update public.inspecoes set excluido = false where id='teste_v';
+  r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | inspetor_restaura=bloqueado(ok)' else ' | inspetor_restaura=ERRO' end;
+  begin update public.inspecoes set dados = '[]' where id='teste_a'; r := r || ' | dados_nao_objeto=ERRO';
+  exception when others then r := r || ' | dados_nao_objeto=bloqueado(ok)'; end;
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub',ug,'email','tg@teste.invalid','role','authenticated','aal','aal1')::text, true);
+  set local role authenticated;
+  update public.inspecoes set excluido = false where id='teste_v';
+  r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | gestor_restaura=ERRO' else ' | gestor_restaura=ok' end;
+  update public.inspecoes set excluido = true where id='teste_a';
+  r := r || case when (select excluido from public.inspecoes where id='teste_a') then ' | gestor_exclui_lote_aprovado=ok' else ' | gestor_exclui_lote_aprovado=ERRO' end;
   reset role;
 
   -- administrador: não apaga a própria linha, mas apaga a de outro usuário

@@ -30,7 +30,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 ### Arquivos do repositório
 
 - `index.html`: o sistema inteiro (≈4.000 linhas). Telas, regras, cálculos NBR 5426, X̄-R, PPM, manual (constantes `MANUAL`, `MAN_MOD`, `MAN_PERFIL`) e estilo. `supabase-js` embutido, sem CDN.
-- `banco/01` a `banco/13`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
+- `banco/01` a `banco/14`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
 - `manual/gerar_capturas.py`: gera as 31 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
 - `ferramentas/gerar_piloto.py`: gera a versão piloto (troca `PILOTO=false` por `true`, apaga `CLOUD_CFG`, usa outro nome de banco local). `--site` grava em `piloto/index.html`.
 - `fontes/`: IBM Plex Sans (OFL), servida pelo próprio site.
@@ -55,7 +55,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 - Atenuada: aprovada no Painel (Gestor e Administrador) e gravada no último lote da série (`comutacao`, histórico em `comutacaoHist`); `regimeState` só aceita a aprovação com as condições 5.3.3 atendidas. "Voltar ao normal" grava o motivo. A aprovação é protegida também no banco (script 13): o Inspetor não consegue criá-la, alterá-la nem apagá-la; a decisão de disposição continua restrita só pela tela (a auditoria registra).
 - Aceite: `resultadoAmostra` é a única regra (A, R ou AR). Até 30/11/2026 a Tela do operador marcava como rejeitado o lote com Ac < d < Re na atenuada; foi corrigido sem alterar lotes já gravados.
 - Sincronização (`persist`, `pushRow`, `enviarLinha`, `flushQueue`, `pullCloud`): o registro entra na fila antes do envio e sai dela só depois do sucesso; o envio confere a versão do banco (vale a mais nova; registro excluído não volta); a fila não é apagada na troca de conta; o primeiro acesso à nuvem de um aparelho com registros do modo local pergunta se envia (nada é apagado); "Limpar dados deste aparelho" recusa enquanto houver alteração não enviada. `sanear()` converte números e códigos vindos do banco ou de backup. Testes com banco falso em `test_teoria.py` (`t_sync_*`).
-- Banco, script 13: administrador não apaga a própria linha; só Gestor/Administrador alteram `comutacao`/`comutacaoHist` do lote; `authenticated` sem DELETE/TRUNCATE nas tabelas de dados. Teste: `banco/testes/teste_protecoes.sql`.
+- Banco, script 13: administrador não apaga a própria linha; só Gestor/Administrador alteram `comutacao`/`comutacaoHist` do lote; `authenticated` sem DELETE/TRUNCATE nas tabelas de dados. Script 14: o banco ignora gravação com `updatedAt` menor, só Gestor/Administrador restauram registro excluído ou excluem lote aprovado. Teste: `banco/testes/teste_protecoes.sql` (cobre 13 e 14).
 - Perfis: **Inspetor** (Tela do operador), **Gestor** e **Administrador**. O perfil fica na tabela `colaboradores`, que só o Administrador altera.
 - Proteção dos dados: RLS em todas as tabelas, funções de verificação no esquema `private` (`e_colaborador()`, `sessao_ok` exigindo aal2 para quem ativou a verificação em duas etapas), padrão `(select auth.uid())`, grants por coluna, funções `security invoker` sempre que possível.
 - Funções `SECURITY DEFINER` intencionais (o Security Advisor avisa e está aceito): `acessos_pendentes`, `auditoria_recente`, `excluir_usuario`, `primeiro_acesso_admin`. Cada uma confere no início se quem chama é Administrador.
