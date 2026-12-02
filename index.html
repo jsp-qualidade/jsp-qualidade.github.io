@@ -1335,7 +1335,7 @@ function askReason(o,done){
   dlg.showModal();setTimeout(()=>t.focus(),50);
 }
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csv(rows){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';return "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
+function csv(rows){const q=v=>{let t=String(v??"");if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(t)&&!/^[-+]?[\d.,]+$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};return "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
 const ICON={
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
  new:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -1982,9 +1982,9 @@ function pgOpNova(){
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Tudo certo"}</span></div><button class="btn primary" id="opNext" ${fl?"disabled":""}>Começar a inspeção</button>`);
     $("#opBack").onclick=()=>go("operador");$("#opNext").onclick=()=>{if(fl)return;o.step=2;opSave();pgOpNova();window.scrollTo(0,0)}};
   if(o.step===1){bar1();
-    $$("[data-opp]").forEach(b=>b.onclick=()=>{o.ponto=b.dataset.opp;o.pecas=[];opSave();pgOpNova()});
+    $$("[data-opp]").forEach(b=>b.onclick=()=>{if(o.ponto!==b.dataset.opp){o.defs=[];o.ns={};o.nc="";o.confirmado=false}o.ponto=b.dataset.opp;o.pecas=[];opSave();pgOpNova()});
     $$("[data-opt]").forEach(b=>b.onclick=()=>{o.turno=b.dataset.opt;opSave();pgOpNova()});
-    $("#opProd").onchange=e=>{o.productId=e.target.value;opSave();pgOpNova()};
+    $("#opProd").onchange=e=>{if(o.productId!==e.target.value){o.defs=[];o.ns={};o.nc="";o.confirmado=false}o.productId=e.target.value;opSave();pgOpNova()};
     $("#opMaq").onchange=e=>{o.maquina=e.target.value;opSave();bar1()};
     $("#opLote").oninput=e=>{o.lote=e.target.value;opSave();bar1()};
     $("#opN").oninput=e=>{o.N=e.target.value.replace(/\D/g,"");if(e.target.value!==o.N)e.target.value=o.N;o.confirmado=false;opSave();bar1()};
@@ -2007,7 +2007,7 @@ function pgOpNova(){
   setBar(`<button class="btn" id="opBack">← Voltar</button><div class="bar-info"><span class="bar-hint">Confira e registre</span></div><button class="btn primary" id="opNext">${d?"Registrar e responder as perguntas":"Registrar inspeção"}</button>`);
   $("#opBack").onclick=()=>{o.step=2;opSave();pgOpNova()};
   $("#opObs").oninput=e=>{o.obs=e.target.value;opSave()};
-  $("#opNext").onclick=async e=>{e.target.disabled=true;await opRegistrar()};
+  $("#opNext").onclick=async e=>{const b=e.target;b.disabled=true;try{await opRegistrar()}catch(err){toast("Não foi possível registrar. Tente de novo.")}finally{b.disabled=false}};
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
@@ -2122,7 +2122,7 @@ function pgOpOcorr(){
   setPage(h);opBind();
   const bar=()=>{const q=Math.floor(+o.qtd),fl=!o.ponto?"Escolha onde viu o defeito":!o.productId?"Escolha o produto":!o.maquina?"Escolha a máquina":!o.lote.trim()?"Informe o lote ou rack":!o.defs.length?"Marque o defeito":!(q>=1)?"Informe quantas peças":"";
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Pronto para registrar"}</span></div><button class="btn primary" id="ocOk" ${fl?"disabled":""}>Registrar e responder as perguntas</button>`);
-    $("#opBack").onclick=()=>go("operador");$("#ocOk").onclick=async e=>{if(fl)return;e.target.disabled=true;await ocRegistrar()}};
+    $("#opBack").onclick=()=>go("operador");$("#ocOk").onclick=async e=>{if(fl)return;const b=e.target;b.disabled=true;try{await ocRegistrar()}catch(err){toast("Não foi possível registrar. Tente de novo.")}finally{b.disabled=false}}};
   bar();
   const re=()=>{const y=window.scrollY;pgOpOcorr();window.scrollTo(0,y)};
   $$("[data-ocp]").forEach(b=>b.onclick=()=>{o.ponto=b.dataset.ocp;o.defs=[];re()});
