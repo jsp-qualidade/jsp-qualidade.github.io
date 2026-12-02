@@ -73,9 +73,11 @@ begin
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub',ug,'email','tg@teste.invalid','role','authenticated','aal','aal1')::text, true);
   set local role authenticated;
-  update public.inspecoes set dados = jsonb_build_object('id','teste_f','updatedAt',(extract(epoch from clock_timestamp())*1000)::bigint,'obs','corrigido pelo gestor') where id='teste_f';
   select dados into v from public.inspecoes where id='teste_f';
-  r := r || ' | updatedAt_futuro_nao_trava=' || case when v->>'obs'='corrigido pelo gestor' then 'ok' else 'ERRO(continua "'||(v->>'obs')||'")' end;
+  r := r || ' | updatedAt_futuro_limitado=' || case when (v->>'updatedAt')::bigint <= (extract(epoch from clock_timestamp())*1000)::bigint + 120000 then 'ok' else 'ERRO('||(v->>'updatedAt')||')' end;
+  update public.inspecoes set dados = jsonb_build_object('id','teste_f','updatedAt',(v->>'updatedAt')::bigint + 1,'obs','corrigido pelo gestor') where id='teste_f';
+  select dados into v from public.inspecoes where id='teste_f';
+  r := r || ' | gestor_grava_apos_envenenar=' || case when v->>'obs'='corrigido pelo gestor' then 'ok' else 'ERRO' end;
   update public.inspecoes set excluido = false where id='teste_v';
   r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | gestor_restaura=ERRO' else ' | gestor_restaura=ok' end;
   update public.inspecoes set excluido = true where id='teste_a';

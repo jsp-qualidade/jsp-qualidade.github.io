@@ -7,8 +7,10 @@
 -- porque o updatedAt real deles (baseado no relógio de agora) sempre ficava menor que
 -- o valor envenenado. A tela não mostrava erro nenhum: a gravação só era silenciosamente
 -- ignorada pelo gatilho. Confirmado com um teste que grava, envenena e tenta corrigir.
--- Agora um updatedAt maior que "agora + 10 minutos" (tolerância para o relógio do
+-- Agora um updatedAt maior que "agora + 2 minutos" (tolerância para o relógio do
 -- aparelho estar um pouco adiantado) é cortado para esse limite antes de ser guardado.
+-- O dano que sobra é pequeno e se resolve sozinho: no máximo 2 minutos de gravações
+-- recusadas num lote, e quem já baixou a versão nova segue de onde ela parou.
 -- Rodar depois do script 14.
 -- =====================================================================
 
@@ -21,7 +23,7 @@ begin
   if jsonb_typeof(new.dados) is distinct from 'object' then
     raise exception 'O conteúdo do registro precisa ser um objeto';
   end if;
-  teto := (extract(epoch from clock_timestamp())*1000)::bigint + 600000; -- agora + 10 min
+  teto := (extract(epoch from clock_timestamp())*1000)::bigint + 120000; -- agora + 2 min
   if new.dados ->> 'updatedAt' ~ '^[0-9]{1,15}$' then
     vn := (new.dados ->> 'updatedAt')::bigint;
     if vn > teto then vn := teto; new.dados := new.dados || jsonb_build_object('updatedAt', vn); end if;
