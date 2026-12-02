@@ -1044,7 +1044,10 @@ function sanear(store,x){
 async function putLocal(store,obj){const arr=S[store],i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);if(idb)await tx(store,"readwrite",st=>st.put(obj));else saveLS()}
 async function delLocal(store,id){S[store]=S[store].filter(x=>x.id!==id);if(idb)await tx(store,"readwrite",st=>st.delete(id));else saveLS()}
 async function persist(store,obj,opt){
-  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);await enviarOuGuardar(store,obj,opt);
+  // a versão de uma edição é sempre maior que a da versão em que ela se baseou, mesmo com o relógio do aparelho atrasado
+  obj.updatedAt=Math.max(Date.now(),(obj.updatedAt||0)+1);if(user)obj.updatedBy=user.email;
+  if(!obj.demo&&(cloudState==="ok"||(cloudConfigured()&&!localMode())))await enqueue(store,obj.id,false,null,opt?.recria); // entra na fila antes de gravar: nunca fica registro alterado fora dela
+  await putLocal(store,obj);await enviarOuGuardar(store,obj,opt);
   updateDbStatus();
 }
 async function enviarOuGuardar(store,obj,opt){
