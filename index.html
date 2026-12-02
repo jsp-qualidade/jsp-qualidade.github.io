@@ -1864,6 +1864,7 @@ function opInstr(x){
   if(c?.status==="concluida")return c.resultado==="A"
     ?{cls:"ok",tit:"Inspeção 100% concluída · lote aceito",txt:`Libere só as ${c.aprov} peças aprovadas. As ${c.reprov} peças reprovadas ficam na gaiola vermelha (FS 342).`}
     :{cls:"nc",tit:"Inspeção 100% concluída · lote rejeitado",txt:`${c.reprov} peças reprovadas em ${c.total}, acima do limite do plano. Mantenha o lote inteiro bloqueado, com a etiqueta vermelha, e siga a orientação do líder de produção.`};
+  if(x.result==="R")return {cls:"nc",tit:"Lote rejeitado",txt:"O resultado da amostragem foi de rejeição. Mantenha o lote bloqueado, com a etiqueta vermelha, e aguarde a orientação da Qualidade."};
   return {cls:"ok",tit:"Lote aprovado",txt:x.result==="AR"?`${x.d} peça(s) não conforme(s): lote aprovado na inspeção atenuada, e a série volta ao regime normal. Separe só essas peças na gaiola vermelha e libere o lote.`:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
 }
 const opChave=x=>(x.disp?.em||"")+"|"+(x.c100?.fim||"");
@@ -2238,7 +2239,8 @@ async function createInvestigation(x,defId){
 }
 async function openInvestigation(x,defId){const v=await createInvestigation(x,defId);go("arvore",v.id)}
 // Uma árvore está "preenchida" quando a origem foi localizada (se houver pergunta) e ao menos uma causa foi verificada
-function treeFilled(v){const qs=presenceQs(v),pz=v.presenca||{};const locOK=qs.every(q=>pz[q.id]||(q.id==="est"&&pz.fl==="N"));const causeOK=Object.values(v.respostas||{}).some(r=>r.a);return locOK&&causeOK}
+function treeFilled(v){const qs=presenceQs(v),pz=v.presenca||{};const locOK=qs.every(q=>pz[q.id]||(q.id==="est"&&pz.fl==="N"));const causeOK=Object.values(v.respostas||{}).some(r=>r.a)||(!!origin(v)&&stagesFor(v).filter(st=>stageActive(v,st)).every(st=>!causesFor(v,st).length)); // sem causa cadastrada para a origem não há o que responder
+  return locOK&&causeOK}
 function pendingTrees(){return S.investigacoes.filter(v=>!v.demo&&!treeFilled(v)&&(v.conclusao?.status||"aberta")!=="concluida")}
 
 /* =========================================================================

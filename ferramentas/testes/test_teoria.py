@@ -740,6 +740,16 @@ def t_sync_adota_o_que_o_banco_gravou(pg):
 
 
 @teste
+def t_operador_lote_reapresentado_rejeitado(pg):
+    r = pg.evaluate("""()=>{const p=S.produtos[0],x={id:'rr',createdAt:1,data:'2026-11-05',productId:p.id,produto:'x',ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'R',d:5,n:50,N:500,ac:3,re:4,defeitos:{},lote:'RR',reap:true,refId:'zz'};
+      return opInstr(x).tit}""")
+    assert "rejeitado" in r.lower(), r
+    # árvore sem causa cadastrada para a origem não prende o lote
+    r = pg.evaluate("""()=>{const v={id:'t',ponto:'MOLD',defeito:'__sem_causa__',presenca:{},respostas:{}};return treeFilled(v)}""")
+    igual(r, True, "árvore sem causas cadastradas conta como preenchida")
+
+
+@teste
 def t_botao_100_chega_ao_gestor(pg):
     pg.evaluate("persist('inspecoes',{..." + INSP % ("c1", "C1") + ",result:'R',disp:{tipo:'segregar',em:'2026-11-05T10:00:00Z',por:'g'},c100:{status:'andamento',N:500,qtd:{},novos:[]}})")
     pg.evaluate("go('cem','c1')"); pg.wait_for_timeout(500)
