@@ -4557,10 +4557,10 @@ $("#logout").onclick=signOut;
   render();
   const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open};
   let _tick=0;
-  setInterval(async()=>{if(document.visibilityState!=="visible")return;if(cloudState==="ok"||cloudState==="offline"){
+  setInterval(async()=>{if(document.visibilityState!=="visible"||setInterval._ocupado)return;setInterval._ocupado=true;try{if(cloudState==="ok"||cloudState==="offline"){
     await pullCloud(false);
     if(cloudState==="ok"){await flushQueue();const np=pendentes.length;await loadPendentes();if(np!==pendentes.length)pullCloud.mudou=true;if(++_tick%15===0)await recheckAccess()}
-    if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;const y=window.scrollY;render();window.scrollTo(0,y)}else{renderNav();updateDbStatus()}}},20000);
+    if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;const y=window.scrollY;render();window.scrollTo(0,y)}else{renderNav();updateDbStatus()}}}catch(e){console.warn("sincronização periódica:",e)}finally{setInterval._ocupado=false}},20000);
   window.addEventListener("online",()=>{if(cloudState==="offline")pullCloud(false).then(()=>updateDbStatus())});
   try{navigator.storage?.persist?.()}catch(e){}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(cloudState==="ok"||cloudState==="offline"))pullCloud(false).then(()=>{if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;render()}else updateDbStatus()})});
