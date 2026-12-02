@@ -30,13 +30,14 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 ### Arquivos do repositório
 
 - `index.html`: o sistema inteiro (≈4.000 linhas). Telas, regras, cálculos NBR 5426, X̄-R, PPM, manual (constantes `MANUAL`, `MAN_MOD`, `MAN_PERFIL`) e estilo. `supabase-js` embutido, sem CDN.
-- `banco/01` a `banco/14`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
+- `banco/01` a `banco/15`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
 - `manual/gerar_capturas.py`: gera as 31 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
 - `ferramentas/gerar_piloto.py`: gera a versão piloto (troca `PILOTO=false` por `true`, apaga `CLOUD_CFG`, usa outro nome de banco local). `--site` grava em `piloto/index.html`.
 - `fontes/`: IBM Plex Sans (OFL), servida pelo próprio site.
 - `sw.js`, `manifest.webmanifest` e `icones/`: sistema instalável no tablet e abrindo sem internet (página buscada na rede primeiro; nenhum dado do banco no cache). O piloto tem cópia própria em `piloto/`, gerada pelo `gerar_piloto.py --site`.
 - Confirmações e perguntas usam as janelas do próprio sistema (`pergunta`, `pedeTexto`, `aviso` no `index.html`), nunca `confirm`, `prompt` ou `alert` do navegador.
 - `.github/workflows/`: segurança (TruffleHog, CodeQL, OWASP ZAP), backup semanal criptografado, manter o Supabase ativo. `.zap/rules.tsv` explica os alertas aceitos.
+- **O site é publicado por `publicar-site.yml`**, não pela pasta do repositório (desde 02/12/2026; Settings > Pages > Source = GitHub Actions). Só vão para o ar `index.html`, `sw.js`, `manifest.webmanifest`, `fontes/`, `icones/`, `manual/img/` e `piloto/`. CLAUDE.md, `docs/`, `banco/`, `ferramentas/`, README e SECURITY.md ficam só no repositório. **Arquivo ou pasta nova que o site precise ler tem de entrar na lista do passo "Montar a pasta do site"**, senão dá 404 no ar.
 - `README.md` e `SECURITY.md`: documentação; o SECURITY.md é o checklist de quem assumir o sistema.
 
 ### Pasta de entregas (`OneDrive\Projeto_JSP_Qualidade`)

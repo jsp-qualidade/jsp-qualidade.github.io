@@ -28,6 +28,7 @@ Não abra uma issue pública: o repositório é público. Avise diretamente o re
 | Administrador não apaga a própria linha; só Gestor e Administrador alteram a aprovação da atenuada; o perfil `authenticated` não tem DELETE, TRUNCATE, REFERENCES nem TRIGGER nas tabelas de dados | `banco/13_protecoes_extras.sql` | Aplicado em 01/12/2026 |
 | Teste automatizado das permissões de cada perfil | `banco/testes/teste_permissoes.sql` | Rodado em 25/11/2026: tudo conforme (rodar de novo depois dos scripts 12 e 13) |
 | O banco ignora gravação de versão mais antiga, só Gestor e Administrador restauram registro excluído ou excluem lote com aprovação da atenuada | `banco/14_versao_e_exclusao.sql` | Aplicado em 02/12/2026 |
+| Um `updatedAt` no futuro é cortado para agora + 2 minutos (antes, um Inspetor travava um lote para sempre; achado do teste de invasão) | `banco/15_versao_futura.sql` | Aplicado em 02/12/2026 |
 | Teste das proteções dos scripts 13 e 14 (usuários de mentira, tudo desfeito no fim) | `banco/testes/teste_protecoes.sql` | Rodado em 02/12/2026: todos os itens conformes |
 
 **Security Advisor do Supabase (25/11/2026):** zero erros. Restam avisos que são intencionais ou dependem de plano pago:
@@ -86,6 +87,8 @@ Estes itens não podem ser ligados pelo código e precisam de alguém com acesso
 - **Senhas vazadas:** a checagem contra a base Have I Been Pwned só existe no plano Pro do Supabase.
 - **Backup no plano gratuito:** o Supabase Free não faz backup automático. O backup semanal do GitHub cobre os esquemas `public`, `private` e `audit` (dados do sistema). As contas de login (`auth`) não entram: em caso de restauração, os usuários criam a conta de novo e o Administrador libera.
 - **Dados de demonstração:** os registros marcados como DEMO são fictícios e devem ser apagados antes do uso real.
+- **Nunca esvazie a tabela `colaboradores`** (nem na limpeza da demonstração): enquanto ela estiver vazia, a primeira pessoa com e-mail confirmado que chamar `primeiro_acesso_admin()` vira administradora. Se precisar esvaziar, antes rode `revoke execute on function public.primeiro_acesso_admin() from authenticated;` e só devolva a permissão para criar o primeiro administrador de outra conta.
+- **Publicação do site:** `publicar-site.yml` publica só `index.html`, `sw.js`, `manifest.webmanifest`, `fontes/`, `icones/`, `manual/img/` e `piloto/`. Os documentos internos (CLAUDE.md, `docs/`) não vão para o ar. Arquivo novo que o site use precisa entrar na lista do fluxo.
 
 ## Rotina de manutenção
 
