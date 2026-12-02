@@ -1,0 +1,51 @@
+# Publica no GitHub Pages só o que o sistema usa para funcionar.
+# Antes o Pages servia o repositório inteiro, e por isso o CLAUDE.md, os documentos
+# de planejamento (docs/) e as ferramentas ficavam abertos para qualquer pessoa.
+# Continuam no repositório, mas fora do site. Sistema, piloto, fontes, ícones e imagens
+# do manual seguem publicados.
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Montar a pasta do site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/manual
+          cp index.html sw.js manifest.webmanifest _site/
+          cp -r fontes icones _site/
+          cp -r manual/img _site/manual/img
+          cp -r piloto _site/piloto
+          touch _site/.nojekyll
+          for f in index.html sw.js manifest.webmanifest piloto/index.html fontes/ibm-plex-sans-latin-400-normal.woff2 icones/icone-192.png manual/img/painel.webp; do
+            test -s "_site/$f" || { echo "Faltou no site: $f"; exit 1; }
+          done
+          echo "Arquivos no site:" && find _site -type f | wc -l
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
