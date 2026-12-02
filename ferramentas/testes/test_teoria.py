@@ -655,6 +655,87 @@ def t_xr_operador_escolhe_produto(pg):
     igual(pg.input_value('[data-psv="0"]'), "", "formulário limpo")
 
 
+# ---------- sincronização com o banco (banco falso), botão 100%, lote repetido ----------
+SB_FALSO = """()=>{window.__db={};window.__falha=false;window.__aoGravar=null;
+  sb={from:t=>({select:()=>({eq:(k,v)=>({maybeSingle:async()=>({data:(__db[t]||{})[v]||null,error:null})})}),
+    upsert:async r=>{if(__falha)return {error:{message:"Failed to fetch"}};if(__aoGravar){const f=__aoGravar;__aoGravar=null;await f()}
+      (__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:r.dados};return {error:null}}})};
+  user={email:"a@teste",id:"u1"};cloudState="ok"}"""
+INSP = "{id:'%s',createdAt:1,data:'2026-11-05',productId:S.produtos[0].id,produto:'x',ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'A',d:0,n:50,N:500,ac:3,re:4,defeitos:{},lote:'%s'}"
+
+
+@teste
+def t_sync_fila_e_envio(pg):
+    pg.evaluate(SB_FALSO)
+    pg.evaluate("window.__falha=true"); pg.evaluate("persist('inspecoes'," + INSP % ("s1", "S1") + ")"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("S.meta.fila.map(q=>q.id)"), ["s1"], "sem rede: fica na fila")
+    # durante o envio entra outro item: a limpeza da fila não pode levá-lo junto
+    pg.evaluate("cloudState='ok';window.__falha=false;window.__aoGravar=()=>enqueue('inspecoes','novo',false)")
+    pg.evaluate("flushQueue()"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("[S.meta.fila.map(q=>q.id),!!__db.inspecoes.s1]"), [["novo"], True], "envia o que estava e mantém o que chegou no meio")
+    # envio bem-sucedido não deixa nada na fila
+    pg.evaluate("persist('inspecoes'," + INSP % ("s2", "S2") + ")"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("[S.meta.fila.some(q=>q.id==='s2'),!!__db.inspecoes.s2]"), [False, True], "enviado")
+
+
+@teste
+def t_sync_nao_sobrescreve_versao_mais_nova(pg):
+    pg.evaluate(SB_FALSO)
+    # o banco tem a decisão do gestor (mais nova); o aparelho tem a cópia antiga
+    pg.evaluate("""async()=>{await persist('inspecoes',""" + INSP % ("v1", "V1") + """);
+      __db.inspecoes.v1={excluido:false,dados:{...S.inspecoes.find(x=>x.id==='v1'),updatedAt:Date.now()+1e7,disp:{tipo:'rejeitar'}}};
+      const velha={...S.inspecoes.find(x=>x.id==='v1'),updatedAt:1,obs:'velha'};await putLocal('inspecoes',velha);await enqueue('inspecoes','v1',false);await flushQueue()}""")
+    r = pg.evaluate("[__db.inspecoes.v1.dados.disp?.tipo,S.inspecoes.find(x=>x.id==='v1').disp?.tipo,S.meta.fila.length]")
+    igual(r, ["rejeitar", "rejeitar", 0], "vale a versão mais nova do banco")
+    # lote excluído no banco não ressuscita
+    pg.evaluate("""async()=>{__db.inspecoes.v1={excluido:true,dados:{}};await persist('inspecoes',S.inspecoes.find(x=>x.id==='v1'))}""")
+    igual(pg.evaluate("[__db.inspecoes.v1.excluido,S.inspecoes.some(x=>x.id==='v1')]"), [True, False], "excluído continua excluído")
+
+
+@teste
+def t_sync_troca_de_conta_e_limpar(pg):
+    pg.evaluate(SB_FALSO)
+    pg.evaluate("window.__falha=true"); pg.evaluate("persist('inspecoes'," + INSP % ("p1", "P1") + ")"); pg.wait_for_timeout(300)
+    pg.evaluate("cloudState='ok'")  # a falha de rede marca o estado como sem conexão; aqui a conexão "volta" mas o envio ainda falha
+    # "limpar dados do aparelho" com alteração pendente: recusa e avisa
+    pg.evaluate("go('dados')"); pg.wait_for_timeout(400)
+    pg.click("#wipe", timeout=3000); pg.wait_for_timeout(500)
+    assert "não foram enviadas" in texto(pg, "#dlgQ"), texto(pg, "#dlgQ")
+    pg.click('#dlgQ [data-q="ok"]'); pg.wait_for_timeout(300)
+    igual(pg.evaluate("S.inspecoes.some(x=>x.id==='p1')"), True, "nada foi apagado")
+    # outra conta entra no mesmo aparelho: a fila continua e o registro não é apagado pela carga completa
+    r = pg.evaluate("""async()=>{window.__falha=false;S.meta.cloudUid='u-ana';
+      sb.from=(t)=>({select:(c)=>{const q={order:()=>q,gt:()=>q,eq:()=>q,range:async()=>({data:Object.entries(__db[t]||{}).map(([id,r])=>({id,dados:r.dados,excluido:r.excluido,atualizado_em:'2026-01-01T00:00:00Z'})),error:null}),maybeSingle:async()=>({data:null,error:null})};
+        if(c==='email,nome,papel,ativo')q.maybeSingle=async()=>({data:{email:'b@teste',nome:'B',papel:'admin',ativo:true},error:null});return q},
+        upsert:async r=>{(__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:r.dados};return {error:null}}});
+      sb.auth={mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'}}),listFactors:async()=>({data:{totp:[]}})}};
+      sb.rpc=async()=>({data:false});user={email:'b@teste',id:'u-bruno'};await checkColab();
+      return [!!__db.inspecoes?.p1,S.inspecoes.some(x=>x.id==='p1')]}""")
+    igual(r, [True, True], "registro pendente foi enviado e continua no aparelho")
+
+
+@teste
+def t_botao_100_chega_ao_gestor(pg):
+    pg.evaluate("persist('inspecoes',{..." + INSP % ("c1", "C1") + ",result:'R',disp:{tipo:'segregar',em:'2026-11-05T10:00:00Z',por:'g'},c100:{status:'andamento',N:500,qtd:{},novos:[]}})")
+    pg.evaluate("go('cem','c1')"); pg.wait_for_timeout(500)
+    igual(pg.evaluate("location.hash"), "#opcem/c1", "Gestor chega à inspeção 100%")
+
+
+@teste
+def t_operador_lote_repetido_e_lote_de_uma_peca(pg):
+    reg = """async()=>{const p=S.produtos[0];OP=null;go('operador');go('opnova');OP=opNovo();
+      Object.assign(OP,{ponto:'FL',productId:p.id,maquina:'K1014',lote:'DUP-1',N:'500',step:3,nc:'0',defs:[],confirmado:true,ns:{}});return opRegistrar()}"""
+    pg.evaluate(reg); pg.wait_for_timeout(300)
+    n1 = pg.evaluate("S.inspecoes.filter(x=>x.lote==='DUP-1').length")
+    pg.evaluate("setTimeout(()=>{(" + reg + ")()},0)"); pg.wait_for_timeout(500)
+    assert "já foi inspecionado" in texto(pg, "#dlgQ"), texto(pg, "#dlgQ")
+    pg.click('#dlgQ [data-q="c"]'); pg.wait_for_timeout(300)
+    igual([n1, pg.evaluate("S.inspecoes.filter(x=>x.lote==='DUP-1').length")], [1, 1], "cancelar não registra de novo")
+    # lote de 1 peça vira inspeção 100%
+    r = pg.evaluate("()=>{const p=S.produtos[0];const o={ponto:'FL',productId:p.id,N:'1'};const P=opPlan(o);return [!!P.plan,P.plan&&P.plan.n]}")
+    igual(r, [True, 1], "lote de 1 peça")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

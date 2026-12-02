@@ -65,7 +65,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['produtos','inspecoes','investigacoes'] loop
+  foreach t in array array['produtos','inspecoes','investigacoes','maquinas'] loop
     execute format($f$
       create table if not exists public.%1$I (
         id             text primary key,
@@ -130,8 +130,8 @@ $$;
 revoke all on function public.acessos_pendentes() from public, anon;
 grant execute on function public.acessos_pendentes() to authenticated;
 
--- Cadastro de máquinas: mesma estrutura de produtos/inspecoes/investigacoes (tabela public.maquinas,
--- políticas "colaboradores leem/incluem/alteram"), aplicada na migração maquinas_e_exclusao_de_usuario.
+-- Cadastro de máquinas: a tabela public.maquinas é criada no laço do início deste script, com a mesma estrutura
+-- e as mesmas políticas de produtos, inspecoes e investigacoes. Os scripts 02 e 05 ajustam essas políticas.
 
 -- Exclusão de usuário (somente administradores): remove a conta e o cadastro
 create or replace function public.excluir_usuario(p_email text)

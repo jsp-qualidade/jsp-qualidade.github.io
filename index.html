@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(top!==self)document.documentElement.style.display="none"</script>
 <title>JSP · Inspeção por Amostragem e Análise de Falhas</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAHDElEQVR42u2aS2xcVxnHf+dx750Z22PHsd3Edp2krpNARaOmEo8KoiKkRFRCBYkFBVQJlQVihyooq7Ip7Y4FiyIkoMiCBbuUR1lAEKkQSG0aCk2JcNu4sWMncl5+jGfm3nvO+VjcsZ0maRKRNhH0ns3MnfO653e+//+cc+cqERE+wEnzAU8lgBJACaAEUAIoAZQASgAlgBJACaAEUAIoAZQASgAlgBJACeCDlex70UgQQSvF9NwyTzz7Ej73BKXprmqe/c6n6KnFABw6MsevD89w/OR5lpbb5AGS2NDbnTAxUuf73/wo9a6YP750ih8dfBMtGS4IRoFWCoDcB7pqCXt3DfLVA+MM9VcRgU727QEgAig4dXaVI1NNxDVBR0Q6I3cBgKeee4Wf/fZtkIBIQEe1onJbWGjA1OwZvv1oSr0r5thbF3j1RIuQLoLSKB2hTAUQxLUQWeavxxY5+OdpJr/3INu29hCCoLW6PQDWGzMa5TM0geBzqhVNrRIxPb/CT3/zFoQcowFleOyhEXYM12lljpOnG0zNLGJ1ocg4KtqJLHgP41sjDnx8hLMXm/z+b7OsrHqMdsxd7OGHv3qNH3zrAXwQNLcZgIgQELQEAgoXwBrF4koKKLSCEBTGwkBflft2DzB2Rw/VxBTh3YkWpVTRDiAm5r6JzTz+lT0AjI/28swvp0Ba4FNOnF4CwGh9+yTw7g6rabYdO7f1sqXPsNDoIaTLiPM884vjPD15jIrxTGzr59HPjvPFz4xfARQJnFtOmZ5b5uximz+8PA8hQ2lQGPq7k3UfMuoWR4APAgL+Xf5d01rIfaDeVeG5Jz/N05Ov8fLrbVKnC9OQQCtzHDuxxBM//he5DzyyfwLni0iQEAi+xZ+OnOLw0Tm8WFAa8Sm5iVFG8aUDO2/fKmA6pmM62lOKjmkpCKBQWFOE9+7tm5h8ch+rbcfUzBLHpy8w+cIUU7MrWOMQcRw8PM0j+ydQl82kiMYFQBxKCdZEjA338I3P72T/x0YJQdbv5ZYAWFt2fveXkyyuOrZurpC7wE+eP47CFQ1rjbGK7qpl5kyDp35+lPt3DbBrrI/e7oi7huv01xOUamFUTiqKejVa6wGNwhqN6IQH7+3nu1/bi/OCUlBNLCODtSJf+K/c/6YArOlt8oV/c3QmwrcuFKEZHOJzRBlMpc7D+4YwWtFo5Rx6dYVDf19GggMJoDQEh4ScTFeJlePrX7inIy0QbUlTj45jqlXLxJ29V5WguYnB37QEPnHvFs6vnGHRQjvNcLkHYxns7+ahB7bw+Jf3IAKDfRU++eEqM6dXWWrktFKHF4hjzUBfN3t3D/HY5ya4565+APrrCUN9ikTXyYJhx3CdIPKOAatLJHgzSV3v/YCNbNUJzo1rrSDNPI1WTpoH0syhtWagr0JXxa6bpNYKpaCVOhpNVwAIQiWxbOqJqcQby6BWChcCzoVCZ1KU27hLWV8q1weh1Mbv63uBK8vdEAARuW6l/+uzwKWD90EIQchcwPtAmgVy52lnniwPtDNHs+3I8kCae5ptR5p7vBcyV5TJOtdFCBdtbHS2tl9Q69exNesRY7QijjRJbKjEFqMVSWyoxoYkNsSRoZoYksh0yhis0VQSgzGa2Gq0VteUyjsAvH7iAqcWVplbWGX+XJOFi00uLKacX2mz1EhZbTkarYwQDMrEoC1KW5TShakp3QF4IxF0ufJurM7a5qg4U3gk+I6ZZmgVqCURPd2WelfCQE+F/r6YwU01hgdqjAx2cecd3etec4UEggjBC0GK2Xfekzshyzdms5V58tzTTD258zgXaKWeNPfkLpC5zqwHwXshzz25LyIpzRxKK0IQLncepQqvkCAksUZrTWwN1mqsVmijiK0hjjSR1SSd2bdWE1lDLbFEkaaamPVycWSIrMYajdGFZ2mjuTQg1M2+JBVC4Rk+BHIXaLUdzdTRbBdSSTNPK83J8iI/iJDlxeea3KRznI4jjVaKyGriSFNNIpJYU4kNtYqllliqFUtkNUbrYjl+P5dBWTvnrn1XRaiKFKH45qllnn/xJC++Ms/xty+CraK02QhTZGPXhLrk0K6uLQuRq9Qt5CXBg2vxoe2b2Hf/MA/vG+Pu0V6UUhurgVzqZdc2dfVevCa31MiYml3iH2+c559vnGdqdonTZxssNXKUiToDDiCCdPSrlKDQCJ19v6wNUncGrQvNh5yeasTIUBc7x/r4yN2b2TOxmV1jvfR2x+//PuC6D0K4+tOY0+eaTM+vcGJ+mem5ZWYXGiycb7G0mrLazFnNHOI7a7VRVBNLTzWitythaHOV0YEaO0Z7GR/tZfuWbrYOdF3Rz7X6vyUAyoeiJYASQAmgBFACKAGUAEoAJYASQAmgBFACKAGUAEoAJYASQAmgBFAC+N9K/wGdwmZF08QeJgAAAABJRU5ErkJggg=="><link rel="apple-touch-icon" href="icones/icone-apple-180.png">
 <style>@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fontes/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fontes/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fontes/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fontes/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}/* Teoria e Simulações */
@@ -764,8 +765,6 @@ function defSpec(k,p){const d=DEF[k];if(!d)return "";if(k!=="peso_umido"&&k!=="p
   const q=ftpParam(p,k);const base=k==="peso_umido"?"Pesar a peça logo que sai da máquina e antes de entrar na estufa.":"Pesar a peça após a estufa.";
   if(q&&(q.min||q.max))return `${base} Faixa da FTP${p?.ftp?.rev?" ("+p.ftp.rev+")":""}: ${q.min||"—"} a ${q.max||"—"} ${q.un||"kg"}${q.nom?" (nominal "+q.nom+")":""}.`;
   return `${base} Faixa de peso ainda não cadastrada na FTP deste produto.`}
-function judgeWeight(k,p,v){const q=ftpParam(p,k),x=numIn(v);if(x==null||!q)return "";const mn=numIn(q.min),mx=numIn(q.max);
-  if(mx!=null&&x>mx)return "acima da faixa";if(mn!=null&&x<mn)return "abaixo da faixa";if(mn!=null||mx!=null)return "dentro da faixa";return ""}
 const WEIGHT_DEFS=["peso_umido","peso_seco"];
 const SEED_MACHINES=[{id:"K1014",codigo:"K1014",tipo:"Máquina de moldagem",descricao:"Máquina da Caixa de Ferramentas Toyota (Plano de Controle op. 30)"}];
 const maqLabel=m=>m.codigo+(m.tipo?" · "+m.tipo:"");
@@ -780,9 +779,6 @@ function nqaFinal(p){const ps=p?.preset?.FL||{},v=ps.nqa??p?.nqa?.FL??null;
   return p?.ref&&ps.proposta&&v===10?0:v}
 const nqaDoPonto=(fl,pt)=>fl==null?null:Math.min(NQA_TETO,+fl+(NQA_FUNIL[pt]||0));
 function presetOf(p,pt){const ps=p?.preset?.[pt]||{};return {N:ps.N>0?+ps.N:null,nivel:"II",nqa:nqaDoPonto(nqaFinal(p),pt),proposta:!!p?.preset?.FL?.proposta}}
-function applyPreset(d){const p=prod(d.productId),ps=presetOf(p,d.ponto);const last=S.meta["lastN|"+d.productId+"|"+d.ponto];
-  if(!p||!d.ponto){d.N="";d.nivel="";d.nqa="";return d}
-  d.N=ps.N!=null?String(ps.N):(last!=null?String(last):"");d.nivel="II";d.nqa=ps.nqa!=null?String(ps.nqa):"";return d}
 // Defeitos: nomes da FS 070 (Moldagem e Final de Linha) + características do Plano de Controle
 const DEFECTS=[
  {id:"rebarba",nome:"Rebarba acima do especificado",pts:["MOLD","FL"],naoSeg:["MOLD"],spec:"Até 3 mm, conforme desenho; calibrador P/NP (OK/NOK). Remover sem prejudicar geometria e aparência.",src:"Plano de Controle op. 30/50 · FS 070"},
@@ -1001,8 +997,8 @@ const S={inspecoes:[],investigacoes:[],produtos:[],maquinas:[],causas:[],falhas:
 let idb=null,sb=null,user=null,colab=null,colabStatus="",pendentes=[],cloudState="off",cloudMsg="";
 const localMode=()=>{if(PILOTO)return true;try{return sessionStorage.getItem("jsp-modo-local")==="1"}catch(e){return false}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open(DBNAME,5);r.onupgradeneeded=()=>{STORES.forEach(s=>{if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:"id"})})};r.onsuccess=()=>{idb=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
-function tx(store,mode,fn){return new Promise((res,rej)=>{if(!idb){res(null);return}const t=idb.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:true);t.onerror=()=>rej(t.error)})}
-function saveLS(){if(!idb){try{localStorage.setItem(DBNAME,JSON.stringify({inspecoes:S.inspecoes,investigacoes:S.investigacoes,produtos:S.produtos,maquinas:S.maquinas,causas:S.causas,falhas:S.falhas,pesagens:S.pesagens,meta:S.meta}))}catch(e){}}}
+function tx(store,mode,fn){return new Promise((res,rej)=>{if(!idb){res(null);return}const t=idb.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:true);t.onerror=()=>rej(t.error);t.onabort=()=>{rej(t.error||new Error("Sem espaço"));try{toast("Não foi possível guardar neste aparelho (sem espaço?). Exporte um backup.")}catch(e){}}})}
+function saveLS(){if(!idb){try{localStorage.setItem(DBNAME,JSON.stringify({inspecoes:S.inspecoes,investigacoes:S.investigacoes,produtos:S.produtos,maquinas:S.maquinas,causas:S.causas,falhas:S.falhas,pesagens:S.pesagens,meta:S.meta}))}catch(e){try{toast("Não foi possível guardar neste aparelho (sem espaço?). Exporte um backup.")}catch(e){}}}}
 async function loadAll(){
   if(idb){for(const s of STORES){const all=await tx(s,"readonly",st=>st.getAll());if(s==="meta"){(all||[]).forEach(m=>S.meta[m.id]=m.v)}else S[s]=all||[]}}
   else{try{const j=JSON.parse(localStorage.getItem(DBNAME)||"null");if(j)Object.assign(S,j)}catch(e){}}
@@ -1031,12 +1027,29 @@ async function ensureProducts(){
   for(const p of S.produtos){if(!p.ftp){p.ftp={rev:"",data:"",params:ftpTemplate(!!p.ref)};await persist("produtos",p)}}
   for(const p of S.produtos){if(!p.preset){p.preset={};for(const k of ["MOLD","EST","FL"])p.preset[k]={N:null,nivel:p.nivel||"II",nqa:k==="FL"?p.nqa?.FL??(p.ref?0:null):null,proposta:k==="FL"&&!!p.ref&&p.nqa?.FL==null};await persist("produtos",p)}}
 }
+// Registros vindos do banco ou de backup entram em várias telas como HTML. Os campos que devem ser números ou códigos curtos são forçados a isso.
+function sanear(store,x){
+  if(!x||typeof x!=="object")return x;
+  const num=v=>{if(v===null||v===undefined||v==="")return v;const n=+v;return Number.isFinite(n)?n:0};
+  const cod=(v,re)=>typeof v==="string"&&re.test(v)?v:"";
+  if(store==="inspecoes"){
+    for(const k of ["N","n","d","ac","re"])if(k in x)x[k]=num(x[k]);
+    if("nivel"in x)x.nivel=cod(x.nivel,/^(S[1-4]|I{1,3})$/);
+    for(const k of ["letra0","letra"])if(k in x)x[k]=cod(x[k],/^[A-Z]{1,2}$/);
+    if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
+    for(const o of [x.c100,x.c100?.antes])if(o&&typeof o==="object")for(const k of ["N","d","reprov","aprov","total","n"])if(k in o)o[k]=num(o[k]);
+  }
+  return x;
+}
 async function putLocal(store,obj){const arr=S[store],i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);if(idb)await tx(store,"readwrite",st=>st.put(obj));else saveLS()}
 async function delLocal(store,id){S[store]=S[store].filter(x=>x.id!==id);if(idb)await tx(store,"readwrite",st=>st.delete(id));else saveLS()}
 async function persist(store,obj){
-  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);
-  if(cloudState==="ok"&&!obj.demo)await pushRow(store,obj.id,false);else if(cloudConfigured()&&!localMode()&&!obj.demo)await enqueue(store,obj.id,false);
+  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);await enviarOuGuardar(store,obj);
   updateDbStatus();
+}
+async function enviarOuGuardar(store,obj){
+  if(obj.demo)return;
+  if(cloudState==="ok")await pushRow(store,obj.id,false);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false);
 }
 async function remove(store,id,info){
   const was=S[store].find(x=>x.id===id);const keep=was?{...was,...(info||{}),excluidoEm:new Date().toISOString(),excluidoPor:user?.email||""}:null;await delLocal(store,id);
@@ -1046,7 +1059,7 @@ async function remove(store,id,info){
 async function setMeta(k,v){S.meta[k]=v;if(idb)await tx("meta","readwrite",st=>st.put({id:k,v}));else saveLS()}
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 function snapshot(){return {sistema:"JSP Inspeção por Amostragem",versao:2,exportadoEm:new Date().toISOString(),inspecoes:S.inspecoes.filter(x=>!x.demo),investigacoes:S.investigacoes.filter(x=>!x.demo),produtos:S.produtos,maquinas:S.maquinas,causas:S.causas,falhas:S.falhas,pesagens:S.pesagens.filter(x=>!x.demo)}}
-async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){const keep=r.updatedAt;await persist(st,r);n++}}}return n}
+async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){sanear(st,r);await putLocal(st,r);await enviarOuGuardar(st,r);n++}}}updateDbStatus();return n}
 // ---- nuvem ----
 function cfg(){return {url:(S.meta.cloudUrl||CLOUD_CFG.url||"").trim(),key:(S.meta.cloudKey||CLOUD_CFG.key||"").trim()}}
 const cloudConfigured=()=>{const c=cfg();return !!(c.url&&c.key)};
@@ -1057,10 +1070,24 @@ async function onPermErr(){ // o banco recusou a gravação: confere se o acesso
   const st=await recheckAccess();
   if(st==="ok")toast("O banco recusou uma alteração por falta de permissão. Ela fica guardada neste aparelho; avise o administrador.");
 }
+// Envia uma linha ao banco. Regra igual à da leitura: vale a versão mais nova; registro excluído no banco não volta.
+// Devolve false quando o banco já tinha versão mais nova (a local foi trocada por ela).
+async function enviarLinha(store,id,del,obj){
+  if(!del){
+    const {data:srv,error:e0}=await sb.from(store).select("excluido,dados").eq("id",id).maybeSingle();if(e0)throw e0;
+    if(srv&&(srv.excluido||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
+      if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id){sanear(store,srv.dados);await putLocal(store,srv.dados)}
+      pullCloud.mudou=true;return false}
+  }
+  const {error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email});if(error)throw error;return true;
+}
 async function pushRow(store,id,del,keep){
-  const obj=del?(keep||{}):S[store].find(x=>x.id===id);
-  try{const {error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email});if(error)throw error;return true}
-  catch(e){await enqueue(store,id,del,keep);
+  const obj=del?(keep||{}):S[store].find(x=>x.id===id);if(!obj)return true;
+  const item=await enqueue(store,id,del,keep); // guarda na fila antes de enviar: se o aparelho dormir no meio do envio, nada se perde
+  try{const ok=await enviarLinha(store,id,del,obj);await tirarDaFila(item);
+    if(!ok){toast("Este registro tinha uma versão mais nova no banco. Ela foi mantida.");try{render()}catch(e){}}
+    return ok}
+  catch(e){
     if(isPermErr(e)){onPermErr();return false}
     setCloud("offline","Sem conexão com o banco: as alterações ficam guardadas neste aparelho e serão enviadas automaticamente.");return false}
 }
@@ -1068,21 +1095,27 @@ async function pushRow(store,id,del,keep){
 async function recheckAccess(){
   if(!sb||!user||localMode())return "ok";
   try{const {data,error}=await sb.from("colaboradores").select("email,nome,papel,ativo").eq("email",(user.email||"").toLowerCase()).maybeSingle();if(error)throw error;
-    if(!data||!data.ativo){colab=null;colabStatus=data?"bloqueado":"pendente";setCloud("negado");draft=null;render();return "negado"}
+    if(!data||!data.ativo){colab=null;colabStatus=data?"bloqueado":"pendente";setCloud("negado");render();return "negado"}
     const mudou=colab&&colab.papel!==data.papel;colab=data;if(mudou){await loadPendentes();render()}return "ok";
   }catch(e){return "erro"}
 }
-async function enqueue(store,id,del,keep){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));f.push({store,id,del,keep:del?(keep||null):null});await setMeta("fila",f)}
-async function flushQueue(){const f=[...(S.meta.fila||[])];if(!f.length||!sb||!user)return;const rest=[];
-  let perm=false;
-  for(const q of f){const obj=S[q.store].find(x=>x.id===q.id);
-    if(!q.del&&!obj)continue; // registro já não existe neste aparelho: nada a enviar
-    try{const {error}=await sb.from(q.store).upsert({id:q.id,dados:q.del?(q.keep||{}):obj,excluido:!!q.del,atualizado_por:user.email});if(error)throw error}catch(e){rest.push(q);if(isPermErr(e))perm=true}}
-  await setMeta("fila",rest);if(perm)onPermErr();updateDbStatus();
+async function enqueue(store,id,del,keep){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));const item={store,id,del,keep:del?(keep||null):null};f.push(item);await setMeta("fila",f);return item}
+const tirarDaFila=item=>setMeta("fila",(S.meta.fila||[]).filter(q=>q!==item));
+async function flushQueue(){
+  if(flushQueue._busy)return;const f=[...(S.meta.fila||[])];if(!f.length||!sb||!user)return;flushQueue._busy=true;
+  const feitos=new Set();let perm=false;
+  try{
+    for(const q of f){const obj=S[q.store].find(x=>x.id===q.id);
+      if(!q.del&&!obj){feitos.add(q);continue} // registro já não existe neste aparelho: nada a enviar
+      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
+    // tira só o que foi enviado: o que entrou na fila durante o envio continua nela
+    await setMeta("fila",(S.meta.fila||[]).filter(q=>!feitos.has(q)));
+  }finally{flushQueue._busy=false}
+  if(perm)onPermErr();updateDbStatus();
 }
 // Lê uma consulta inteira em páginas (o banco devolve no máximo 1.000 linhas por pedido)
 async function fetchAll(build){const out=[],PG=1000;for(let from=0;;from+=PG){const {data,error}=await build().range(from,from+PG-1);if(error)throw error;out.push(...(data||[]));if(!data||data.length<PG)break}return out}
-async function pullCloud(full){
+async function pullCloud(full,apagar=true){
   if(!sb||cloudState!=="ok"&&cloudState!=="offline")return;
   if(pullCloud._busy)return;pullCloud._busy=true;
   try{
@@ -1095,9 +1128,9 @@ async function pullCloud(full){
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
         if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
-        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){await putLocal(t,r.dados);mudou=true}}
+        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
     }
-    if(full){for(const t of TABLES){const ids=new Set((await fetchAll(()=>sb.from(t).select("id").eq("excluido",false).order("id",{ascending:true}))).map(r=>r.id));for(const x of [...S[t]])if(!x.demo&&!ids.has(x.id)&&!(S.meta.fila||[]).some(q=>q.id===x.id)){await delLocal(t,x.id);mudou=true}}}
+    if(full&&apagar){for(const t of TABLES){const ids=new Set((await fetchAll(()=>sb.from(t).select("id").eq("excluido",false).order("id",{ascending:true}))).map(r=>r.id));for(const x of [...S[t]])if(!x.demo&&!ids.has(x.id)&&!(S.meta.fila||[]).some(q=>q.id===x.id)){await delLocal(t,x.id);mudou=true}}}
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
     if(cloudState==="offline"){setCloud("ok","");await flushQueue()}
     return true;
@@ -1137,10 +1170,12 @@ async function checkColab(){
     if(!data){try{const {data:prim}=await sb.rpc("primeiro_acesso_admin");if(prim===true){({data,error}=await sb.from("colaboradores").select("email,nome,papel,ativo").eq("email",(user.email||"").toLowerCase()).maybeSingle());if(error)throw error;if(data)toast("Primeiro acesso ao sistema: sua conta é a de Administrador.")}}catch(e){}}
     if(!data||!data.ativo){colab=null;colabStatus=data?"bloqueado":"pendente";setCloud("negado");return}
     colab=data;colabStatus="ok";setCloud("ok");
-    const novaConta=S.meta.cloudUid!==user.id;
-    if(novaConta)await setMeta("fila",[]);
+    const novaConta=S.meta.cloudUid!==user.id,primeiroVinculo=!S.meta.cloudUid;
+    // a fila de envio não é apagada na troca de conta: o que ficou pendente neste aparelho é enviado antes de baixar do banco
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
-    await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);await flushQueue();await pullCloud(full);await ensureProducts();await loadPendentes();await mfaEstado();
+    await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
+    if(primeiroVinculo)await oferecerRegistrosLocais();
+    await flushQueue();await pullCloud(full,!primeiroVinculo);await ensureProducts();await loadPendentes();await mfaEstado();
   }catch(e){setCloud("offline","Sem conexão com o banco: usando a cópia deste aparelho.")}
 }
 let mfaAtivo=null;
@@ -1158,7 +1193,13 @@ async function loadPendentes(){
   if(!sb||colab?.papel!=="admin"){pendentes=[];return}
   try{const {data,error}=await sb.rpc("acessos_pendentes");if(error)throw error;pendentes=data||[]}catch(e){}
 }
-async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso com esta mesma conta.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
+// Primeiro acesso à nuvem num aparelho que já tinha registros feitos no modo local: nada é apagado; o usuário escolhe se envia
+async function oferecerRegistrosLocais(){
+  const L=[];for(const t of ["inspecoes","investigacoes","pesagens"])for(const x of S[t])if(!x.demo)L.push([t,x.id]);
+  if(!L.length)return;
+  if(await pergunta(`Enviar ${L.length===1?"1 registro feito":L.length+" registros feitos"} no modo local ao banco?\n\nEste aparelho tem registros que ainda não estão no banco compartilhado. Se enviar, todos os usuários passam a vê-los. Se não enviar, eles ficam só neste aparelho.`,{botao:"Enviar ao banco"}))for(const [t,id] of L)await enqueue(t,id,false);
+}
+async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
 function updateDbStatus(){
   const dot=$("#dbdot"),st=$("#dbstatus");if(!dot)return;
   const fila=(S.meta.fila||[]).length;
@@ -1250,6 +1291,7 @@ function setBar(h){const b=$("#actionbar");if(!b)return;b.innerHTML=h;b.hidden=!
 function setPage(h){_rendering=true;try{const a=document.activeElement;if(a&&a!==document.body&&$("#page").contains(a))a.blur();$("#page").innerHTML=h}finally{_rendering=false}}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtD=s=>s?s.split("-").reverse().join("/"):"—";
+const dataLocal=iso=>{const t=new Date(iso);return isNaN(t)?"":new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
 const prod=id=>S.produtos.find(p=>p.id===id);
@@ -1283,22 +1325,6 @@ function askReason(o,done){
   const t=$("#rsTxt"),ok=$("#rsOk");t.oninput=()=>ok.disabled=t.value.trim().length<5;
   $("#rsX").onclick=$("#rsC").onclick=()=>dlg.close();ok.onclick=()=>{const m=t.value.trim();dlg.close();done(m)};
   dlg.showModal();setTimeout(()=>t.focus(),50);
-}
-function pickFailures(pc,defs,num,done){
-  const dlg=$("#dlg");const allowed=new Set(defs.map(x=>x.id));let sel=new Set(pc.def);let q="";const P=prod(draft?.productId);const med={...(pc.med||{})};
-  const groups=GRUPOS_FALHA.map(nome=>({nome,ids:defs.filter(x=>defGrupo(x)===nome).map(x=>x.id)})).filter(g=>g.ids.length);
-  const draw=()=>{const ql=q.toLowerCase();
-    dlg.innerHTML=`<div class="sheet"><div class="sheet-h"><div><b>Falhas da peça ${num}</b><div class="muted small">Marque todas as falhas que esta peça apresenta (FS 070)</div></div><button class="iconbtn" id="pkX" aria-label="Fechar">✕</button></div>
-      <div class="sheet-s"><input id="pkQ" placeholder="Buscar falha…" value="${esc(q)}" autocomplete="off"></div>
-      <div class="sheet-b">${groups.map(g=>{const items=g.ids.filter(id=>!ql||DEF[id].nome.toLowerCase().includes(ql));if(!items.length)return "";return `<div class="fgroup"><div class="fgroup-h">${esc(g.nome)}</div>${items.map(id=>`<label class="fopt ${sel.has(id)?"on":""}"><input type="checkbox" data-fk="${id}" ${sel.has(id)?"checked":""}><span><b>${esc(DEF[id].nome)}</b><small>${esc(defSpec(id,P))}</small></span></label>${WEIGHT_DEFS.includes(id)&&sel.has(id)?`<div class="fmed"><label>Peso medido (kg)<input data-med="${id}" inputmode="decimal" value="${esc(med[id]||"")}" placeholder="Ex.: 1,560"></label><span class="fjudge" data-jd="${id}">${esc(judgeWeight(id,P,med[id]))}</span></div>`:""}`).join("")}</div>`}).join("")||'<p class="muted" style="padding:20px">Nenhuma falha encontrada.</p>'}</div>
-      <div class="sheet-f"><span class="small">${sel.size?`<b>${sel.size}</b> falha(s) marcada(s)`:"Nenhuma falha marcada"}</span><div class="row"><button class="btn" id="pkC">Cancelar</button><button class="btn primary" id="pkOk" ${sel.size?"":"disabled"}>Confirmar</button></div></div></div>`;
-    $$("#dlg [data-fk]").forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.fk):sel.delete(c.dataset.fk);const y=$("#dlg .sheet-b").scrollTop;draw();$("#dlg .sheet-b").scrollTop=y});
-    $$("#dlg [data-med]").forEach(i=>i.oninput=()=>{med[i.dataset.med]=i.value;const j=$(`#dlg [data-jd="${i.dataset.med}"]`);if(j)j.textContent=judgeWeight(i.dataset.med,P,i.value)});
-    const qi=$("#pkQ");qi.oninput=()=>{q=qi.value;draw();const n=$("#pkQ");n.focus();n.setSelectionRange(99,99)};
-    $("#pkX").onclick=$("#pkC").onclick=()=>{dlg.close();done(false)};
-    $("#pkOk").onclick=()=>{pc.def=defs.map(x=>x.id).filter(id=>sel.has(id));pc.med=Object.fromEntries(Object.entries(med).filter(([k,v])=>sel.has(k)&&String(v).trim()));dlg.close();done(true)};
-  };
-  dlg.className="sheetdlg";draw();dlg.showModal();
 }
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function csv(rows){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';return "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
@@ -1363,10 +1389,10 @@ function render(){
   if(route.p==="planos"){route={p:"teoria",id:"nbr"};history.replaceState(null,"","#teoria/nbr")} // endereço antigo
   // Inspetor usa só a tela do operador
   if(soOperador()&&!OPR[route.p]&&route.p!=="ajuda"){route={p:"operador",id:null};history.replaceState(null,"","#operador")}
-  else if(!soOperador()&&(route.p==="nova"||route.p==="cem"||(OPR[route.p]&&!simulaOp()))){route={p:"painel",id:null};history.replaceState(null,"","#painel")}
+  else if(!soOperador()&&(route.p==="nova"||(OPR[route.p]&&!simulaOp()))){route={p:"painel",id:null};history.replaceState(null,"","#painel")}
   document.body.classList.toggle("opmode",!!OPR[route.p]||(soOperador()&&route.p==="ajuda"));document.body.classList.remove("loginmode");
   const demo=S.inspecoes.some(x=>x.demo)||S.pesagens.some(x=>x.demo)||S.investigacoes.some(x=>x.demo);
-  ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,nova:pgNova,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
+  ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
   if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
   if(cloudState==="offline"&&!$("#offBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="offBanner"><span>${esc(cloudMsg)}</span><button class="btn sm" id="retry">Tentar de novo</button></div>`);$("#retry").onclick=async()=>{if(!sb)await initCloud();else if(user)await checkColab();render()}}
   if(cloudState==="off"&&!$("#cfgBanner")&&route.p!=="dados"){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="cfgBanner"><span><b>Banco compartilhado ainda não configurado.</b> Os registros estão só neste aparelho. Configure em “Dados e configuração”.</span></div>`)}
@@ -1494,7 +1520,7 @@ function pgAuthLanding(){
 let pf={dias:"",prod:""};
 function pgPainel(){
   head("Visão geral","Painel da qualidade");
-  const lim=pf.dias?new Date(Date.now()-(+pf.dias)*864e5).toISOString().slice(0,10):"";
+  const lim=pf.dias?new Date(Date.now()-(+pf.dias)*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10):"";
   const I=S.inspecoes.filter(x=>(!lim||x.data>=lim)&&(!pf.prod||x.productId===pf.prod)),tot=I.length,orig=I.filter(x=>!x.reap),acc=orig.filter(x=>x.result!=="R").length,rej=orig.filter(x=>x.result==="R").length;
   const ids=new Set(I.map(x=>x.id)),V=S.investigacoes.filter(v=>ids.has(v.inspecaoId));
   const open=V.filter(v=>(v.conclusao?.status||"aberta")!=="concluida").length;
@@ -1533,7 +1559,7 @@ function pgPainel(){
   h+=cepCartasHtml(DP[pfPeso]);
   // PPM e nível sigma (inspeções 100%)
   {const todos=cemFeitos(S.inspecoes.filter(x=>!pf.prod||x.productId===pf.prod)),per=cemFeitos(I);
-   const prods=[...new Set(todos.map(x=>x.productId))],mes=x=>(x.c100.fim||x.data||"").slice(0,7),meses=[...new Set(todos.map(mes))].sort();
+   const prods=[...new Set(todos.map(x=>x.productId))],mes=x=>(x.c100.fim?(x.c100.fim.length>10?dataLocal(x.c100.fim):x.c100.fim):x.data||"").slice(0,7),meses=[...new Set(todos.map(mes))].sort();
    const lin=(l,a,b)=>`<tr><td>${l}</td><td>${a.lotes}</td><td>${a.t.toLocaleString("pt-BR")}</td><td>${a.r.toLocaleString("pt-BR")}</td><td><b>${ppmFmt(a.ppm)}</b></td><td><b>${sigFmt(a.sig)}</b></td>${b?`<td class="muted">${b.lotes?`${ppmFmt(b.ppm)} · ${sigFmt(b.sig)}σ`:"—"}</td>`:""}</tr>`;
    h+=`<div class="card" id="ppmCard"><h2>PPM e nível sigma · lotes revisados (inspeção 100%)</h2><p class="muted small" style="margin-bottom:10px">PPM = peças não conformes trocadas ÷ peças inspecionadas × 1.000.000. Nível sigma com deslocamento de 1,5σ (convenção Seis Sigma). Acumulado = todas as inspeções 100% até hoje; a última coluna respeita o filtro de período do painel.</p>
    ${todos.length?`<h3 style="margin:0 0 6px">Por código do produto (acumulado)</h3><div class="tw"><table class="t"><thead><tr><th>Produto</th><th>Lotes 100%</th><th>Peças inspecionadas</th><th>Não conformes</th><th>PPM</th><th>Nível σ</th><th>No período filtrado</th></tr></thead><tbody>${prods.map(pid=>lin(`<b>${esc(prod(pid)?.nome||pid)}</b><br><span class="small muted">${esc(pid)}</span>`,cemSoma(todos.filter(x=>x.productId===pid)),cemSoma(per.filter(x=>x.productId===pid)))).join("")}${prods.length>1?lin("<b>Todos</b>",cemSoma(todos),cemSoma(per)):""}</tbody></table></div>
@@ -1563,133 +1589,6 @@ function pgPainel(){
   $$("[data-lote]").forEach(b=>b.onclick=()=>go(lotStage(S.inspecoes.find(x=>x.id===b.dataset.lote)).k==="disp"?"disposicao":"inspecao",b.dataset.lote));$$("[data-inv]").forEach(r=>r.onclick=()=>go("arvore",r.dataset.inv));
 }
 
-/* =========================================================================
-   7. PÁGINA: NOVA INSPEÇÃO (lote → plano → amostra → decisão)
-   ========================================================================= */
-let draft=null,draftRestored=false;
-const draftHasContent=d=>!!d&&(["productId","ponto","data","turno","maquina","molde","op","lote","inspetor","N","obs"].some(k=>String(d[k]||"").trim())||(d.pecas||[]).length>0||+d.nc>0||(d.defs||[]).length>0);
-function saveDraftSoon(){clearTimeout(window._dt);window._dt=setTimeout(()=>{const v=draftHasContent(draft)?JSON.parse(JSON.stringify(draft)):null;if(v||S.meta.rascunho)setMeta("rascunho",v)},500)}
-function newDraft(base){const d={id:uid(),productId:"",ponto:"",data:"",turno:"",maquina:"",molde:"",op:"",lote:"",inspetor:"",N:"",nivel:"",nqa:"",regime:null,applyR:false,defeitos:{},dOverride:null,obs:"",reap:false,refId:null,irregular:false};return Object.assign(d,base||{})}
-function pgNova(){
-  if(!S.produtos.length){head("Operação","Nova inspeção por amostragem");setPage(`<div class="card"><h2>Nenhum produto cadastrado</h2><p class="muted" style="margin:6px 0 12px">Cadastre pelo menos um produto para registrar inspeções.</p><button class="btn primary" id="toCad">Ir para Cadastros</button></div>`);$("#toCad").onclick=()=>{cadTab="produtos";go("cadastros")};return}
-  if(!draft||(draft.productId&&!prod(draft.productId)))draft=newDraft();
-  saveDraftSoon();
-  head("Operação","Nova inspeção por amostragem",`<button class="btn" id="clr">Limpar formulário</button>`);
-  const d=draft,p=prod(d.productId);d._rN=d.N;
-  if(p&&d.ponto&&!d.editOf){const ps0=presetOf(p,d.ponto);d.nivel="II";d.nqa=ps0.nqa!=null?String(ps0.nqa):""}else if(!d.nivel)d.nivel="II";
-  const nqaVal=d.nqa===""||d.nqa==null?"":+d.nqa;
-  const rs=d.productId&&d.ponto&&nqaVal!==""?regimeState(d.productId,d.ponto,nqaVal,d.editOf,localMode()):null;
-  let reg=rs?rs.reg:"N";if(rs&&reg==="N"&&rs.eligibleR?.ok&&d.applyR)reg="R";
-  const plan=samplingPlan(d.N,d.nivel,nqaVal===""?null:nqaVal,reg);
-  const defs=defsSeg(d.ponto),nsDefs=defsNS(d.ponto);d.ns=d.ns||{};
-  Object.keys(d.ns).forEach(k=>{if(!nsDefs.some(x=>x.id===k))delete d.ns[k]});
-  d.pecas=d.pecas||[];d.defs=(d.defs||[]).filter(k=>defs.some(x=>x.id===k));
-  if(d.pecas.length&&d.nc==null){d.nc=String(d.pecas.length);d.defs=[...new Set(d.pecas.flatMap(pc=>pc.def))].filter(k=>defs.some(x=>x.id===k));d.pecas=[]}
-  const dd=Math.floor(+d.nc)||0,semFalha=(dd>0&&!d.defs.length)?1:0,semPeca=d.defs.length>0&&dd===0,acima=plan&&(dd>plan.n||Object.values(d.ns).some(v=>+v>plan.n));
-  const pend=pendingTrees();
-  let verdict='<div class="verdict wait">Informe o lote e o NQA para gerar o plano.</div>',result=null;
-  if(plan){
-    const rAm=resultadoAmostra(dd,plan);
-    if(rAm==="A"){result="A";verdict=`<div class="verdict ok"><span class="big">Aceitar lote</span><span>${dd} peça(s) não conforme(s) ≤ Ac = ${plan.ac}</span></div>`}
-    else if(rAm==="R"){result="R";verdict=`<div class="verdict nc"><span class="big">Rejeitar lote</span><span>${dd} peça(s) não conforme(s) ≥ Re = ${plan.re}</span></div>`}
-    else{result="AR";verdict=`<div class="verdict warn"><span class="big">Aceitar lote</span><span>Ac &lt; d = ${dd} &lt; Re: aceito, mas os próximos lotes voltam ao regime normal (Tabela 4, nota ∆).</span></div>`}
-  }
-  const prevReap=d.reap?S.inspecoes.find(x=>x.id===d.refId):null;
-  const dupHtml=()=>{const dup=!d.reap&&(d.lote||"").trim()&&d.productId&&d.ponto?S.inspecoes.find(x=>!x.demo&&!x.reap&&x.id!==d.editOf&&x.productId===d.productId&&x.ponto===d.ponto&&(x.lote||"").trim().toLowerCase()===(d.lote||"").trim().toLowerCase()):null;return dup?`<div class="banner warn" style="margin:12px 0 0"><span><b>Este lote já tem inspeção neste ponto</b> (${fmtD(dup.data)}, ${dup.result==="R"?"rejeitado":"aceito"}). Confira o número do lote. Para inspecionar de novo um lote rejeitado, abra a inspeção anterior e use “Reapresentar lote”.</span><a class="btn sm" href="#inspecao/${dup.id}">Abrir a anterior</a></div>`:""};
-  let h=`<div class="split"><div>`;
-  if(pend.length)h+=`<div class="banner nc"><span><b>${pend.length} árvore(s) de falha ainda não preenchida(s)</b> de inspeções anteriores: ${pend.slice(0,4).map(v=>`<a href="#arvore/${v.id}">${esc(DEF[v.defeito]?.nome)} · lote ${esc(S.inspecoes.find(i=>i.id===v.inspecaoId)?.lote||"")}</a>`).join(", ")}${pend.length>4?"…":""}. Preencha antes de seguir, enquanto a informação ainda está fresca.</span></div>`;
-  if(draftRestored&&!d.editOf)h+=`<div class="banner info" id="rascB"><span><b>Rascunho recuperado.</b> Esta inspeção não tinha sido registrada; os dados preenchidos foram guardados neste aparelho. Confira e continue, ou use “Limpar formulário” para começar de novo.</span><button class="btn sm" id="rascX">Entendi</button></div>`;
-  if(d.editOf)h+=`<div class="banner info"><span><b>Corrigindo a inspeção do lote ${esc(d.lote)} (${fmtD(d.data)}).</b> Ajuste o que estiver errado e salve: o registro original é substituído e a correção fica registrada com seu usuário e o motivo. As árvores de falha já preenchidas são mantidas.</span><button class="btn sm" id="cancEdit">Cancelar correção</button></div>`;
-  if(d.reap)h+=`<div class="banner warn"><span><b>Reapresentação do lote ${esc(prevReap?.lote||"")}.</b> Só reapresente depois de reexaminar todas as unidades e retirar ou reparar as defeituosas (4.12.4). Reapresentações não contam para as regras de comutação.</span></div>`;
-  h+=`<div class="card"><p class="sec-title">1 · Identificação do lote</p><div class="grid g3">
-    <label class="f">Produto <span class="req">*</span><select id="f_productId"><option value="">Selecione o produto…</option>${S.produtos.map(x=>`<option value="${x.id}" ${x.id===d.productId?"selected":""}>${esc(x.id+" · "+x.nome)}</option>`).join("")}</select></label>
-    <label class="f">Ponto de inspeção <span class="req">*</span><select id="f_ponto"><option value="">Selecione o ponto…</option>${Object.entries(POINTS).map(([k,v])=>`<option value="${k}" ${k===d.ponto?"selected":""}>${v.nome} (${v.op})</option>`).join("")}</select></label>
-    <label class="f">Data <span class="req">*</span><span class="withbtn"><input type="date" id="f_data" value="${esc(d.data)}" max="${today()}"><button class="btn sm" id="f_hoje" type="button">Hoje</button></span></label>
-    <label class="f">OP<input id="f_op" value="${esc(d.op)}" placeholder="Nº da OP"></label>
-    <label class="f">Lote / rack <span class="req">*</span><input id="f_lote" value="${esc(d.lote)}" placeholder="Identificação do lote"></label>
-    <label class="f">Turno <span class="req">*</span><select id="f_turno"><option value="">Selecione…</option>${["1º","2º","3º","ADM"].map(t=>`<option ${t===d.turno?"selected":""}>${t}</option>`).join("")}</select></label>
-    <label class="f">Máquina <span class="req">*</span><select id="f_maquina"><option value="">Selecione a máquina…</option>${machineOptions(d.maquina)}</select></label>
-    <label class="f">Molde / ferramenta<input id="f_molde" value="${esc(d.molde)}"></label>
-    <label class="f">Inspetor(a) <span class="req">*</span><input id="f_inspetor" value="${esc(d.inspetor)}" list="dlInsp" autocomplete="off" placeholder="Seu nome"><datalist id="dlInsp">${[...new Set([colab?.nome,...S.inspecoes.filter(x=>!x.demo).sort((a,b)=>byTime(b,a)).map(x=>x.inspetor)].filter(Boolean))].slice(0,12).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label></div>
-    <div id="dupBox">${dupHtml()}</div>
-    ${d.ponto?`<p class="hint" style="margin-top:10px"><b>Controle atual no ${POINTS[d.ponto].nome} (Plano de Controle):</b> ${esc(POINTS[d.ponto].atual)}</p>`:""}</div>`;
-  const ps=presetOf(p,d.ponto),lastN=S.meta["lastN|"+d.productId+"|"+d.ponto];
-  const difN=ps.N!=null&&String(ps.N)!==String(d.N),difNiv=false,difNqa=false;
-  const tag=(dif,txt)=>dif?`<span class="pill warn" style="margin-left:6px">alterado · padrão ${txt}</span>`:`<span class="pill" style="margin-left:6px">pré-definido</span>`;
-  if(!p||!d.ponto)h+=`<div class="card"><p class="sec-title">2 · Parâmetros da amostragem (NBR 5426)</p><div class="pcempty">Escolha o <b>produto</b> e o <b>ponto de inspeção</b> na etapa 1. O tamanho do lote e o NQA vêm do cadastro do produto; o nível de inspeção é sempre o II.</div></div>`;
-  else   h+=`<div class="card"><p class="sec-title">2 · Parâmetros da amostragem (NBR 5426)</p>
-    <div class="banner info" style="margin-bottom:12px"><span><b>Pré-definição de ${esc(p?.nome||"produto")} · ${POINTS[d.ponto].nome}:</b> lote ${ps.N!=null?"<b>"+ps.N+" peças</b>":lastN!=null?"<b>"+lastN+" peças</b> (último usado)":"<b>a definir</b>"}, nível <b>${ps.nivel}</b>, NQA <b>${ps.nqa!=null?NQA[ps.nqa]:"a definir"}</b>${ps.proposta?' <span class="pill warn">NQA proposto pelo grupo · validar com a Qualidade</span>':""}. O nível e o NQA são fixos; só o tamanho do lote pode ser ajustado se o lote real for diferente. O plano (n, Ac, Re) é calculado automaticamente, seguindo as setas da tabela.</span></div>
-    <div class="grid g3">
-    <label class="f">Tamanho do lote (N) <span class="req">*</span>${d.N!==""?tag(difN,ps.N):""}<input id="f_N" type="number" min="1" step="1" value="${esc(d.N)}" placeholder="Nº de peças do lote"><span class="hint">Lote homogêneo: mesmo produto, mesmas condições e período (4.4).</span></label>
-    <label class="f">NQA <span class="pill" style="margin-left:6px">do cadastro</span>${d.nqa!==""?`<div class="fixval">${NQA[d.nqa]}%</div><span class="hint">Definido no cadastro do produto (4.2). Não pode ser alterado na inspeção.</span>`:`<div class="fixval" style="color:var(--nc)">Não cadastrado</div><span class="hint">${isGestor()?`Defina o NQA em <a href="#produto/${esc(p.id)}">Cadastros › ${esc(p.nome)}</a> para inspecionar este ponto.`:"Peça a um administrador para definir o NQA no cadastro do produto."}</span>`}</label>
-    <label class="f">Nível de inspeção <span class="pill" style="margin-left:6px">fixo</span><div class="fixval">II</div><span class="hint">Nível geral II, o padrão da norma (4.7.1).</span></label></div>
-    ${(difN||(ps.N==null&&d.N!==""))?`<div class="row" style="margin-top:10px">${isGestor()?'<button class="btn sm" id="setDefault">Salvar este tamanho de lote como padrão do produto neste ponto</button>':""}<button class="btn sm" id="useDefault" ${ps.N==null?"hidden":""}>Voltar ao tamanho cadastrado</button></div>`:""}
-    ${rs?`<div class="banner ${reg==="T"?"nc":reg==="R"?"ok":"info"}" style="margin:12px 0 0"><span><b>Regime: ${REG[reg]}.</b> ${esc(rs.reason)} ${rs.lots?`(${rs.lots} lote(s) desta série no banco)`:""}</span></div>`:""}
-    ${rs?.interrupt?`<div class="banner nc" style="margin-top:8px"><span><b>10 lotes seguidos em inspeção severa.</b> A norma recomenda interromper a inspeção por amostragem até haver ação de melhoria da qualidade (5.4).</span></div>`:""}
-    ${rs?.eligibleR?`<div class="banner ${rs.eligibleR.ok?"ok":"info"}" style="margin-top:8px"><span>${rs.eligibleR.ok?`<b>Elegível para inspeção atenuada (5.3.3):</b> 10 lotes aceitos em normal, ${rs.eligibleR.sumD} defeituosa(s) em ${rs.eligibleR.sumN} peças ≤ limite ${rs.eligibleR.lim} da Tabela 17. Requer produção regular e aprovação do responsável.<label style="display:flex;gap:8px;margin-top:6px;align-items:center"><input type="checkbox" id="f_applyR" style="width:auto;margin:0" ${d.applyR?"checked":""}> Aplicar regime atenuado neste lote (aprovado pelo responsável)</label>`:`10 lotes aceitos em normal, mas ${rs.eligibleR.lim==null?"a amostragem acumulada ainda não é suficiente para este NQA (Tabela 17, *)":`${rs.eligibleR.sumD} defeituosa(s) excede o limite ${rs.eligibleR.lim} da Tabela 17`}. Mantém normal.`}</span></div>`:""}
-  </div>`;
-  h+=`<div class="card" id="secPecas"><p class="sec-title">3 · Inspeção da amostra · peças não conformes</p>
-    ${plan?`<p class="muted" style="margin-bottom:10px">Retire <b>${plan.n} peças</b> do lote de forma aleatória (4.6) e classifique cada uma como <b>conforme</b> ou <b>não conforme</b> pela FS 070 e pelo Plano de Controle. Para cada peça não conforme, registre-a abaixo e marque a(s) falha(s) que ela apresenta: essa informação abre a árvore de falha logo após o registro.</p>`:'<p class="muted" style="margin-bottom:10px">O tamanho da amostra aparece depois de informar o lote e o NQA.</p>'}
-    <div class="pcsum"><div><span>Inspecionadas</span><b>${plan?plan.n:"—"}</b></div><div><span>Conformes</span><b style="color:var(--ok)">${plan?Math.max(0,plan.n-dd):"—"}</b></div><div><span>Não conformes (d)</span><b style="color:var(--nc)">${dd}</b></div></div>
-    <div class="ncrow"><span class="f" style="margin:0">Peças não conformes encontradas (d)</span><div class="stepper"><button type="button" class="btn" id="ncMenos" aria-label="Uma peça a menos" ${dd>0?"":"disabled"}>−</button><input id="f_nc" inputmode="numeric" value="${esc(String(d.nc??""))}" placeholder="0" aria-label="Peças não conformes"><button type="button" class="btn" id="ncMais" aria-label="Uma peça a mais" ${plan&&dd<plan.n?"":"disabled"}>+</button></div></div>
-    ${dd>0||d.defs.length?`<div class="f" style="margin-top:12px"><span>Falhas encontradas nessas peças <span class="req">*</span></span><span class="hint" style="margin:2px 0 8px">Marque todas as falhas que apareceram. Uma peça com várias falhas conta uma vez em d; cada falha marcada gera sua árvore.</span>${chipsFalhas(defs,d.defs,"data-fdef")}</div>`:`<div class="pcempty" style="margin-top:12px">${plan?"Se todas as peças da amostra estiverem conformes, deixe 0 e registre a inspeção.":"Informe o lote e o NQA para começar."}</div>`}
-    ${plan&&nsDefs.length?`<div class="nsbox"><b>Defeito que não separa o lote ${POINTS[d.ponto]?.nome==="Moldagem"?"na moldagem":"neste ponto"}</b><span class="hint" style="margin:2px 0 8px">Conta como defeito (árvore de falha, Pareto e indicadores), mas pela FS 070 as peças continuam no lote, então não entram em d nem reprovam o lote. Se a peça tiver também outro defeito, conte-a em d por esse outro defeito.</span>${nsDefs.map(df=>`<div class="ncrow"><span>${esc(df.nome)} · peças</span><div class="stepper"><button type="button" class="btn" data-nsm="${df.id}" aria-label="Uma a menos">−</button><input data-ns="${df.id}" inputmode="numeric" value="${esc(String(d.ns[df.id]??""))}" placeholder="0" aria-label="${esc(df.nome)}: peças"><button type="button" class="btn" data-nsp="${df.id}" aria-label="Uma a mais">+</button></div></div>`).join("")}</div>`:""}
-    <label class="f" style="margin-top:12px">Observações<textarea id="f_obs" placeholder="Condições do lote, fotos registradas…">${esc(d.obs)}</textarea></label></div>`;
-  h+=`</div><div class="sticky"><div class="plan"><div class="ph"><b>Plano de amostragem</b><span class="pill" style="background:#fff;color:var(--nav)">${REG[reg]} · ${REG_T[reg]}</span></div><div class="pb">`;
-  if(plan){h+=`<div class="bigs"><div><div class="l">Letra</div><div class="v">${plan.letter}</div></div><div><div class="l">Amostra (<span class="sym">n</span>)</div><div class="v">${plan.n}</div></div><div><div class="l">Ac</div><div class="v" style="color:var(--ok)">${plan.ac}</div></div><div><div class="l">Re</div><div class="v" style="color:var(--nc)">${plan.re}</div></div></div>
-    <div class="trace">Tabela 1: N = <b>${(+d.N).toLocaleString("pt-BR")}</b>, nível <b>${d.nivel}</b> → letra <b>${plan.letter0}</b>.<br>${REG_T[reg]} (${REG[reg].toLowerCase()}): NQA <b>${NQA[nqaVal]}</b>${plan.arrow?` → na letra ${plan.letter0} a célula tem seta ${plan.i>plan.i0?"↓":"↑"}: usar o primeiro plano ${plan.i>plan.i0?"abaixo":"acima"}, na letra <b>${plan.letter}</b>`:""} → tamanho da amostra n = <b>${plan.n}</b>, Ac = <b>${plan.ac}</b>, Re = <b>${plan.re}</b>.${plan.full?'<br><b>Amostra ≥ lote: inspecionar 100% das peças.</b>':""}${reg==="R"&&plan.re-plan.ac>1?`<br>Se Ac &lt; d &lt; Re, o lote é aceito e volta-se ao normal.`:""}</div>`}
-  else h+=`<p class="muted">Preencha o tamanho do lote e o NQA.</p>`;
-  h+=verdict+`</div></div>
-    <p class="hint" style="margin-top:10px">Amostragem simples por atributos, NBR 5426 (equivalente à MIL-STD-105D). Cada peça da amostra é classificada como conforme ou não conforme; d é o número de peças não conformes. NQA em % de peças defeituosas (0,010 a 10).</p></div></div>`;
-  setPage(h);
-  if($("#cancEdit"))$("#cancEdit").onclick=()=>{const id=d.editOf;draft=null;go("inspecao",id)};
-  const REQ1=[["productId","produto"],["ponto","ponto"],["data","data"],["lote","lote"],["turno","turno"],["maquina","máquina"],["inspetor","inspetor(a)"]];
-  const falta1=()=>REQ1.filter(([k])=>!String(d[k]||"").trim()).map(([,n])=>n);
-  const faltaTxt=()=>{const f=falta1();return f.length?"Preencha na etapa 1: "+f.join(", "):!plan?"Informe tamanho do lote e NQA":acima?"d não pode passar do tamanho da amostra":semFalha?"Marque as falhas encontradas":semPeca?"Informe quantas peças são não conformes":""};
-  const ready=!!(plan&&!falta1().length&&!semFalha&&!semPeca&&!acima);
-  const falta=faltaTxt();
-  setBar(`<div class="bar-info">${plan?`<span class="bar-plan">N <b>${d.N}</b> · n <b>${plan.n}</b> · Ac <b>${plan.ac}</b> · Re <b>${plan.re}</b> · d <b>${dd}</b></span> <span class="pill ${result==="R"?"nc":result==="AR"?"warn":"ok"}">${result==="R"?"Rejeitar lote":"Aceitar lote"}</span>`:""}<span class="bar-hint" id="saveHint">${falta||(dd?"A seguir: árvore de falha de cada falha encontrada":"")}</span></div>
-<button class="btn primary" id="save" ${ready?"":"disabled"}>${d.editOf?"Salvar correção":dd?"Registrar e ir para as árvores":"Registrar inspeção"}</button>`);
-  const canSave=()=>{const b=$("#save");if(!b)return;const ok=!!(plan&&!falta1().length&&!semFalha&&!semPeca&&!acima);b.disabled=!ok;const hn=$("#saveHint");if(hn)hn.textContent=faltaTxt()||(dd?"A seguir: árvore de falha de cada falha encontrada":"");saveDraftSoon()};
-  ["data","op","lote","maquina","molde","inspetor"].forEach(k=>{const el=$("#f_"+k);el.oninput=el.onchange=e=>{d[k]=e.target.value;canSave()}});
-  $("#f_hoje").onclick=()=>{d.data=today();$("#f_data").value=d.data;canSave()};
-  $("#f_lote").addEventListener("input",()=>{const b=$("#dupBox");if(b)b.innerHTML=dupHtml()});
-  $("#f_data").onblur=()=>{if(d.data&&d.data>today()){d.data="";$("#f_data").value="";toast("A data não pode ser futura.");canSave()}};
-  ["productId","ponto","nqa","nivel","turno"].forEach(k=>{const el=$("#f_"+k);if(el)el.onchange=e=>{d[k]=e.target.value;if(k==="productId"||k==="ponto")applyPreset(d);if(k!=="turno")pgNova();else canSave()}});
-  if($("#setDefault"))$("#setDefault").onclick=async()=>{p.preset=p.preset||{};p.preset[d.ponto]={...presetOf(p,d.ponto),N:+d.N>0?Math.floor(+d.N):null,nivel:"II"};await persist("produtos",p);toast("Pré-definição salva para "+POINTS[d.ponto].nome+".");pgNova()};
-  if($("#useDefault"))$("#useDefault").onclick=()=>{const keep={...d};applyPreset(d);if(d.N==="")d.N=keep.N;pgNova()};
-  if($("#f_N"))$("#f_N").oninput=e=>{d.N=e.target.value;clearTimeout(window._nt);window._nt=setTimeout(()=>{if(document.activeElement?.id!=="f_N")return;const y=window.scrollY;pgNova();window.scrollTo(0,y);const n=$("#f_N");if(!n)return;n.focus();const v=n.value;n.value="";n.value=v},800)};
-  if($("#f_N"))$("#f_N").onchange=e=>{d.N=e.target.value;clearTimeout(window._nt);if(d.N!==d._rN)pgNova()};
-  $("#f_obs").oninput=e=>{d.obs=e.target.value;saveDraftSoon()};
-
-  if($("#f_applyR"))$("#f_applyR").onchange=e=>{d.applyR=e.target.checked;pgNova()};
-  const keepY=fn=>{const y=window.scrollY;fn();pgNova();window.scrollTo(0,y)};
-  const addPiece=()=>{const id=uid();const pc={id,def:[],cav:""};pickFailures(pc,defs,d.pecas.length+1,ok=>{if(ok&&pc.def.length){d.pecas.push(pc);pgNova();const el=$("#pc_"+id);if(el)el.scrollIntoView({block:"center"})}})};
-  if($("#addPc"))$("#addPc").onclick=addPiece;
-  const setNc=v=>keepY(()=>{d.nc=String(Math.max(0,Math.min(plan?plan.n:9999,v)));if(!(+d.nc))d.defs=d.defs.filter(()=>true)});
-  if($("#ncMenos"))$("#ncMenos").onclick=()=>setNc(dd-1);if($("#ncMais"))$("#ncMais").onclick=()=>setNc(dd+1);
-  if($("#f_nc")){$("#f_nc").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"");d.nc=e.target.value;saveDraftSoon()};$("#f_nc").onchange=e=>setNc(Math.floor(+e.target.value)||0)}
-  const setNs=(k,v)=>keepY(()=>{d.ns[k]=String(Math.max(0,Math.min(plan?plan.n:9999,v)))});
-  $$("[data-nsm]").forEach(b=>b.onclick=()=>setNs(b.dataset.nsm,(+d.ns[b.dataset.nsm]||0)-1));$$("[data-nsp]").forEach(b=>b.onclick=()=>setNs(b.dataset.nsp,(+d.ns[b.dataset.nsp]||0)+1));
-  $$("[data-ns]").forEach(i=>{i.oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"");d.ns[i.dataset.ns]=e.target.value;saveDraftSoon()};i.onchange=e=>setNs(i.dataset.ns,Math.floor(+e.target.value)||0)});
-  $$("[data-fdef]").forEach(b=>b.onclick=()=>keepY(()=>{const k=b.dataset.fdef;d.defs=d.defs.includes(k)?d.defs.filter(z=>z!==k):d.defs.concat(k)}));
-  $$("[data-edpc]").forEach(b=>b.onclick=()=>{const pc=d.pecas.find(x=>x.id===b.dataset.edpc);pickFailures(pc,defs,d.pecas.indexOf(pc)+1,()=>keepY(()=>{}))});
-  $$("[data-rmpc]").forEach(b=>b.onclick=async()=>{if(await pergunta("Remover esta peça não conforme?"))keepY(()=>{d.pecas=d.pecas.filter(x=>x.id!==b.dataset.rmpc)})});
-  $$("[data-cav]").forEach(i=>i.oninput=()=>{d.pecas.find(x=>x.id===i.dataset.cav).cav=i.value});
-  $("#clr").onclick=async()=>{if(draftHasContent(draft)&&!await pergunta("Limpar tudo o que foi preenchido nesta inspeção?"))return;draft=newDraft();draftRestored=false;pgNova();window.scrollTo(0,0)};
-  if($("#rascX"))$("#rascX").onclick=()=>{draftRestored=false;$("#rascB").remove()};
-  if($("#save"))$("#save").onclick=async()=>{
-    if(d.editOf&&!d._motivo){askReason({titulo:"Motivo da correção",texto:"Explique o que foi corrigido nesta inspeção.",botao:"Salvar correção"},m=>{d._motivo=m;$("#save").click()});return}
-    const old=d.editOf?S.inspecoes.find(i=>i.id===d.editOf):null;
-    const rec={id:d.id,createdAt:old?old.createdAt:Date.now(),productId:d.productId,produto:p?.nome,ponto:d.ponto,data:d.data,turno:d.turno,maquina:d.maquina,molde:d.molde,op:d.op,lote:d.lote,inspetor:d.inspetor,N:+d.N,nivel:d.nivel,nqa:nqaVal,regime:reg,letra0:plan.letter0,letra:plan.letter,n:plan.n,ac:plan.ac,re:plan.re,inspecao100:plan.full,
-      pecas:[],defeitos:Object.fromEntries(d.defs.map(k=>[k,1])),naoSeg:Object.fromEntries(Object.entries(d.ns).filter(([,v])=>+v>0).map(([k,v])=>[k,+v])),modo:"qtd",d:dd,result,obs:d.obs,reap:d.reap,refId:d.refId,reacao:{},demo:false};
-    if(old){rec.reacao=old.reacao||{};["disp","dispHist","c100","c100Hist"].forEach(k=>{if(old[k]!==undefined)rec[k]=old[k]});rec.correcoes=[...(old.correcoes||[]),{em:new Date().toISOString(),por:user?.email||d.inspetor,motivo:d._motivo,antes:{N:old.N,nqa:old.nqa,d:old.d,result:old.result,lote:old.lote,defeitos:old.defeitos}}]}
-    await persist("inspecoes",rec);await setMeta("lastInspector",d.inspetor);await setMeta("lastN|"+d.productId+"|"+d.ponto,+d.N);draft=null;draftRestored=false;clearTimeout(window._dt);await setMeta("rascunho",null);
-    const tipos=[...d.defs,...nsKeys(rec)];
-    if(old){for(const k of tipos){const v=await createInvestigation(rec,k);if(v.pecas!=null){v.pecas=null;await persist("investigacoes",v)}}for(const v of S.investigacoes.filter(v=>v.inspecaoId===rec.id&&!rec.defeitos[v.defeito]&&!treeFilled(v)))await remove("investigacoes",v.id,{excluidoMotivo:"Falha removida na correção da inspeção"});const pend=S.investigacoes.filter(v=>v.inspecaoId===rec.id&&!treeFilled(v));toast("Correção salva.");if(pend.length)go("arvore",pend[0].id);else go("inspecao",rec.id);return}
-    if(tipos.length){const ids=[];for(const k of tipos)ids.push((await createInvestigation(rec,k)).id);toast("Inspeção registrada. Preencha agora a árvore de falha.");go("arvore",ids[0])}
-    else{toast(result==="R"?"Lote rejeitado registrado. Siga o plano de reação.":"Inspeção registrada.");go("inspecao",rec.id)}};
-}
 
 /* =========================================================================
    8. PÁGINAS: LISTA E DETALHE DA INSPEÇÃO
@@ -1768,7 +1667,6 @@ function pgInspecao(){
   $$("[data-inv]").forEach(r=>r.onclick=()=>go("arvore",r.dataset.inv));
   $$("[data-rx]").forEach(c=>c.onchange=async()=>{x.reacao=x.reacao||{};x.reacao[c.dataset.rx]=c.checked;x.reacao[c.dataset.rx+"_em"]=c.checked?Date.now():null;await persist("inspecoes",x);pgInspecao()});
   if($("#delI"))$("#delI").onclick=()=>askReason({titulo:"Excluir inspeção do lote "+(x.lote||""),texto:`A inspeção e ${invs.length?invs.length+" árvore(s) de falha ligada(s) a ela":"seus registros"} deixam de aparecer para todos. O registro fica guardado no banco com o motivo, para rastreabilidade.`,botao:"Excluir inspeção",perigo:true},async motivo=>{for(const v of invs)await remove("investigacoes",v.id,{excluidoMotivo:motivo});await remove("inspecoes",x.id,{excluidoMotivo:motivo});toast("Inspeção excluída.");go("inspecoes")});
-  if($("#editI"))$("#editI").onclick=()=>{draft=newDraft({id:x.id,editOf:x.id,createdAt:x.createdAt,productId:x.productId,ponto:x.ponto,data:x.data,turno:x.turno||"",maquina:x.maquina||"",molde:x.molde||"",op:x.op||"",lote:x.lote||"",inspetor:x.inspetor||"",N:String(x.N),nivel:x.nivel,nqa:String(x.nqa),applyR:x.regime==="R",pecas:[],nc:String(x.d||0),defs:Object.keys(x.defeitos||{}),ns:Object.fromEntries(Object.entries(x.naoSeg||{}).map(([k,v])=>[k,String(v)])),obs:x.obs||"",reap:!!x.reap,refId:x.refId||null});go("nova")};
 }
 /* =========================================================================
    8b. DESTINO DO LOTE: decisão de disposição, inspeção 100% e resultado final
@@ -1880,6 +1778,10 @@ function pgDisposicao(){
   $$("[data-goinv]").forEach(b=>b.onclick=()=>go("arvore",b.dataset.goinv));
   $$("[data-inv]").forEach(r=>r.onclick=()=>go("arvore",r.dataset.inv));
   async function salvar(){if(!valid()||bloq)return;
+    const y=S.inspecoes.find(i=>i.id===x.id);
+    if(!y){go("inspecoes");return}
+    if(y.disp){toast("Este lote já foi decidido por outra pessoa.");go("inspecao",y.id);return}
+    if(y!==x)Object.assign(x,y); // trabalha sobre a versão mais recente do lote
     const em=new Date().toISOString(),por=decidedBy()||x.inspetor||"";
     x.disp={tipo:D.tipo,motivo:D.tipo==="aceitar"?D.motivo:"",just:D.just.trim(),em,por,amostragem:x.result,arvores:tr.map(v=>v.id)};
     x.dispHist=[...(x.dispHist||[]),{...x.disp}];
@@ -1893,7 +1795,7 @@ function pgDisposicao(){
 
 /* ---------- Tela: Inspeção 100% (etapa complementar da inspeção do lote) ---------- */
 let c100T=null,c100X=null;
-function c100Save(x){x.updatedAt=Date.now();putLocal("inspecoes",x);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
+function c100Save(x){x.updatedAt=Date.now();putLocal("inspecoes",x);if(cloudConfigured()&&!localMode()&&!x.demo)enqueue("inspecoes",x.id,false);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
 function c100Flush(){clearTimeout(c100T);if(c100X){const y=c100X;c100X=null;return persist("inspecoes",y)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")c100Flush()});
 window.addEventListener("pagehide",()=>c100Flush());
@@ -1938,7 +1840,7 @@ function opSave(){const keep=opTem(OP);setMeta("opRascunho",keep?JSON.parse(JSON
 function opPlan(o){
   const p=prod(o.productId);if(!p||!o.ponto)return {};
   const ps=presetOf(p,o.ponto);if(ps.nqa==null)return {erro:`Este produto ainda não tem NQA cadastrado para ${POINTS[o.ponto].nome}. Avise a Qualidade.`};
-  const N=Math.floor(+String(o.N).replace(/\D/g,""));if(!(N>=2))return {nqa:ps.nqa};
+  const N=Math.floor(+String(o.N).replace(/\D/g,""));if(!(N>=1))return {nqa:ps.nqa};
   const rs=regimeState(o.productId,o.ponto,ps.nqa,null,localMode()),reg=rs?rs.reg:"N";
   return {nqa:ps.nqa,reg,N,plan:samplingPlan(N,"II",ps.nqa,reg)};
 }
@@ -2101,9 +2003,12 @@ function pgOpNova(){
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
   const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
+  // o mesmo número de lote contado duas vezes infla a série da regra 5.3.3 e as taxas do Painel
+  const lt=o.lote.trim().toLowerCase(),rep=S.inspecoes.find(x=>!x.demo&&!x.reap&&x.productId===o.productId&&x.ponto===o.ponto&&(x.lote||"").trim().toLowerCase()===lt);
+  if(rep&&!await pergunta(`Este lote já foi inspecionado\n\nO lote ${o.lote.trim()} deste produto e ponto já foi registrado em ${fmtD(rep.data)}. Registrar de novo conta o lote duas vezes na série e nas taxas do Painel. Se for a reapresentação do lote, use a inspeção do lote já registrado.`,{botao:"Registrar mesmo assim"}))return;
   const rec={id:uid(),createdAt:Date.now(),productId:o.productId,produto:p.nome,ponto:o.ponto,data:today(),turno:o.turno,maquina:o.maquina,molde:(o.molde||"").trim(),op:(o.op||"").trim(),lote:o.lote.trim(),inspetor:colab?.nome||user?.email||"Operador",N:+o.N,nivel:"II",nqa:P.nqa,regime:P.reg,letra0:plan.letter0,letra:plan.letter,n:plan.n,ac:plan.ac,re:plan.re,inspecao100:plan.full,
     pecas:[],defeitos:Object.fromEntries(o.defs.map(k=>[k,1])),naoSeg:Object.fromEntries(Object.entries(o.ns||{}).filter(([,v])=>+v>0).map(([k,v])=>[k,+v])),modo:"qtd",d,result,obs:(o.obs||"").trim(),amostraConfirmada:!!o.confirmado,reap:false,refId:null,reacao:{},demo:false,origem:"operador",criadoPor:user?.email||""};
-  await persist("inspecoes",rec);await setMeta("lastN|"+rec.productId+"|"+rec.ponto,rec.N);
+  await persist("inspecoes",rec);
   OP=null;clearTimeout(window._opt);await setMeta("opRascunho",null);
   const tipos=[...o.defs,...nsKeys(rec)],ids=[];
   for(const k of tipos)ids.push((await createInvestigation(rec,k)).id);
@@ -2869,7 +2774,9 @@ function pgDados(){
   $("#demoOn").onclick=loadDemo;
   $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
     await removerDemo()};
-  $("#wipe").onclick=async()=>{if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
+  $("#wipe").onclick=async()=>{
+    if(cloudState==="ok"){await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
+    if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
 /* =========================================================================
    CADASTROS: produtos (com FTP), máquinas e usuários
@@ -2941,7 +2848,7 @@ function pgCadastros(){
 }
 async function delProduto(id){const p=prod(id);if(!p)return;const ni=S.inspecoes.filter(x=>x.productId===id).length;
   if(!await pergunta(`Excluir o produto ${p.id} · ${p.nome}?`+(ni?`\n\nAs ${ni} inspeção(ões) já registradas deste produto continuam guardadas no histórico.`:"")+"\n\nA FTP e as pré-definições deste produto serão apagadas."))return;
-  await remove("produtos",id);if(draft?.productId===id)draft=null;toast("Produto excluído.");cadTab="produtos";go("cadastros")}
+  await remove("produtos",id);toast("Produto excluído.");cadTab="produtos";go("cadastros")}
 // Quadro do funil no cadastro e na teoria: NQA e plano normal de cada etapa para um lote de exemplo
 function funilHtml(p,N=500){
   const fl=nqaFinal(p);
@@ -4074,7 +3981,7 @@ async function removerDemo(){
     for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
     for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
     const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
-    if(draft?.demo)draft=null;toast("Dados DEMO removidos.");render()
+    toast("Dados DEMO removidos.");render()
 }
 async function loadDemo(){
   if(!S.produtos.length){toast("Cadastre um produto antes de gerar a demonstração.");return}
@@ -4618,7 +4525,7 @@ async function demoOcorrencias(){
 $("#menuBtn").onclick=()=>{const o=document.body.classList.toggle("menuopen");$("#menuBtn").setAttribute("aria-expanded",o)};
 $("#logout").onclick=signOut;
 (async function init(){
-  await openDB();await loadAll();if(draftHasContent(S.meta.rascunho)){draft=S.meta.rascunho;draftRestored=true}await initCloud();
+  await openDB();await loadAll();await initCloud();
   if(cloudState!=="login"&&cloudState!=="negado")await ensureProducts();
   if(PILOTO&&!S.meta.pilotoIni){await setMeta("pilotoIni",1);try{await loadDemo()}catch(e){}}
   const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]||p==="planos"))route={p,id:id||null};

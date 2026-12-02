@@ -4,11 +4,13 @@
 -- no fim, DESFAZ tudo (a mensagem de "erro" final é proposital: ela traz o
 -- resultado e cancela a transação, então nenhum dado é alterado).
 --
--- Resultado esperado (testado em 25/11/2026):
+-- Este teste lê os usuários reais. As proteções do script 13 têm teste próprio (teste_protecoes.sql).
+-- Resultado esperado (testado em 25/11/2026; a regra da base da carta X-R foi acrescentada em 01/12/2026):
 --   anônimo: bloqueado · usuário não cadastrado: lê 0 e não inclui nada
 --   inspetor: lê os registros, não altera produtos nem outros usuários,
 --             não lê a auditoria e não exclui usuários
---   gestor:   altera produtos, não altera usuários, não lê a auditoria
+--   gestor:   altera produtos, não altera usuários, não lê a auditoria; cria a base da carta X-R
+--   inspetor: registra subgrupos de pesagem, mas não cria nem altera a base (id base_...)
 --   admin:    tudo, inclusive auditoria e usuários
 --   quem ativou a verificação em duas etapas: lê 0 só com a senha (aal1)
 --             e lê tudo depois do código (aal2)
@@ -41,8 +43,14 @@ begin
     select count(*) into n from public.auditoria_recente(5); r := r||u.papel||' lê auditoria: '||n||' linha(s)'||E'\n';
     begin perform public.excluir_usuario('ninguem@exemplo.com'); r := r||u.papel||' excluir usuário: permitido'||E'\n';
     exception when others then r := r||u.papel||' excluir usuário: bloqueado'||E'\n'; end;
+    begin insert into public.pesagens(id, dados) values ('base_teste_x','{}'); r := r||u.papel||' cria base da carta X-R: permitido'||E'\n';
+    exception when others then r := r||u.papel||' cria base da carta X-R: bloqueado'||E'\n'; end;
+    begin insert into public.pesagens(id, dados) values ('sg_teste_x','{}'); r := r||u.papel||' registra subgrupo de pesagem: permitido'||E'\n';
+    exception when others then r := r||u.papel||' registra subgrupo de pesagem: bloqueado (ERRO!)'||E'\n'; end;
     perform set_config('role','postgres',true);
   end loop;
+  select count(distinct papel) into n from public.colaboradores where ativo;
+  r := r||case when n < 3 then 'ATENÇÃO: só '||n||' perfil(is) com usuário ativo; o teste não cobre os três perfis'||E'\n' else 'os três perfis foram testados'||E'\n' end;
 
   select au.id, c.email into u from public.colaboradores c join auth.users au on lower(au.email)=c.email where c.ativo limit 1;
   insert into auth.mfa_factors(id,user_id,friendly_name,factor_type,status,created_at,updated_at)

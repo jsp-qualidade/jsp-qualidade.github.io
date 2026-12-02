@@ -34,6 +34,8 @@ if n != 1: sys.exit("CLOUD_CFG não encontrado")
 troca('const DBNAME="jsp-qualidade-amostragem"', 'const DBNAME="jsp-qualidade-piloto"')
 s, n = re.subn(r"<title>([^<]*)</title>", r"<title>\1 · Piloto</title>", s, count=1)
 
+if "okcnwdoxxwslmpptlyhs" in s:  # o piloto não pode conter o endereço do banco real
+    sys.exit("O endereço do banco real apareceu na versão piloto")
 saida.mkdir(parents=True, exist_ok=True)
 (saida / "Sistema_JSP_Piloto.html").write_text(s, encoding="utf-8")
 if "--site" in sys.argv:  # versão publicada no site (jsp-qualidade.github.io/piloto/)

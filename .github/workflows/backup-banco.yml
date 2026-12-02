@@ -9,7 +9,9 @@
 # O arquivo sai CRIPTOGRAFADO (AES-256 com a frase acima) e fica 30 dias em Actions > Artifacts.
 # O repositório é público: nunca publique o backup sem criptografia.
 # Para abrir:  gpg --decrypt backup_AAAA-MM-DD.sql.gz.gpg | gunzip > backup.sql
-# Para restaurar num projeto novo: psql "<conexão do projeto novo>" -f backup.sql
+# Para restaurar num projeto novo: rodar os scripts banco/01 a 13, depois psql "<conexão do projeto novo>" -f backup.sql.
+# O backup não leva os privilégios (--no-privileges) nem a tabela orientacao_usuario (depende dos usuários do Auth);
+# os scripts 07, 12 e 13 refazem os privilégios. Teste a restauração num projeto vazio antes de precisar dela.
 name: "Backup semanal do banco"
 
 on:
@@ -44,6 +46,10 @@ jobs:
           esac
           case "$L" in *"[YOUR-PASSWORD]"*|*"YOUR-PASSWORD"*) echo "::error::SUPABASE_DB_URL ainda tem [YOUR-PASSWORD]: troque pela senha do banco."; exit 1;; esac
           case "$L" in *":5432/"*) ;; *) echo "::warning::SUPABASE_DB_URL não usa a porta 5432 (Session pooler). Confira se copiou o Session pooler.";; esac
+          # O arquivo fica em Artifacts de um repositório público: a única barreira é a frase, então ela precisa ser longa
+          if [ "${#PW}" -lt 20 ]; then
+            echo "::warning::BACKUP_PASSPHRASE tem menos de 20 caracteres. Troque por uma frase mais longa: qualquer pessoa com conta no GitHub pode baixar o arquivo criptografado e tentar adivinhar a frase."
+          fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
       - name: Gerar backup criptografado
         if: steps.chk.outputs.ok == 'true'
@@ -55,8 +61,8 @@ jobs:
           DB=$(printf '%s' "$DB" | tr -d '\r\n' | sed -e "s/^[[:space:]\"']*//" -e "s/[[:space:]\"']*$//")
           export DB
           F="backup_$(date -u +%F).sql.gz.gpg"
-          docker run --rm -e DB postgres:17 sh -c 'pg_dump "$DB" --no-owner --no-privileges --schema=public --schema=private --schema=audit' \
-            | gzip -9 | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$PW" -o "$F"
+          docker run --rm -e DB postgres:17 sh -c 'pg_dump "$DB" --no-owner --no-privileges --schema=public --schema=private --schema=audit --exclude-table-data=public.orientacao_usuario' \
+            | gzip -9 | gpg --batch --yes --symmetric --cipher-algo AES256 --s2k-mode 3 --s2k-digest-algo SHA512 --s2k-count 65011712 --passphrase "$PW" -o "$F"
           ls -la "$F"
           echo "ARQ=$F" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
