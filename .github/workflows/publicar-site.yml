@@ -21,6 +21,7 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -47,5 +48,16 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
+      - name: Esperar o artefato aparecer na lista da API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # a lista de artefatos demora um instante para refletir o envio; sem esta espera a publicação às vezes falha
+          for i in $(seq 1 12); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[]|select(.name=="github-pages")]|length')
+            [ "$n" -ge 1 ] && { echo "Artefato encontrado."; exit 0; }
+            sleep 5
+          done
+          echo "Artefato não apareceu na lista."; exit 1
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
