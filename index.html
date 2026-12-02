@@ -1116,7 +1116,8 @@ async function flushQueue(){
 }
 // Lê uma consulta inteira em páginas (o banco devolve no máximo 1.000 linhas por pedido)
 async function fetchAll(build){const out=[],PG=1000;for(let from=0;;from+=PG){const {data,error}=await build().range(from,from+PG-1);if(error)throw error;out.push(...(data||[]));if(!data||data.length<PG)break}return out}
-async function pullCloud(full,apagar=true){
+// Registro que não está no banco nunca é apagado do aparelho: exclusões chegam como linhas marcadas (excluido=true) e o que ainda não foi enviado precisa ficar
+async function pullCloud(full){
   if(!sb||cloudState!=="ok"&&cloudState!=="offline")return;
   if(pullCloud._busy)return;pullCloud._busy=true;
   try{
@@ -1131,7 +1132,6 @@ async function pullCloud(full,apagar=true){
         if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
         const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
     }
-    if(full&&apagar){for(const t of TABLES){const ids=new Set((await fetchAll(()=>sb.from(t).select("id").eq("excluido",false).order("id",{ascending:true}))).map(r=>r.id));for(const x of [...S[t]])if(!x.demo&&!ids.has(x.id)&&!(S.meta.fila||[]).some(q=>q.id===x.id)){await delLocal(t,x.id);mudou=true}}}
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
     if(cloudState==="offline"){setCloud("ok","");await flushQueue()}
     return true;
@@ -1176,7 +1176,7 @@ async function checkColab(){
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
     await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
     if(primeiroVinculo)await oferecerRegistrosLocais();
-    await flushQueue();await pullCloud(full,!primeiroVinculo);await ensureProducts();await loadPendentes();await mfaEstado();
+    await flushQueue();await pullCloud(full);await ensureProducts();await loadPendentes();await mfaEstado();
   }catch(e){setCloud("offline","Sem conexão com o banco: usando a cópia deste aparelho.")}
 }
 let mfaAtivo=null;

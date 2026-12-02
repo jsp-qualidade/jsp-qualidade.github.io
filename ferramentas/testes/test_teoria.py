@@ -715,6 +715,9 @@ def t_sync_troca_de_conta_e_limpar(pg):
       sb.rpc=async()=>({data:false});user={email:'b@teste',id:'u-bruno'};await checkColab();
       return [!!__db.inspecoes?.p1,S.inspecoes.some(x=>x.id==='p1')]}""")
     igual(r, [True, True], "registro pendente foi enviado e continua no aparelho")
+    # a carga completa não apaga do aparelho o que o banco não tem (registro do modo local, por exemplo)
+    r = pg.evaluate("""async()=>{await persist('inspecoes',"""+INSP % ("local1","L1")+""");__db.inspecoes={};const ok=await pullCloud(true);return [ok,S.inspecoes.some(x=>x.id==='local1')]}""")
+    igual(r, [True, True], "pull completo não apaga registro que só existe no aparelho")
 
 
 @teste
