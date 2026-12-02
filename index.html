@@ -1133,7 +1133,7 @@ async function pullCloud(full){
         const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
     }
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
-    if(cloudState==="offline"){setCloud("ok","");await flushQueue()}
+    if(cloudState==="offline"){if(!colab&&user){await checkColab();return true}setCloud("ok","");await flushQueue()}
     return true;
   }catch(e){if(isPermErr(e))onPermErr();else setCloud("offline","Sem conexão com o banco: mostrando a última cópia deste aparelho.");return false}
   finally{pullCloud._busy=false}
@@ -2776,7 +2776,7 @@ function pgDados(){
   $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
     await removerDemo()};
   $("#wipe").onclick=async()=>{
-    if(cloudState==="ok"){await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
+    if(cloudState==="ok"||(cloudConfigured()&&!localMode())){if(cloudState==="ok")await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
     if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
 /* =========================================================================

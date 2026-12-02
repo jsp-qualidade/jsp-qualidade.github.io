@@ -706,6 +706,13 @@ def t_sync_troca_de_conta_e_limpar(pg):
     assert "não foram enviadas" in texto(pg, "#dlgQ"), texto(pg, "#dlgQ")
     pg.click('#dlgQ [data-q="ok"]'); pg.wait_for_timeout(300)
     igual(pg.evaluate("S.inspecoes.some(x=>x.id==='p1')"), True, "nada foi apagado")
+    # sem conexão (estado "offline") a regra é a mesma: pendência impede limpar
+    pg.evaluate("sessionStorage.removeItem('jsp-modo-local');cloudState='offline'"); pg.evaluate("go('dados')"); pg.wait_for_timeout(400)
+    pg.click("#wipe", timeout=3000); pg.wait_for_timeout(500)
+    assert "não foram enviadas" in texto(pg, "#dlgQ"), texto(pg, "#dlgQ")
+    pg.click('#dlgQ [data-q="ok"]'); pg.wait_for_timeout(300)
+    igual(pg.evaluate("S.inspecoes.some(x=>x.id==='p1')"), True, "nada foi apagado offline")
+    pg.evaluate("sessionStorage.setItem('jsp-modo-local','1');cloudState='ok'")
     # outra conta entra no mesmo aparelho: a fila continua e o registro não é apagado pela carga completa
     r = pg.evaluate("""async()=>{window.__falha=false;S.meta.cloudUid='u-ana';
       sb.from=(t)=>({select:(c)=>{const q={order:()=>q,gt:()=>q,eq:()=>q,range:async()=>({data:Object.entries(__db[t]||{}).map(([id,r])=>({id,dados:r.dados,excluido:r.excluido,atualizado_em:'2026-01-01T00:00:00Z'})),error:null}),maybeSingle:async()=>({data:null,error:null})};
