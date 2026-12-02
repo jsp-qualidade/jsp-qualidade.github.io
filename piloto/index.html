@@ -1028,28 +1028,43 @@ async function ensureProducts(){
   for(const p of S.produtos){if(!p.preset){p.preset={};for(const k of ["MOLD","EST","FL"])p.preset[k]={N:null,nivel:p.nivel||"II",nqa:k==="FL"?p.nqa?.FL??(p.ref?0:null):null,proposta:k==="FL"&&!!p.ref&&p.nqa?.FL==null};await persist("produtos",p)}}
 }
 // Registros vindos do banco ou de backup entram em várias telas como HTML. Os campos que devem ser números ou códigos curtos são forçados a isso.
+// devolve false quando o registro tem identificador com aspas, < > ou &: ele não entra no aparelho
 function sanear(store,x){
-  if(!x||typeof x!=="object")return x;
+  if(!x||typeof x!=="object")return false;
+  const idRuim=v=>v!==undefined&&v!==null&&(typeof v!=="string"||/["'<>&`\\]/.test(v)||v.length>200);
+  if(typeof x.id!=="string"||!x.id||[x.id,x.productId,x.inspecaoId,x.ocId].some(idRuim))return false;
   const num=v=>{if(v===null||v===undefined||v==="")return v;const n=+v;return Number.isFinite(n)?n:0};
   const cod=(v,re)=>typeof v==="string"&&re.test(v)?v:"";
   if(store==="inspecoes"){
     for(const k of ["N","n","d","ac","re"])if(k in x)x[k]=num(x[k]);
     if("nivel"in x)x.nivel=cod(x.nivel,/^(S[1-4]|I{1,3})$/);
     for(const k of ["letra0","letra"])if(k in x)x[k]=cod(x[k],/^[A-Z]{1,2}$/);
+    if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
+    if("regime"in x)x.regime=cod(x.regime,/^[a-z]{1,12}$/);
+    if("result"in x)x.result=cod(x.result,/^(A|R|AR)$/);
+    if("nqa"in x)x.nqa=num(x.nqa);
     if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
     for(const o of [x.c100,x.c100?.antes])if(o&&typeof o==="object")for(const k of ["N","d","reprov","aprov","total","n"])if(k in o)o[k]=num(o[k]);
+  }
+  if(store==="investigacoes"){
+    if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
+    if("pecas"in x)x.pecas=num(x.pecas);
+    if(x.oc&&typeof x.oc==="object"&&"qtd"in x.oc)x.oc.qtd=num(x.oc.qtd);
   }
   return x;
 }
 async function putLocal(store,obj){const arr=S[store],i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);if(idb)await tx(store,"readwrite",st=>st.put(obj));else saveLS()}
 async function delLocal(store,id){S[store]=S[store].filter(x=>x.id!==id);if(idb)await tx(store,"readwrite",st=>st.delete(id));else saveLS()}
-async function persist(store,obj){
-  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);await enviarOuGuardar(store,obj);
+async function persist(store,obj,opt){
+  // a versão de uma edição é sempre maior que a da versão em que ela se baseou, mesmo com o relógio do aparelho atrasado
+  obj.updatedAt=Math.max(Date.now(),(obj.updatedAt||0)+1);if(user)obj.updatedBy=user.email;
+  if(!obj.demo&&(cloudState==="ok"||(cloudConfigured()&&!localMode())))await enqueue(store,obj.id,false,null,opt?.recria); // entra na fila antes de gravar: nunca fica registro alterado fora dela
+  await putLocal(store,obj);await enviarOuGuardar(store,obj,opt);
   updateDbStatus();
 }
-async function enviarOuGuardar(store,obj){
+async function enviarOuGuardar(store,obj,opt){
   if(obj.demo)return;
-  if(cloudState==="ok")await pushRow(store,obj.id,false);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false);
+  if(cloudState==="ok")await pushRow(store,obj.id,false,null,opt?.recria);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false,null,opt?.recria);
 }
 async function remove(store,id,info){
   const was=S[store].find(x=>x.id===id);const keep=was?{...was,...(info||{}),excluidoEm:new Date().toISOString(),excluidoPor:user?.email||""}:null;await delLocal(store,id);
@@ -1059,7 +1074,7 @@ async function remove(store,id,info){
 async function setMeta(k,v){S.meta[k]=v;if(idb)await tx("meta","readwrite",st=>st.put({id:k,v}));else saveLS()}
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 function snapshot(){return {sistema:"JSP Inspeção por Amostragem",versao:2,exportadoEm:new Date().toISOString(),inspecoes:S.inspecoes.filter(x=>!x.demo),investigacoes:S.investigacoes.filter(x=>!x.demo),produtos:S.produtos,maquinas:S.maquinas,causas:S.causas,falhas:S.falhas,pesagens:S.pesagens.filter(x=>!x.demo)}}
-async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){sanear(st,r);await putLocal(st,r);await enviarOuGuardar(st,r);n++}}}updateDbStatus();return n}
+async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (data[st]||[])){if(!r||!r.id)continue;const cur=S[st].find(x=>x.id===r.id);if(!cur||(r.updatedAt||0)>(cur.updatedAt||0)){if(sanear(st,r)===false)continue;await putLocal(st,r);await enviarOuGuardar(st,r);n++}}}updateDbStatus();return n}
 // ---- nuvem ----
 function cfg(){return {url:(S.meta.cloudUrl||CLOUD_CFG.url||"").trim(),key:(S.meta.cloudKey||CLOUD_CFG.key||"").trim()}}
 const cloudConfigured=()=>{const c=cfg();return !!(c.url&&c.key)};
@@ -1072,19 +1087,23 @@ async function onPermErr(){ // o banco recusou a gravação: confere se o acesso
 }
 // Envia uma linha ao banco. Regra igual à da leitura: vale a versão mais nova; registro excluído no banco não volta.
 // Devolve false quando o banco já tinha versão mais nova (a local foi trocada por ela).
-async function enviarLinha(store,id,del,obj){
+async function enviarLinha(store,id,del,obj,recria){
   if(!del){
     const {data:srv,error:e0}=await sb.from(store).select("excluido,dados").eq("id",id).maybeSingle();if(e0)throw e0;
-    if(srv&&(srv.excluido||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
-      if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id){sanear(store,srv.dados);await putLocal(store,srv.dados)}
+    if(srv&&((srv.excluido&&!recria)||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
+      if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id&&sanear(store,srv.dados)!==false){await putLocal(store,srv.dados)}
       pullCloud.mudou=true;return false}
   }
-  const {error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email});if(error)throw error;return true;
+  const {data:gravado,error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email}).select("dados");if(error)throw error;
+  // o banco pode ter mantido campos que este aparelho não pode alterar (aprovação da atenuada, por exemplo): a cópia local passa a ser a do banco
+  const g=gravado&&gravado[0]&&gravado[0].dados;
+  if(!del&&g&&typeof g==="object"&&g.id===id&&JSON.stringify(g)!==JSON.stringify(obj)&&sanear(store,g)!==false){await putLocal(store,g);pullCloud.mudou=true}
+  return true;
 }
-async function pushRow(store,id,del,keep){
+async function pushRow(store,id,del,keep,recria){
   const obj=del?(keep||{}):S[store].find(x=>x.id===id);if(!obj)return true;
-  const item=await enqueue(store,id,del,keep); // guarda na fila antes de enviar: se o aparelho dormir no meio do envio, nada se perde
-  try{const ok=await enviarLinha(store,id,del,obj);await tirarDaFila(item);
+  const item=await enqueue(store,id,del,keep,recria); // guarda na fila antes de enviar: se o aparelho dormir no meio do envio, nada se perde
+  try{const ok=await enviarLinha(store,id,del,obj,recria);await tirarDaFila(item);
     if(!ok){toast("Este registro tinha uma versão mais nova no banco. Ela foi mantida.");try{render()}catch(e){}}
     return ok}
   catch(e){
@@ -1099,7 +1118,8 @@ async function recheckAccess(){
     const mudou=colab&&colab.papel!==data.papel;colab=data;if(mudou){await loadPendentes();render()}return "ok";
   }catch(e){return "erro"}
 }
-async function enqueue(store,id,del,keep){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));const item={store,id,del,keep:del?(keep||null):null};f.push(item);await setMeta("fila",f);return item}
+async function enqueue(store,id,del,keep,recria){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));const item={store,id,del,keep:del?(keep||null):null};if(recria)item.recria=true; // recria: o usuário refez de propósito um registro que estava excluído (restaurar, nova base)
+  f.push(item);await setMeta("fila",f);return item}
 const tirarDaFila=item=>setMeta("fila",(S.meta.fila||[]).filter(q=>q!==item));
 async function flushQueue(){
   if(flushQueue._busy)return;const f=[...(S.meta.fila||[])];if(!f.length||!sb||!user)return;flushQueue._busy=true;
@@ -1107,7 +1127,7 @@ async function flushQueue(){
   try{
     for(const q of f){const obj=S[q.store].find(x=>x.id===q.id);
       if(!q.del&&!obj){feitos.add(q);continue} // registro já não existe neste aparelho: nada a enviar
-      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
+      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj,q.recria);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
     // tira só o que foi enviado: o que entrou na fila durante o envio continua nela
     await setMeta("fila",(S.meta.fila||[]).filter(q=>!feitos.has(q)));
   }finally{flushQueue._busy=false}
@@ -1115,9 +1135,10 @@ async function flushQueue(){
 }
 // Lê uma consulta inteira em páginas (o banco devolve no máximo 1.000 linhas por pedido)
 async function fetchAll(build){const out=[],PG=1000;for(let from=0;;from+=PG){const {data,error}=await build().range(from,from+PG-1);if(error)throw error;out.push(...(data||[]));if(!data||data.length<PG)break}return out}
-async function pullCloud(full,apagar=true){
+// Registro que não está no banco nunca é apagado do aparelho: exclusões chegam como linhas marcadas (excluido=true) e o que ainda não foi enviado precisa ficar
+async function pullCloud(full){
   if(!sb||cloudState!=="ok"&&cloudState!=="offline")return;
-  if(pullCloud._busy)return;pullCloud._busy=true;
+  if(pullCloud._busy){pullCloud._pend=full||pullCloud._pend||false;return}pullCloud._busy=true;
   try{
     let maxT=full?null:S.meta.lastPull||null;
     // volta 2 minutos no incremental para não perder gravações simultâneas de outros aparelhos
@@ -1128,14 +1149,13 @@ async function pullCloud(full,apagar=true){
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
         if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
-        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
+        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){if(sanear(t,r.dados)===false)continue;await putLocal(t,r.dados);mudou=true}}
     }
-    if(full&&apagar){for(const t of TABLES){const ids=new Set((await fetchAll(()=>sb.from(t).select("id").eq("excluido",false).order("id",{ascending:true}))).map(r=>r.id));for(const x of [...S[t]])if(!x.demo&&!ids.has(x.id)&&!(S.meta.fila||[]).some(q=>q.id===x.id)){await delLocal(t,x.id);mudou=true}}}
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
-    if(cloudState==="offline"){setCloud("ok","");await flushQueue()}
+    if(cloudState==="offline"){if(!colab&&user){await checkColab();return true}setCloud("ok","");await flushQueue()}
     return true;
   }catch(e){if(isPermErr(e))onPermErr();else setCloud("offline","Sem conexão com o banco: mostrando a última cópia deste aparelho.");return false}
-  finally{pullCloud._busy=false}
+  finally{pullCloud._busy=false;if(pullCloud._pend!==undefined){const f=pullCloud._pend;pullCloud._pend=undefined;setTimeout(()=>pullCloud(f),0)}}
 }
 function setCloud(st,msg){cloudState=st;cloudMsg=msg||"";updateDbStatus()}
 let authLanding=null,loginNome="";
@@ -1175,7 +1195,7 @@ async function checkColab(){
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
     await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
     if(primeiroVinculo)await oferecerRegistrosLocais();
-    await flushQueue();await pullCloud(full,!primeiroVinculo);await ensureProducts();await loadPendentes();await mfaEstado();
+    await flushQueue();await pullCloud(full);await ensureProducts();await loadPendentes();await mfaEstado();
   }catch(e){setCloud("offline","Sem conexão com o banco: usando a cópia deste aparelho.")}
 }
 let mfaAtivo=null;
@@ -1327,7 +1347,7 @@ function askReason(o,done){
   dlg.showModal();setTimeout(()=>t.focus(),50);
 }
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csv(rows){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';return "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
+function csv(rows){const q=v=>{let t=String(v??"");if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(t)&&!/^[-+]?[\d.,]+$/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};return "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")}
 const ICON={
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
  new:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -1856,6 +1876,7 @@ function opInstr(x){
   if(c?.status==="concluida")return c.resultado==="A"
     ?{cls:"ok",tit:"Inspeção 100% concluída · lote aceito",txt:`Libere só as ${c.aprov} peças aprovadas. As ${c.reprov} peças reprovadas ficam na gaiola vermelha (FS 342).`}
     :{cls:"nc",tit:"Inspeção 100% concluída · lote rejeitado",txt:`${c.reprov} peças reprovadas em ${c.total}, acima do limite do plano. Mantenha o lote inteiro bloqueado, com a etiqueta vermelha, e siga a orientação do líder de produção.`};
+  if(x.result==="R")return {cls:"nc",tit:"Lote rejeitado",txt:"O resultado da amostragem foi de rejeição. Mantenha o lote bloqueado, com a etiqueta vermelha, e aguarde a orientação da Qualidade."};
   return {cls:"ok",tit:"Lote aprovado",txt:x.result==="AR"?`${x.d} peça(s) não conforme(s): lote aprovado na inspeção atenuada, e a série volta ao regime normal. Separe só essas peças na gaiola vermelha e libere o lote.`:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
 }
 const opChave=x=>(x.disp?.em||"")+"|"+(x.c100?.fim||"");
@@ -1973,9 +1994,9 @@ function pgOpNova(){
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Tudo certo"}</span></div><button class="btn primary" id="opNext" ${fl?"disabled":""}>Começar a inspeção</button>`);
     $("#opBack").onclick=()=>go("operador");$("#opNext").onclick=()=>{if(fl)return;o.step=2;opSave();pgOpNova();window.scrollTo(0,0)}};
   if(o.step===1){bar1();
-    $$("[data-opp]").forEach(b=>b.onclick=()=>{o.ponto=b.dataset.opp;o.pecas=[];opSave();pgOpNova()});
+    $$("[data-opp]").forEach(b=>b.onclick=()=>{if(o.ponto!==b.dataset.opp){o.defs=[];o.ns={};o.nc="";o.confirmado=false}o.ponto=b.dataset.opp;o.pecas=[];opSave();pgOpNova()});
     $$("[data-opt]").forEach(b=>b.onclick=()=>{o.turno=b.dataset.opt;opSave();pgOpNova()});
-    $("#opProd").onchange=e=>{o.productId=e.target.value;opSave();pgOpNova()};
+    $("#opProd").onchange=e=>{if(o.productId!==e.target.value){o.defs=[];o.ns={};o.nc="";o.confirmado=false}o.productId=e.target.value;opSave();pgOpNova()};
     $("#opMaq").onchange=e=>{o.maquina=e.target.value;opSave();bar1()};
     $("#opLote").oninput=e=>{o.lote=e.target.value;opSave();bar1()};
     $("#opN").oninput=e=>{o.N=e.target.value.replace(/\D/g,"");if(e.target.value!==o.N)e.target.value=o.N;o.confirmado=false;opSave();bar1()};
@@ -1998,7 +2019,7 @@ function pgOpNova(){
   setBar(`<button class="btn" id="opBack">← Voltar</button><div class="bar-info"><span class="bar-hint">Confira e registre</span></div><button class="btn primary" id="opNext">${d?"Registrar e responder as perguntas":"Registrar inspeção"}</button>`);
   $("#opBack").onclick=()=>{o.step=2;opSave();pgOpNova()};
   $("#opObs").oninput=e=>{o.obs=e.target.value;opSave()};
-  $("#opNext").onclick=async e=>{e.target.disabled=true;await opRegistrar()};
+  $("#opNext").onclick=async e=>{const b=e.target;b.disabled=true;try{await opRegistrar()}catch(err){toast("Não foi possível registrar. Tente de novo.")}finally{b.disabled=false}};
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
@@ -2113,7 +2134,7 @@ function pgOpOcorr(){
   setPage(h);opBind();
   const bar=()=>{const q=Math.floor(+o.qtd),fl=!o.ponto?"Escolha onde viu o defeito":!o.productId?"Escolha o produto":!o.maquina?"Escolha a máquina":!o.lote.trim()?"Informe o lote ou rack":!o.defs.length?"Marque o defeito":!(q>=1)?"Informe quantas peças":"";
     setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${fl||"Pronto para registrar"}</span></div><button class="btn primary" id="ocOk" ${fl?"disabled":""}>Registrar e responder as perguntas</button>`);
-    $("#opBack").onclick=()=>go("operador");$("#ocOk").onclick=async e=>{if(fl)return;e.target.disabled=true;await ocRegistrar()}};
+    $("#opBack").onclick=()=>go("operador");$("#ocOk").onclick=async e=>{if(fl)return;const b=e.target;b.disabled=true;try{await ocRegistrar()}catch(err){toast("Não foi possível registrar. Tente de novo.")}finally{b.disabled=false}}};
   bar();
   const re=()=>{const y=window.scrollY;pgOpOcorr();window.scrollTo(0,y)};
   $$("[data-ocp]").forEach(b=>b.onclick=()=>{o.ponto=b.dataset.ocp;o.defs=[];re()});
@@ -2230,7 +2251,8 @@ async function createInvestigation(x,defId){
 }
 async function openInvestigation(x,defId){const v=await createInvestigation(x,defId);go("arvore",v.id)}
 // Uma árvore está "preenchida" quando a origem foi localizada (se houver pergunta) e ao menos uma causa foi verificada
-function treeFilled(v){const qs=presenceQs(v),pz=v.presenca||{};const locOK=qs.every(q=>pz[q.id]||(q.id==="est"&&pz.fl==="N"));const causeOK=Object.values(v.respostas||{}).some(r=>r.a);return locOK&&causeOK}
+function treeFilled(v){const qs=presenceQs(v),pz=v.presenca||{};const locOK=qs.every(q=>pz[q.id]||(q.id==="est"&&pz.fl==="N"));const causeOK=Object.values(v.respostas||{}).some(r=>r.a)||(!!origin(v)&&stagesFor(v).filter(st=>stageActive(v,st)).every(st=>!causesFor(v,st).length)); // sem causa cadastrada para a origem não há o que responder
+  return locOK&&causeOK}
 function pendingTrees(){return S.investigacoes.filter(v=>!v.demo&&!treeFilled(v)&&(v.conclusao?.status||"aberta")!=="concluida")}
 
 /* =========================================================================
@@ -2764,7 +2786,7 @@ function pgDados(){
       $$("[data-rest]").forEach(b=>b.onclick=async()=>{const x={...L[+b.dataset.rest].dados};if(!await pergunta("Restaurar a inspeção do lote "+(x.lote||"")+"?"))return;b.disabled=true;
         const limpa=o=>{const c={...o};delete c.excluidoEm;delete c.excluidoPor;delete c.excluidoMotivo;return c};
         try{const {data:vs}=await sb.from("investigacoes").select("id,dados").eq("excluido",true).eq("dados->>inspecaoId",x.id);
-          await persist("inspecoes",limpa(x));for(const v of (vs||[]))if(v.dados&&v.dados.id)await persist("investigacoes",limpa(v.dados));
+          await persist("inspecoes",limpa(x),{recria:true});for(const v of (vs||[]))if(v.dados&&v.dados.id)await persist("investigacoes",limpa(v.dados),{recria:true});
           toast("Inspeção restaurada.");loadLixo()}catch(e){toast("Não foi possível restaurar.");b.disabled=false}})};
     $("#lixoLoad").onclick=loadLixo}
   $("#bk").onclick=()=>download(`JSP_backup_${today()}.json`,JSON.stringify(snapshot(),null,1),"application/json");
@@ -2775,7 +2797,7 @@ function pgDados(){
   $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
     await removerDemo()};
   $("#wipe").onclick=async()=>{
-    if(cloudState==="ok"){await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
+    if(cloudState==="ok"||(cloudConfigured()&&!localMode())){if(cloudState==="ok")await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
     if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
 /* =========================================================================
@@ -4075,6 +4097,7 @@ const pesoProd=()=>prod(S.meta.pesoProd)?S.meta.pesoProd:prod(PESO_PROD)?PESO_PR
 const pesoBaseId=(tipo,pid)=>pid===PESO_PROD?"base_"+tipo:"base_"+tipo+"_"+pid;
 const pesoSel=(pid,travado)=>`<label class="f pssel">Produto<select data-pesoprod ${travado?'disabled title="Segue o filtro de produto do Painel"':""}>${[...S.produtos].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")).map(x=>`<option value="${esc(x.id)}" ${x.id===pid?"selected":""}>${esc(x.nome)} · ${esc(x.id)}</option>`).join("")}</select></label>`;
 const pesoSpec=(tipo,pid=pesoProd())=>{const q=ftpParam(prod(pid),PESO_T[tipo].ftp)||{};return {min:numIn(q.min),max:numIn(q.max),nom:numIn(q.nom)}};
+const foraEsp=(v,sp)=>v!=null&&isFinite(v)&&((sp.min!=null&&v<sp.min)||(sp.max!=null&&v>sp.max));
 const pesoValido=(v,sp)=>v!=null&&isFinite(v)&&v>0&&(sp.min==null||v>=sp.min*.5)&&(sp.max==null||v<=sp.max*1.5)&&v<20;
 const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
 // Motor da carta X̄-R, sem acesso aos dados salvos: usado pela Pesagem e por Teoria e Simulações.
@@ -4387,16 +4410,16 @@ function pesagemPage(op){
     <p class="small muted" style="margin-bottom:10px">Pese ${PESO_N} peças seguidas no mesmo horário e digite os pesos em kg (ex.: 1,215). ${T.ponto}.</p>
     <div class="grid g4"><label class="f">Data e hora<input type="datetime-local" id="psEm" value="${esc(f.em)}"></label><label class="f">Lote<input id="psLote" value="${esc(f.lote)}" placeholder="Ex.: 125" autocomplete="off"></label>
     <label class="f">Turno<select id="psTurno">${["1º","2º","3º","ADM"].map(t=>`<option ${t===f.turno?"selected":""}>${t}</option>`).join("")}</select></label><label class="f">Responsável<input id="psPor" value="${esc(f.por)}" placeholder="Seu nome" autocomplete="off"></label></div>
-    <div class="psvals">${f.v.map((v,i)=>`<label class="f">Peça ${i+1}<input data-psv="${i}" inputmode="decimal" value="${esc(v)}" placeholder="0,000" class="${inval[i]?"bad":vals[i]!=null&&sp.min!=null&&(vals[i]<sp.min||vals[i]>sp.max)?"warnv":""}" autocomplete="off"></label>`).join("")}</div>
+    <div class="psvals">${f.v.map((v,i)=>`<label class="f">Peça ${i+1}<input data-psv="${i}" inputmode="decimal" value="${esc(v)}" placeholder="0,000" class="${inval[i]?"bad":foraEsp(vals[i],sp)?"warnv":""}" autocomplete="off"></label>`).join("")}</div>
     <div class="psprev"><span>X̄ = <b id="psPxb">${prev?kgFmt(prev.xb,4):"—"}</b> kg</span><span>R = <b id="psPr">${prev?kgFmt(prev.R,4):"—"}</b> kg</span><span class="small muted" id="psPn">${fil}/${PESO_N} pesos</span></div>
     ${inval.some(Boolean)?`<p class="small" style="color:var(--nc)">Valor inválido: confira a vírgula e a unidade (kg). Aceita de ${kgFmt(sp.min!=null?sp.min*.5:0)} a ${kgFmt(sp.max!=null?sp.max*1.5:20)} kg.</p>`:""}
-    ${okv.some(v=>sp.min!=null&&(v<sp.min||v>sp.max))?`<p class="small" style="color:var(--warn)">Há peso fora da especificação da FTP (${kgFmt(sp.min)} a ${kgFmt(sp.max)} kg). O subgrupo é registrado normalmente; a peça segue o fluxo de não conforme.</p>`:""}</div>`;
+    ${okv.some(v=>foraEsp(v,sp))?`<p class="small" style="color:var(--warn)">Há peso fora da especificação da FTP (${kgFmt(sp.min)} a ${kgFmt(sp.max)} kg). O subgrupo é registrado normalmente; a peça segue o fluxo de não conforme.</p>`:""}</div>`;
   h=op?h.replace("%%PSFORM%%",fh):h;
   // tabela de subgrupos
   const lista=D.sgs.slice().reverse(),mostra=lista.slice(0,op?8:30);
   h+=`<div class="card"><h2>Subgrupos registrados · ${T.nome}</h2>${lista.length?`<div class="tw"><table class="t pstab"><thead><tr><th>SG</th><th>Data e hora</th><th>Lote</th><th>Turno</th>${Array.from({length:PESO_N},(_,i)=>`<th>P${i+1}</th>`).join("")}<th>X̄</th><th>R</th><th>Responsável</th><th>Situação</th>${ed||op?"<th></th>":""}</tr></thead><tbody>${mostra.map(s=>{const r=s.r,sx=[...(s.sx||[]),...(s.sr||[]).map(x=>"R"+x)];
       return `<tr class="${sx.length?"sinalrow":""}"><td><b>SG-${s.seq}</b>${r.demo?' <span class="pill">DEMO</span>':""}</td><td class="small">${new Date(r.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(r.lote||"—")}</td><td>${esc(r.turno||"—")}</td>
-      ${Array.from({length:PESO_N},(_,i)=>{const v=s.vals[i];return `<td class="${v!=null&&!pesoValido(v,sp)?"bad":v!=null&&sp.min!=null&&(v<sp.min||v>sp.max)?"foraesp":""}">${v==null||isNaN(v)?"—":kgFmt(v)}</td>`}).join("")}
+      ${Array.from({length:PESO_N},(_,i)=>{const v=s.vals[i];return `<td class="${v!=null&&!pesoValido(v,sp)?"bad":foraEsp(v,sp)?"foraesp":""}">${v==null||isNaN(v)?"—":kgFmt(v)}</td>`}).join("")}
       <td><b>${s.comp?kgFmt(s.xb,4):"—"}</b></td><td>${s.comp?kgFmt(s.R,4):"—"}</td><td class="small">${esc(r.por||"—")}</td>
       <td class="small">${!s.comp?`<span class="pill warn">${s.inval?"valor inválido":"incompleto"}</span>`:sx.length?`<span class="pill nc">sinal ${sx.join(", ")}</span>`:L&&L.ids.has(r.id)?'<span class="pill">base dos limites</span>':'<span class="pill ok">ok</span>'}${r.foraBase?` <span class="pill">fora da base</span>`:""}</td>
       ${ed||op?`<td class="nowrap">${op&&!s.comp?`<button class="btn sm" data-psfix="${r.id}">Completar</button>`:""}${ed&&s.comp?`<button class="btn sm" data-psbase="${r.id}">${r.foraBase?"Devolver à base":"Tirar da base"}</button>`:""}${ed?`<button class="btn sm danger" data-psdel="${r.id}">Excluir</button>`:""}</td>`:""}</tr>`}).join("")}</tbody></table></div>${lista.length>mostra.length?`<p class="small muted" style="margin-top:6px">Mostrando os ${mostra.length} mais recentes de ${lista.length}.</p>`:""}`
@@ -4418,7 +4441,9 @@ function pesagemPage(op){
   $$("[data-psv]").forEach(i=>{i.oninput=e=>{e.target.value=e.target.value.replace(/[^\d.,]/g,"");f.v[+i.dataset.psv]=e.target.value;prevUpd()};i.onchange=()=>setTimeout(re,0);
     i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const nx=$(`[data-psv="${+i.dataset.psv+1}"]`);if(nx)nx.focus();else $("#psSave")?.click()}}});
   const salvar=async inc=>{
-    const vv=f.v.map(numIn).filter(v=>v!=null);if(!vv.length||vv.some(v=>!pesoValido(v,sp)))return;
+    if(salvar._ocupado)return;const vv=f.v.map(numIn).filter(v=>v!=null);if(!vv.length||vv.some(v=>!pesoValido(v,sp)))return;
+    if(!f.em||isNaN(new Date(f.em))||new Date(f.em).getTime()>Date.now()+5*6e4){toast("A data e hora não podem estar vazias nem no futuro.");return}
+    salvar._ocupado=true;try{
     const em=new Date(f.em).toISOString();
     const dup=S.pesagens.find(r=>r.kind==="sg"&&r.tipo===tipo&&r.productId===pid&&r.id!==psEdit&&Math.abs(new Date(r.em)-new Date(em))<30*6e4&&(r.valores||[]).length===vv.length&&(r.valores||[]).every((x,i)=>Math.abs(x-vv[i])<1e-9));
     if(dup){toast("Este subgrupo já foi registrado (mesmos pesos no mesmo horário).");return}
@@ -4427,7 +4452,7 @@ function pesagemPage(op){
     await persist("pesagens",rec);psForm={...psNovoForm(tipo),pid};psEdit=null;
     const D2=cepDados(tipo,pid),s2=D2.sgs.find(s=>s.r.id===rec.id);
     toast(inc?`Subgrupo guardado incompleto (${vv.length} de ${PESO_N}). Ele não entra nos cálculos até ser completado.`:s2&&(s2.sx?.length||s2.sr?.length)?`SG-${s2.seq} registrado: sinal de causa especial (regra ${[...(s2.sx||[]),...(s2.sr||[])].join(", ")}).`:`SG-${s2?.seq||""} registrado. X̄ = ${kgFmt(s2?.xb,4)} kg · R = ${kgFmt(s2?.R,4)} kg.`);
-    re()};
+    re()}finally{salvar._ocupado=false}};
   $("#psSave").onclick=()=>salvar(false);if($("#psInc"))$("#psInc").onclick=()=>salvar(true);
   if($("#psCancel"))$("#psCancel").onclick=()=>{psForm={...psNovoForm(tipo),pid};psEdit=null;re()};}
   $$("select[data-pesoprod]").forEach(el=>el.onchange=async()=>{await setMeta("pesoProd",el.value);psForm=null;psEdit=null;re()});
@@ -4442,7 +4467,7 @@ function pesagemPage(op){
     const v=await pedeTexto(`A partir de qual subgrupo a nova base começa?\n\nUse quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.`,{rotulo:"Número do subgrupo (SG)",valor:String(ops[Math.max(0,ops.length-CEP_KBASE)].seq),numero:true,botao:"Continuar"});if(v==null)return;
     const s=D.sgs.find(x=>x.seq===+String(v).replace(/\D/g,""));if(!s){toast("Subgrupo não encontrado.");return}
     const m=await pedeTexto("Motivo da nova base",{rotulo:"Motivo",dica:"Ex.: manutenção do molde em 12/11",botao:"Definir nova base"});if(m==null)return;
-    await persist("pesagens",{id:pesoBaseId(tipo,pid),kind:"base",tipo,productId:pid,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
+    await persist("pesagens",{id:pesoBaseId(tipo,pid),kind:"base",tipo,productId:pid,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false},{recria:true});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
   if($("#psSinais"))$("#psSinais").onclick=()=>{tsec.xr="sinais"};
   if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens",pesoBaseId(tipo,pid),{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
 }
@@ -4532,10 +4557,10 @@ $("#logout").onclick=signOut;
   render();
   const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open};
   let _tick=0;
-  setInterval(async()=>{if(document.visibilityState!=="visible")return;if(cloudState==="ok"||cloudState==="offline"){
+  setInterval(async()=>{if(document.visibilityState!=="visible"||setInterval._ocupado)return;setInterval._ocupado=true;try{if(cloudState==="ok"||cloudState==="offline"){
     await pullCloud(false);
     if(cloudState==="ok"){await flushQueue();const np=pendentes.length;await loadPendentes();if(np!==pendentes.length)pullCloud.mudou=true;if(++_tick%15===0)await recheckAccess()}
-    if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;const y=window.scrollY;render();window.scrollTo(0,y)}else{renderNav();updateDbStatus()}}},20000);
+    if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;const y=window.scrollY;render();window.scrollTo(0,y)}else{renderNav();updateDbStatus()}}}catch(e){console.warn("sincronização periódica:",e)}finally{setInterval._ocupado=false}},20000);
   window.addEventListener("online",()=>{if(cloudState==="offline")pullCloud(false).then(()=>updateDbStatus())});
   try{navigator.storage?.persist?.()}catch(e){}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(cloudState==="ok"||cloudState==="offline"))pullCloud(false).then(()=>{if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;render()}else updateDbStatus()})});
