@@ -1043,13 +1043,13 @@ function sanear(store,x){
 }
 async function putLocal(store,obj){const arr=S[store],i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);if(idb)await tx(store,"readwrite",st=>st.put(obj));else saveLS()}
 async function delLocal(store,id){S[store]=S[store].filter(x=>x.id!==id);if(idb)await tx(store,"readwrite",st=>st.delete(id));else saveLS()}
-async function persist(store,obj){
-  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);await enviarOuGuardar(store,obj);
+async function persist(store,obj,opt){
+  obj.updatedAt=Date.now();if(user)obj.updatedBy=user.email;await putLocal(store,obj);await enviarOuGuardar(store,obj,opt);
   updateDbStatus();
 }
-async function enviarOuGuardar(store,obj){
+async function enviarOuGuardar(store,obj,opt){
   if(obj.demo)return;
-  if(cloudState==="ok")await pushRow(store,obj.id,false);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false);
+  if(cloudState==="ok")await pushRow(store,obj.id,false,null,opt?.recria);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false,null,opt?.recria);
 }
 async function remove(store,id,info){
   const was=S[store].find(x=>x.id===id);const keep=was?{...was,...(info||{}),excluidoEm:new Date().toISOString(),excluidoPor:user?.email||""}:null;await delLocal(store,id);
@@ -1072,19 +1072,19 @@ async function onPermErr(){ // o banco recusou a gravação: confere se o acesso
 }
 // Envia uma linha ao banco. Regra igual à da leitura: vale a versão mais nova; registro excluído no banco não volta.
 // Devolve false quando o banco já tinha versão mais nova (a local foi trocada por ela).
-async function enviarLinha(store,id,del,obj){
+async function enviarLinha(store,id,del,obj,recria){
   if(!del){
     const {data:srv,error:e0}=await sb.from(store).select("excluido,dados").eq("id",id).maybeSingle();if(e0)throw e0;
-    if(srv&&(srv.excluido||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
+    if(srv&&((srv.excluido&&!recria)||(srv.dados?.updatedAt||0)>(obj.updatedAt||0))){
       if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id){sanear(store,srv.dados);await putLocal(store,srv.dados)}
       pullCloud.mudou=true;return false}
   }
   const {error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email});if(error)throw error;return true;
 }
-async function pushRow(store,id,del,keep){
+async function pushRow(store,id,del,keep,recria){
   const obj=del?(keep||{}):S[store].find(x=>x.id===id);if(!obj)return true;
-  const item=await enqueue(store,id,del,keep); // guarda na fila antes de enviar: se o aparelho dormir no meio do envio, nada se perde
-  try{const ok=await enviarLinha(store,id,del,obj);await tirarDaFila(item);
+  const item=await enqueue(store,id,del,keep,recria); // guarda na fila antes de enviar: se o aparelho dormir no meio do envio, nada se perde
+  try{const ok=await enviarLinha(store,id,del,obj,recria);await tirarDaFila(item);
     if(!ok){toast("Este registro tinha uma versão mais nova no banco. Ela foi mantida.");try{render()}catch(e){}}
     return ok}
   catch(e){
@@ -1099,7 +1099,8 @@ async function recheckAccess(){
     const mudou=colab&&colab.papel!==data.papel;colab=data;if(mudou){await loadPendentes();render()}return "ok";
   }catch(e){return "erro"}
 }
-async function enqueue(store,id,del,keep){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));const item={store,id,del,keep:del?(keep||null):null};f.push(item);await setMeta("fila",f);return item}
+async function enqueue(store,id,del,keep,recria){const f=(S.meta.fila||[]).filter(q=>!(q.store===store&&q.id===id));const item={store,id,del,keep:del?(keep||null):null};if(recria)item.recria=true; // recria: o usuário refez de propósito um registro que estava excluído (restaurar, nova base)
+  f.push(item);await setMeta("fila",f);return item}
 const tirarDaFila=item=>setMeta("fila",(S.meta.fila||[]).filter(q=>q!==item));
 async function flushQueue(){
   if(flushQueue._busy)return;const f=[...(S.meta.fila||[])];if(!f.length||!sb||!user)return;flushQueue._busy=true;
@@ -1107,7 +1108,7 @@ async function flushQueue(){
   try{
     for(const q of f){const obj=S[q.store].find(x=>x.id===q.id);
       if(!q.del&&!obj){feitos.add(q);continue} // registro já não existe neste aparelho: nada a enviar
-      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
+      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj,q.recria);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
     // tira só o que foi enviado: o que entrou na fila durante o envio continua nela
     await setMeta("fila",(S.meta.fila||[]).filter(q=>!feitos.has(q)));
   }finally{flushQueue._busy=false}
@@ -2764,7 +2765,7 @@ function pgDados(){
       $$("[data-rest]").forEach(b=>b.onclick=async()=>{const x={...L[+b.dataset.rest].dados};if(!await pergunta("Restaurar a inspeção do lote "+(x.lote||"")+"?"))return;b.disabled=true;
         const limpa=o=>{const c={...o};delete c.excluidoEm;delete c.excluidoPor;delete c.excluidoMotivo;return c};
         try{const {data:vs}=await sb.from("investigacoes").select("id,dados").eq("excluido",true).eq("dados->>inspecaoId",x.id);
-          await persist("inspecoes",limpa(x));for(const v of (vs||[]))if(v.dados&&v.dados.id)await persist("investigacoes",limpa(v.dados));
+          await persist("inspecoes",limpa(x),{recria:true});for(const v of (vs||[]))if(v.dados&&v.dados.id)await persist("investigacoes",limpa(v.dados),{recria:true});
           toast("Inspeção restaurada.");loadLixo()}catch(e){toast("Não foi possível restaurar.");b.disabled=false}})};
     $("#lixoLoad").onclick=loadLixo}
   $("#bk").onclick=()=>download(`JSP_backup_${today()}.json`,JSON.stringify(snapshot(),null,1),"application/json");
@@ -4442,7 +4443,7 @@ function pesagemPage(op){
     const v=await pedeTexto(`A partir de qual subgrupo a nova base começa?\n\nUse quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.`,{rotulo:"Número do subgrupo (SG)",valor:String(ops[Math.max(0,ops.length-CEP_KBASE)].seq),numero:true,botao:"Continuar"});if(v==null)return;
     const s=D.sgs.find(x=>x.seq===+String(v).replace(/\D/g,""));if(!s){toast("Subgrupo não encontrado.");return}
     const m=await pedeTexto("Motivo da nova base",{rotulo:"Motivo",dica:"Ex.: manutenção do molde em 12/11",botao:"Definir nova base"});if(m==null)return;
-    await persist("pesagens",{id:pesoBaseId(tipo,pid),kind:"base",tipo,productId:pid,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
+    await persist("pesagens",{id:pesoBaseId(tipo,pid),kind:"base",tipo,productId:pid,inicioEm:s.r.em,inicioSeq:s.seq,motivo:m.trim(),em:new Date().toISOString(),por:colab?.nome||user?.email||"",demo:false},{recria:true});toast("Nova base definida a partir do SG-"+s.seq+".");re()};
   if($("#psSinais"))$("#psSinais").onclick=()=>{tsec.xr="sinais"};
   if($("#psBasePad"))$("#psBasePad").onclick=async()=>{if(!await pergunta("Voltar a base dos limites para os primeiros subgrupos registrados?"))return;await remove("pesagens",pesoBaseId(tipo,pid),{excluidoMotivo:"Base padrão"});toast("Base inicial restaurada.");re()};
 }

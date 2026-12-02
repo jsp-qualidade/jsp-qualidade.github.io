@@ -690,6 +690,9 @@ def t_sync_nao_sobrescreve_versao_mais_nova(pg):
     # lote excluído no banco não ressuscita
     pg.evaluate("""async()=>{__db.inspecoes.v1={excluido:true,dados:{}};await persist('inspecoes',S.inspecoes.find(x=>x.id==='v1'))}""")
     igual(pg.evaluate("[__db.inspecoes.v1.excluido,S.inspecoes.some(x=>x.id==='v1')]"), [True, False], "excluído continua excluído")
+    # restaurar de propósito (administrador) grava de novo e tira a marca de excluído
+    pg.evaluate("""async()=>{await persist('inspecoes',{id:'v1',createdAt:1,lote:'V1',productId:'x',ponto:'FL',data:'2026-11-05'},{recria:true})}""")
+    igual(pg.evaluate("[__db.inspecoes.v1.excluido,S.inspecoes.some(x=>x.id==='v1')]"), [False, True], "restaurado de propósito")
 
 
 @teste
