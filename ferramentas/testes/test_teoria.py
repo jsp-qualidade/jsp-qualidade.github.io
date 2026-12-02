@@ -656,10 +656,10 @@ def t_xr_operador_escolhe_produto(pg):
 
 
 # ---------- sincronização com o banco (banco falso), botão 100%, lote repetido ----------
-SB_FALSO = """()=>{window.__db={};window.__falha=false;window.__aoGravar=null;
+SB_FALSO = """()=>{window.__db={};window.__falha=false;window.__aoGravar=null;window.__devolve=null;
   sb={from:t=>({select:()=>({eq:(k,v)=>({maybeSingle:async()=>({data:(__db[t]||{})[v]||null,error:null})})}),
-    upsert:async r=>{if(__falha)return {error:{message:"Failed to fetch"}};if(__aoGravar){const f=__aoGravar;__aoGravar=null;await f()}
-      (__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:r.dados};return {error:null}}})};
+    upsert:r=>({select:async()=>{if(__falha)return {error:{message:"Failed to fetch"}};if(__aoGravar){const f=__aoGravar;__aoGravar=null;await f()}
+      (__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:__devolve?__devolve(r.dados):r.dados};return {data:[{dados:__db[t][r.id].dados}],error:null}}})})};
   user={email:"a@teste",id:"u1"};cloudState="ok"}"""
 INSP = "{id:'%s',createdAt:1,data:'2026-11-05',productId:S.produtos[0].id,produto:'x',ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'A',d:0,n:50,N:500,ac:3,re:4,defeitos:{},lote:'%s'}"
 
@@ -717,7 +717,7 @@ def t_sync_troca_de_conta_e_limpar(pg):
     r = pg.evaluate("""async()=>{window.__falha=false;S.meta.cloudUid='u-ana';
       sb.from=(t)=>({select:(c)=>{const q={order:()=>q,gt:()=>q,eq:()=>q,range:async()=>({data:Object.entries(__db[t]||{}).map(([id,r])=>({id,dados:r.dados,excluido:r.excluido,atualizado_em:'2026-01-01T00:00:00Z'})),error:null}),maybeSingle:async()=>({data:null,error:null})};
         if(c==='email,nome,papel,ativo')q.maybeSingle=async()=>({data:{email:'b@teste',nome:'B',papel:'admin',ativo:true},error:null});return q},
-        upsert:async r=>{(__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:r.dados};return {error:null}}});
+        upsert:r=>({select:async()=>{(__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:r.dados};return {data:[{dados:r.dados}],error:null}}})});
       sb.auth={mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'}}),listFactors:async()=>({data:{totp:[]}})}};
       sb.rpc=async()=>({data:false});user={email:'b@teste',id:'u-bruno'};await checkColab();
       return [!!__db.inspecoes?.p1,S.inspecoes.some(x=>x.id==='p1')]}""")
@@ -725,6 +725,18 @@ def t_sync_troca_de_conta_e_limpar(pg):
     # a carga completa não apaga do aparelho o que o banco não tem (registro do modo local, por exemplo)
     r = pg.evaluate("""async()=>{await persist('inspecoes',"""+INSP % ("local1","L1")+""");__db.inspecoes={};const ok=await pullCloud(true);return [ok,S.inspecoes.some(x=>x.id==='local1')]}""")
     igual(r, [True, True], "pull completo não apaga registro que só existe no aparelho")
+
+
+@teste
+def t_sync_adota_o_que_o_banco_gravou(pg):
+    pg.evaluate(SB_FALSO)
+    # o banco (gatilho) devolve o lote com a aprovação que o Inspetor não pode apagar
+    pg.evaluate("window.__devolve=d=>({...d,comutacao:{tipo:'atenuada'}})")
+    pg.evaluate("persist('inspecoes'," + INSP % ("g1", "G1") + ")"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("S.inspecoes.find(x=>x.id==='g1').comutacao?.tipo"), "atenuada", "cópia local igual à do banco")
+    # a versão sobe a cada edição, mesmo com o relógio do aparelho atrasado
+    r = pg.evaluate("""async()=>{const x=S.inspecoes.find(i=>i.id==='g1');const base=Date.now()+5e6;x.updatedAt=base;window.__devolve=null;await persist('inspecoes',x);return S.inspecoes.find(i=>i.id==='g1').updatedAt>base}""")
+    igual(r, True, "versão sempre maior que a anterior")
 
 
 @teste

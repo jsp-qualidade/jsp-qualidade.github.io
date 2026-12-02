@@ -1082,7 +1082,11 @@ async function enviarLinha(store,id,del,obj,recria){
       if(srv.excluido)await delLocal(store,id);else if(srv.dados&&typeof srv.dados==="object"&&srv.dados.id){sanear(store,srv.dados);await putLocal(store,srv.dados)}
       pullCloud.mudou=true;return false}
   }
-  const {error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email});if(error)throw error;return true;
+  const {data:gravado,error}=await sb.from(store).upsert({id,dados:obj,excluido:!!del,atualizado_por:user.email}).select("dados");if(error)throw error;
+  // o banco pode ter mantido campos que este aparelho não pode alterar (aprovação da atenuada, por exemplo): a cópia local passa a ser a do banco
+  const g=gravado&&gravado[0]&&gravado[0].dados;
+  if(!del&&g&&typeof g==="object"&&g.id===id&&JSON.stringify(g)!==JSON.stringify(obj)){sanear(store,g);await putLocal(store,g);pullCloud.mudou=true}
+  return true;
 }
 async function pushRow(store,id,del,keep,recria){
   const obj=del?(keep||{}):S[store].find(x=>x.id===id);if(!obj)return true;
@@ -1122,7 +1126,7 @@ async function fetchAll(build){const out=[],PG=1000;for(let from=0;;from+=PG){co
 // Registro que não está no banco nunca é apagado do aparelho: exclusões chegam como linhas marcadas (excluido=true) e o que ainda não foi enviado precisa ficar
 async function pullCloud(full){
   if(!sb||cloudState!=="ok"&&cloudState!=="offline")return;
-  if(pullCloud._busy)return;pullCloud._busy=true;
+  if(pullCloud._busy){pullCloud._pend=full||pullCloud._pend||false;return}pullCloud._busy=true;
   try{
     let maxT=full?null:S.meta.lastPull||null;
     // volta 2 minutos no incremental para não perder gravações simultâneas de outros aparelhos
@@ -1133,13 +1137,13 @@ async function pullCloud(full){
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
         if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
-        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
+        const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){sanear(t,r.dados);await putLocal(t,r.dados);mudou=true}}
     }
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
     if(cloudState==="offline"){if(!colab&&user){await checkColab();return true}setCloud("ok","");await flushQueue()}
     return true;
   }catch(e){if(isPermErr(e))onPermErr();else setCloud("offline","Sem conexão com o banco: mostrando a última cópia deste aparelho.");return false}
-  finally{pullCloud._busy=false}
+  finally{pullCloud._busy=false;if(pullCloud._pend!==undefined){const f=pullCloud._pend;pullCloud._pend=undefined;setTimeout(()=>pullCloud(f),0)}}
 }
 function setCloud(st,msg){cloudState=st;cloudMsg=msg||"";updateDbStatus()}
 let authLanding=null,loginNome="";
