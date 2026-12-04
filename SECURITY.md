@@ -28,6 +28,7 @@ Não abra uma issue pública: o repositório é público. Avise diretamente o re
 | Administrador não apaga a própria linha; só Gestor e Administrador alteram a aprovação da atenuada; o perfil `authenticated` não tem DELETE, TRUNCATE, REFERENCES nem TRIGGER nas tabelas de dados | `banco/13_protecoes_extras.sql` | Aplicado em 01/12/2026 |
 | Teste automatizado das permissões de cada perfil | `banco/testes/teste_permissoes.sql` | Rodado em 25/11/2026: tudo conforme (rodar de novo depois dos scripts 12 e 13) |
 | O banco ignora gravação de versão mais antiga, só Gestor e Administrador restauram registro excluído ou excluem lote com aprovação da atenuada | `banco/14_versao_e_exclusao.sql` | Aplicado em 02/12/2026 |
+| Registro com mais de 256 KB na coluna `dados` é recusado (um usuário com conta não enche mais o plano gratuito com poucas gravações). Medido: pior inspeção 37,8 KB, pior árvore 12 KB | `banco/16_limite_de_tamanho.sql` | Aplicado em 04/12/2026 |
 | Um `updatedAt` no futuro é cortado para agora + 2 minutos (antes, um Inspetor travava um lote para sempre; achado do teste de invasão) | `banco/15_versao_futura.sql` | Aplicado em 02/12/2026 |
 | Teste das proteções dos scripts 13 e 14 (usuários de mentira, tudo desfeito no fim) | `banco/testes/teste_protecoes.sql` | Rodado em 02/12/2026: todos os itens conformes |
 

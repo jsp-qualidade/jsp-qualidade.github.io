@@ -2,7 +2,7 @@
 -- Cria três usuários de mentira (inspetor, gestor, administrador) e um lote, tenta as ações
 -- proibidas e as permitidas, e termina lançando uma exceção de propósito com o resultado:
 -- assim tudo é desfeito e nada fica gravado.
--- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO". Cobre os scripts 13, 14 e 15 (rode os três antes).
+-- Resultado esperado: todos os itens com "ok" e nenhum com "ERRO". Cobre os scripts 13, 14, 15 e 16 (rode os quatro antes).
 do $$
 declare
   ui uuid := gen_random_uuid(); ug uuid := gen_random_uuid(); ua uuid := gen_random_uuid();
@@ -78,6 +78,13 @@ begin
   update public.inspecoes set dados = jsonb_build_object('id','teste_f','updatedAt',(v->>'updatedAt')::bigint + 1,'obs','corrigido pelo gestor') where id='teste_f';
   select dados into v from public.inspecoes where id='teste_f';
   r := r || ' | gestor_grava_apos_envenenar=' || case when v->>'obs'='corrigido pelo gestor' then 'ok' else 'ERRO' end;
+  -- script 16: limite de 256 KB por registro (recusa nova gravação e alteração; 100 KB passa)
+  begin insert into public.inspecoes(id, dados) values ('teste_g', jsonb_build_object('id','teste_g','updatedAt',1,'obs',repeat('x',300000))); r := r || ' | 300kb_insert=ERRO';
+  exception when sqlstate '54000' then r := r || ' | 300kb_insert=bloqueado(ok)'; end;
+  begin update public.inspecoes set dados = jsonb_build_object('id','teste_f','updatedAt',(select (dados->>'updatedAt')::bigint + 5 from public.inspecoes where id='teste_f'),'obs',repeat('x',300000)) where id='teste_f'; r := r || ' | 300kb_update=ERRO';
+  exception when sqlstate '54000' then r := r || ' | 300kb_update=bloqueado(ok)'; end;
+  insert into public.inspecoes(id, dados) values ('teste_h', jsonb_build_object('id','teste_h','updatedAt',1,'obs',repeat('x',100000)));
+  r := r || case when exists (select 1 from public.inspecoes where id='teste_h') then ' | 100kb_insert=ok' else ' | 100kb_insert=ERRO' end;
   update public.inspecoes set excluido = false where id='teste_v';
   r := r || case when (select excluido from public.inspecoes where id='teste_v') then ' | gestor_restaura=ERRO' else ' | gestor_restaura=ok' end;
   update public.inspecoes set excluido = true where id='teste_a';

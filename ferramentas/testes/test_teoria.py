@@ -656,9 +656,9 @@ def t_xr_operador_escolhe_produto(pg):
 
 
 # ---------- sincronização com o banco (banco falso), botão 100%, lote repetido ----------
-SB_FALSO = """()=>{window.__db={};window.__falha=false;window.__aoGravar=null;window.__devolve=null;
+SB_FALSO = """()=>{window.__db={};window.__falha=false;window.__aoGravar=null;window.__devolve=null;window.__grande=false;
   sb={from:t=>({select:()=>({eq:(k,v)=>({maybeSingle:async()=>({data:(__db[t]||{})[v]||null,error:null})})}),
-    upsert:r=>({select:async()=>{if(__falha)return {error:{message:"Failed to fetch"}};if(__aoGravar){const f=__aoGravar;__aoGravar=null;await f()}
+    upsert:r=>({select:async()=>{if(__falha)return {error:{message:"Failed to fetch"}};if(__grande)return {error:{code:"54000",message:"Registro grande demais"}};if(__aoGravar){const f=__aoGravar;__aoGravar=null;await f()}
       (__db[t]=__db[t]||{})[r.id]={excluido:r.excluido,dados:__devolve?__devolve(r.dados):r.dados};return {data:[{dados:__db[t][r.id].dados}],error:null}}})})};
   user={email:"a@teste",id:"u1"};cloudState="ok"}"""
 INSP = "{id:'%s',createdAt:1,data:'2026-11-05',productId:S.produtos[0].id,produto:'x',ponto:'FL',nqa:10,nivel:'II',regime:'N',result:'A',d:0,n:50,N:500,ac:3,re:4,defeitos:{},lote:'%s'}"
@@ -676,6 +676,16 @@ def t_sync_fila_e_envio(pg):
     # envio bem-sucedido não deixa nada na fila
     pg.evaluate("persist('inspecoes'," + INSP % ("s2", "S2") + ")"); pg.wait_for_timeout(300)
     igual(pg.evaluate("[S.meta.fila.some(q=>q.id==='s2'),!!__db.inspecoes.s2]"), [False, True], "enviado")
+
+
+@teste
+def t_sync_registro_grande_demais_sai_da_fila(pg):
+    # o banco recusa registro acima de 256 KB (código 54000): repetir não adianta, então sai da fila e o usuário é avisado
+    pg.evaluate(SB_FALSO)
+    pg.evaluate("window.__grande=true"); pg.evaluate("persist('inspecoes'," + INSP % ("g1", "G1") + ")"); pg.wait_for_timeout(400)
+    igual(pg.evaluate("[S.meta.fila.some(q=>q.id==='g1'),$('#toast').textContent.includes('256 KB')]"), [False, True], "sai da fila e avisa")
+    pg.evaluate("window.__grande=false;flushQueue()"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("!!(__db.inspecoes||{}).g1"), False, "não é reenviado sozinho")
 
 
 @teste

@@ -1079,6 +1079,9 @@ async function mergeIn(data){let n=0;for(const st of TABLES){for(const r of (dat
 function cfg(){return {url:(S.meta.cloudUrl||CLOUD_CFG.url||"").trim(),key:(S.meta.cloudKey||CLOUD_CFG.key||"").trim()}}
 const cloudConfigured=()=>{const c=cfg();return !!(c.url&&c.key)};
 const isPermErr=e=>!!e&&(e.code==="42501"||e.code==="PGRST301"||e.status===401||e.status===403||/row-level security|permission denied|JWT/i.test(e.message||""));
+// registro acima de 256 KB: o banco recusa (código 54000). Repetir o envio não adianta, então sai da fila e o usuário é avisado
+const isTamErr=e=>!!e&&e.code==="54000";
+const avisoTam=()=>toast("Este registro passou do limite de 256 KB e não foi enviado ao banco. Reduza os textos longos e salve de novo.");
 let _permWarn=0;
 async function onPermErr(){ // o banco recusou a gravação: confere se o acesso foi bloqueado ou se a sessão venceu
   if(Date.now()-_permWarn<15000)return;_permWarn=Date.now();
@@ -1108,6 +1111,7 @@ async function pushRow(store,id,del,keep,recria){
     return ok}
   catch(e){
     if(isPermErr(e)){onPermErr();return false}
+    if(isTamErr(e)){await tirarDaFila(item);avisoTam();return false}
     setCloud("offline","Sem conexão com o banco: as alterações ficam guardadas neste aparelho e serão enviadas automaticamente.");return false}
 }
 // Confere de tempos em tempos se o usuário continua autorizado (bloqueio, exclusão ou troca de papel)
@@ -1123,15 +1127,15 @@ async function enqueue(store,id,del,keep,recria){const f=(S.meta.fila||[]).filte
 const tirarDaFila=item=>setMeta("fila",(S.meta.fila||[]).filter(q=>q!==item));
 async function flushQueue(){
   if(flushQueue._busy)return;const f=[...(S.meta.fila||[])];if(!f.length||!sb||!user)return;flushQueue._busy=true;
-  const feitos=new Set();let perm=false;
+  const feitos=new Set();let perm=false,tam=false;
   try{
     for(const q of f){const obj=S[q.store].find(x=>x.id===q.id);
       if(!q.del&&!obj){feitos.add(q);continue} // registro já não existe neste aparelho: nada a enviar
-      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj,q.recria);feitos.add(q)}catch(e){if(isPermErr(e))perm=true}}
+      try{await enviarLinha(q.store,q.id,q.del,q.del?(q.keep||{}):obj,q.recria);feitos.add(q)}catch(e){if(isPermErr(e))perm=true;else if(isTamErr(e)){feitos.add(q);tam=true}}}
     // tira só o que foi enviado: o que entrou na fila durante o envio continua nela
     await setMeta("fila",(S.meta.fila||[]).filter(q=>!feitos.has(q)));
   }finally{flushQueue._busy=false}
-  if(perm)onPermErr();updateDbStatus();
+  if(perm)onPermErr();if(tam)avisoTam();updateDbStatus();
 }
 // Lê uma consulta inteira em páginas (o banco devolve no máximo 1.000 linhas por pedido)
 async function fetchAll(build){const out=[],PG=1000;for(let from=0;;from+=PG){const {data,error}=await build().range(from,from+PG-1);if(error)throw error;out.push(...(data||[]));if(!data||data.length<PG)break}return out}
