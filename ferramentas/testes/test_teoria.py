@@ -679,6 +679,27 @@ def t_sync_fila_e_envio(pg):
 
 
 @teste
+def t_uso_do_banco_aviso_70_e_90(pg):
+    pg.evaluate(SB_FALSO)
+    pg.evaluate("colab={papel:'admin',email:'a@teste',nome:'A'};cloudState='ok'")
+    def faixa(mb):
+        pg.evaluate(f"usoBanco={mb}*1048576;go('painel')"); pg.wait_for_timeout(400)
+        return pg.evaluate("[...document.querySelectorAll('#page .banner')].filter(b=>b.textContent.includes('banco de dados')).map(b=>b.className+'|'+b.textContent.slice(0,60))")
+    igual(faixa(200), [], "40%: sem aviso")
+    igual(faixa(349), [], "69,8%: sem aviso")
+    a = faixa(350); assert len(a) == 1 and "warn" in a[0] and "70%" in a[0], a
+    a = faixa(449); assert len(a) == 1 and "warn" in a[0], a
+    a = faixa(450); assert len(a) == 1 and "nc" in a[0] and "quase cheio" in a[0], a
+    # gestor não vê o aviso
+    pg.evaluate("colab={papel:'gestor',email:'g@teste',nome:'G'};usoBanco=480*1048576;go('painel')"); pg.wait_for_timeout(300)
+    igual(pg.evaluate("document.body.innerText.includes('quase cheio')"), False, "só o Administrador")
+    # cartão em Dados e configuração, sempre visível para o Administrador
+    pg.evaluate("colab={papel:'admin',email:'a@teste',nome:'A'};usoBanco=125*1048576;go('dados')"); pg.wait_for_timeout(400)
+    t = texto(pg, "#usoBancoCard")
+    assert "125,0 MB" in t and "25,0% preenchido" in t and "500 MB" in t, t
+
+
+@teste
 def t_sync_registro_grande_demais_sai_da_fila(pg):
     # o banco recusa registro acima de 256 KB (código 54000): repetir não adianta, então sai da fila e o usuário é avisado
     pg.evaluate(SB_FALSO)

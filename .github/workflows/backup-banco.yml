@@ -9,7 +9,7 @@
 # O arquivo sai CRIPTOGRAFADO (AES-256 com a frase acima) e fica 30 dias em Actions > Artifacts.
 # O repositório é público: nunca publique o backup sem criptografia.
 # Para abrir:  gpg --decrypt backup_AAAA-MM-DD.sql.gz.gpg | gunzip > backup.sql
-# Para restaurar num projeto novo: rodar os scripts banco/01 a 16, depois psql "<conexão do projeto novo>" -f backup.sql.
+# Para restaurar num projeto novo: rodar os scripts banco/01 a 17, depois psql "<conexão do projeto novo>" -f backup.sql.
 # O backup não leva os privilégios (--no-privileges) nem a tabela orientacao_usuario (depende dos usuários do Auth);
 # os scripts 07, 12, 13 e 14 refazem os privilégios. Teste a restauração num projeto vazio antes de precisar dela.
 name: "Backup semanal do banco"

@@ -1199,7 +1199,7 @@ async function checkColab(){
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
     await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
     if(primeiroVinculo)await oferecerRegistrosLocais();
-    await flushQueue();await pullCloud(full);await ensureProducts();await loadPendentes();await mfaEstado();
+    await flushQueue();await pullCloud(full);await ensureProducts();await loadPendentes();await loadUsoBanco();await mfaEstado();
   }catch(e){setCloud("offline","Sem conexão com o banco: usando a cópia deste aparelho.")}
 }
 let mfaAtivo=null;
@@ -1217,6 +1217,24 @@ async function loadPendentes(){
   if(!sb||colab?.papel!=="admin"){pendentes=[];return}
   try{const {data,error}=await sb.rpc("acessos_pendentes");if(error)throw error;pendentes=data||[]}catch(e){}
 }
+// Uso do banco (só o Administrador): o plano gratuito do Supabase tem 500 MB. Ao trocar de plano, mude BANCO_LIMITE_MB.
+const BANCO_LIMITE_MB=500,BANCO_AVISO=70,BANCO_CRITICO=90;
+let usoBanco=null; // bytes usados, ou null se ainda não carregou
+// o percentual tem uma casa, igual ao que o texto mostra: assim a faixa de aviso e o número nunca discordam
+const usoBancoInfo=()=>{if(usoBanco==null)return null;const mb=usoBanco/1048576,pct=Math.round(mb/BANCO_LIMITE_MB*1000)/10;return {mb,pct,nivel:pct>=BANCO_CRITICO?"critico":pct>=BANCO_AVISO?"aviso":"ok"}};
+const faixaUso=()=>{const n=usoBancoInfo()?.nivel;return n&&n!=="ok"?n:null}; // só o que aparece no Painel
+const fmtMB=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+async function loadUsoBanco(){
+  if(!sb||colab?.papel!=="admin"){usoBanco=null;return}
+  try{const {data,error}=await sb.rpc("uso_do_banco");if(error)throw error;const antes=faixaUso();const n=data==null||data===""?NaN:Number(data);usoBanco=Number.isFinite(n)&&n>=0?n:null;
+    if(faixaUso()!==antes)pullCloud.mudou=true; // o aviso do Painel aparece ou muda de cor
+    const b=$("#usoBancoBox");if(b)b.innerHTML=usoBancoHtml()}catch(e){}
+}
+function usoBancoHtml(){const u=usoBancoInfo();if(!u)return `<span class="muted small">Não foi possível ler o tamanho do banco agora.</span>`;
+  const cor=u.nivel==="critico"?"var(--nc)":u.nivel==="aviso"?"var(--warn)":"var(--ok)";
+  return `<div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span><b style="font-size:22px">${fmtMB(u.mb)} MB</b> <span class="muted">de ${BANCO_LIMITE_MB} MB do plano</span></span><b style="color:${cor}">${fmtMB(u.pct)}% preenchido</b></div>
+   <div style="height:12px;border-radius:6px;background:var(--sunk);margin:10px 0;overflow:hidden" role="img" aria-label="${fmtMB(u.pct)}% do banco preenchido"><div style="height:100%;width:${Math.min(100,u.pct).toFixed(1)}%;background:${cor}"></div></div>
+   <p class="small muted">O sistema avisa no Painel quando o banco passa de ${BANCO_AVISO}% e de ${BANCO_CRITICO}%. Com o banco cheio, o Supabase deixa de aceitar gravações. A soma inclui as tabelas do próprio Supabase (cerca de 12 MB).</p>`}
 // Primeiro acesso à nuvem num aparelho que já tinha registros feitos no modo local: nada é apagado; o usuário escolhe se envia
 async function oferecerRegistrosLocais(){
   const L=[];for(const t of ["inspecoes","investigacoes","pesagens"])for(const x of S[t])if(!x.demo)L.push([t,x.id]);
@@ -1550,6 +1568,7 @@ function pgPainel(){
   const open=V.filter(v=>(v.conclusao?.status||"aberta")!=="concluida").length;
   const sumN=I.reduce((a,x)=>a+(x.n||0),0),sumD=I.reduce((a,x)=>a+(x.d||0),0);
   let h="";
+  {const u=colab?.papel==="admin"?usoBancoInfo():null;if(u&&u.nivel!=="ok")h+=`<div class="banner ${u.nivel==="critico"?"nc":"warn"}"><span><b>${u.nivel==="critico"?"O banco de dados está quase cheio":"O banco de dados passou de "+BANCO_AVISO+"% do plano"}: ${fmtMB(u.mb)} MB de ${BANCO_LIMITE_MB} MB (${fmtMB(u.pct)}%).</b> ${u.nivel==="critico"?"Perto do limite o Supabase deixa de aceitar gravações. Arquive o histórico antigo ou assine o plano pago agora.":"Planeje arquivar o histórico antigo ou assinar o plano pago antes de chegar ao limite."} Veja em Dados e configuração.</span></div>`}
   if(pendentes.length&&colab?.papel==="admin")h+=`<div class="banner info"><span><b>${pendentes.length} pedido(s) de acesso aguardando aprovação.</b> ${pendentes.slice(0,3).map(p=>esc(p.nome||p.email)).join(", ")}${pendentes.length>3?"…":""}</span><button class="btn sm primary" id="verPed">Ver pedidos</button></div>`;
   const pend=pendingTrees(),pl=pendingLots();
   const ocs=ocGrupos(7);
@@ -2764,6 +2783,7 @@ function pgDados(){
    <div class="row"><button class="btn primary" id="bk">Baixar backup (JSON)</button><button class="btn" id="imp">Importar backup</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
    <div class="row" style="margin-top:10px"><button class="btn" data-x="I">CSV inspeções</button><button class="btn" data-x="V">CSV árvores de falha</button><button class="btn" data-x="B">CSV biblioteca</button></div></div></div>`;
   if(adm&&cloudState==="ok")h+=`<div class="card"><h2>Inspeções excluídas</h2><p class="muted small" style="margin-bottom:10px">Toda exclusão fica guardada no banco com o motivo e o usuário. Se uma inspeção foi excluída por engano, restaure aqui: ela volta para todos, junto com as árvores de falha.</p><div id="lixo"><button class="btn sm" id="lixoLoad">Ver inspeções excluídas</button></div></div>`;
+  if(adm&&cloudState==="ok")h+=`<div class="card" id="usoBancoCard"><h2>Uso do banco de dados</h2><div id="usoBancoBox">${usoBancoHtml()}</div></div>`;
   if(user&&cloudState==="ok")h+=`<div class="card" id="mfaCard"><h2>Verificação em duas etapas</h2><div id="mfaBox"><span class="muted small">Carregando…</span></div></div>`;
   if(adm&&cloudState==="ok")h+=`<div class="card"><h2>Registro de auditoria</h2><p class="muted small" style="margin-bottom:10px">Toda inclusão, alteração ou exclusão no banco fica registrada com o usuário, a data e o conteúdo antes e depois. Aqui aparecem as 100 mais recentes; o registro completo fica no banco.</p><div id="audBox"></div><div class="row" style="margin-top:8px"><button class="btn sm" id="audLoad">Carregar registros</button></div></div>`;
   h+=`<div class="card"><h2>Produtos, máquinas e usuários</h2><p class="muted small" style="margin-bottom:10px">Cadastro de produtos (com a FTP e as pré-definições de amostragem), máquinas e, para administradores, usuários e pedidos de acesso.</p><button class="btn" id="toCad2">Abrir Cadastros</button></div>`;
@@ -4563,7 +4583,7 @@ $("#logout").onclick=signOut;
   let _tick=0;
   setInterval(async()=>{if(document.visibilityState!=="visible"||setInterval._ocupado)return;setInterval._ocupado=true;try{if(cloudState==="ok"||cloudState==="offline"){
     await pullCloud(false);
-    if(cloudState==="ok"){await flushQueue();const np=pendentes.length;await loadPendentes();if(np!==pendentes.length)pullCloud.mudou=true;if(++_tick%15===0)await recheckAccess()}
+    if(cloudState==="ok"){await flushQueue();const np=pendentes.length;await loadPendentes();if(np!==pendentes.length)pullCloud.mudou=true;if(++_tick%15===0){await recheckAccess();await loadUsoBanco()}else if(usoBanco==null)await loadUsoBanco()}
     if(pullCloud.mudou&&!["nova","arvore","produto","causa"].includes(route.p)&&!digitando()){pullCloud.mudou=false;const y=window.scrollY;render();window.scrollTo(0,y)}else{renderNav();updateDbStatus()}}}catch(e){console.warn("sincronização periódica:",e)}finally{setInterval._ocupado=false}},20000);
   window.addEventListener("online",()=>{if(cloudState==="offline")pullCloud(false).then(()=>updateDbStatus())});
   try{navigator.storage?.persist?.()}catch(e){}
