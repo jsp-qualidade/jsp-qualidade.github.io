@@ -655,11 +655,11 @@ body.loginmode .login{width:min(420px,100%)}body.loginmode .login .card{padding:
   <aside class="side" aria-label="Menu principal">
     <div class="logo"><div class="mk jsplogo" role="img" aria-label="JSP"></div><div><b>Qualidade</b><small>Amostragem e análise de falhas</small></div><button class="menubtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
     <nav id="nav" aria-label="Seções"></nav>
-    <div class="foot"><span class="dbdot" id="dbdot"></span><span id="dbstatus">Banco local</span><br><span id="dbcount"></span><br><button class="linkbtn" id="logout" hidden>Sair</button></div>
+    <div class="foot"><span class="dbdot" id="dbdot"></span><span id="dbstatus">Conectando…</span><br><span id="dbcount"></span><br><button class="linkbtn" id="logout" hidden>Sair</button></div>
   </aside>
   <div class="main">
     <header class="top"><div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div><div class="right" id="topright"></div></header>
-    <main class="page" id="page"></main>
+    <main class="page" id="page"><p class="muted" role="status">Carregando o sistema…</p></main>
   </div>
 </div>
 <div class="actionbar" id="actionbar" hidden></div>
@@ -1040,7 +1040,7 @@ function sanear(store,x){
     if("nivel"in x)x.nivel=cod(x.nivel,/^(S[1-4]|I{1,3})$/);
     for(const k of ["letra0","letra"])if(k in x)x[k]=cod(x[k],/^[A-Z]{1,2}$/);
     if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
-    if("regime"in x)x.regime=cod(x.regime,/^[a-z]{1,12}$/);
+    if("regime"in x)x.regime=cod(x.regime,/^[NTR]$/);
     if("result"in x)x.result=cod(x.result,/^(A|R|AR)$/);
     if("nqa"in x)x.nqa=num(x.nqa);
     if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
@@ -1150,9 +1150,9 @@ async function pullCloud(full){
     for(const t of TABLES){
       const rows=await fetchAll(()=>{let q=sb.from(t).select("id,dados,excluido,atualizado_em").order("atualizado_em",{ascending:true}).order("id",{ascending:true});if(since)q=q.gt("atualizado_em",since);return q});
       for(const r of rows){if(!maxT||r.atualizado_em>maxT)maxT=r.atualizado_em;
+        if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada: o envio decide
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
-        if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
         const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){if(sanear(t,r.dados)===false)continue;await putLocal(t,r.dados);mudou=true}}
     }
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
@@ -1196,6 +1196,7 @@ async function checkColab(){
     colab=data;colabStatus="ok";setCloud("ok");
     const novaConta=S.meta.cloudUid!==user.id,primeiroVinculo=!S.meta.cloudUid;
     // a fila de envio não é apagada na troca de conta: o que ficou pendente neste aparelho é enviado antes de baixar do banco
+    if(novaConta&&!primeiroVinculo){OP=null;await setMeta("opRascunho",null)}
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
     await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
     if(primeiroVinculo)await oferecerRegistrosLocais();
@@ -1241,7 +1242,7 @@ async function oferecerRegistrosLocais(){
   if(!L.length)return;
   if(await pergunta(`Enviar ${L.length===1?"1 registro feito":L.length+" registros feitos"} no modo local ao banco?\n\nEste aparelho tem registros que ainda não estão no banco compartilhado. Se enviar, todos os usuários passam a vê-los. Se não enviar, eles ficam só neste aparelho.`,{botao:"Enviar ao banco"}))for(const [t,id] of L)await enqueue(t,id,false);
 }
-async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
+async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}if(opTem(S.meta.opRascunho)&&!await pergunta("Há uma inspeção em andamento neste aparelho. Ao sair ela é descartada.",{botao:"Descartar e sair"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);OP=null;await setMeta("opRascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
 function updateDbStatus(){
   const dot=$("#dbdot"),st=$("#dbstatus");if(!dot)return;
   const fila=(S.meta.fila||[]).length;
@@ -1258,11 +1259,11 @@ function updateDbStatus(){
    ========================================================================= */
 const seriesKey=r=>[r.productId,r.ponto,r.nqa].join("|");
 const byTime=(a,b)=>(a.data||"").localeCompare(b.data||"")||(a.createdAt-b.createdAt);
-// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só se a série não tiver lote real
+// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só no modo local e se a série não tiver lote real (Painel e operador veem o mesmo)
 function regimeState(productId,ponto,nqa,excludeId,comDemo,antesDe){
   const key=[productId,ponto,nqa].join("|");
   let lots=S.inspecoes.filter(x=>seriesKey(x)===key&&!x.reap&&x.result&&x.id!==excludeId).sort(byTime);
-  if(comDemo===false||(comDemo==null&&lots.some(x=>!x.demo)))lots=lots.filter(x=>!x.demo);
+  if(!(comDemo??(localMode()&&!lots.some(x=>!x.demo))))lots=lots.filter(x=>!x.demo);
   if(antesDe)lots=lots.filter(x=>byTime(x,antesDe)<0);
   let reg="N",reason="Início da inspeção em regime normal (5.2.1).",win=[],nRun=[],tAcc=0,tCount=0;
   // 5.3.3 a) e b): 10 lotes seguidos aceitos em normal, com o total de não conformes dentro da Tabela 17
@@ -1332,7 +1333,7 @@ let _rendering=false;
 function setBar(h){const b=$("#actionbar");if(!b)return;b.innerHTML=h;b.hidden=!h;document.body.classList.toggle("hasbar",!!h)}
 function setPage(h){_rendering=true;try{const a=document.activeElement;if(a&&a!==document.body&&$("#page").contains(a))a.blur();$("#page").innerHTML=h}finally{_rendering=false}}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtD=s=>s?s.split("-").reverse().join("/"):"—";
+const fmtD=s=>s?esc(String(s).split("-").reverse().join("/")):"—"; // vem do banco e vai direto para o HTML
 const dataLocal=iso=>{const t=new Date(iso);return isNaN(t)?"":new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
@@ -1686,8 +1687,8 @@ function pgInspecao(){
   h+=`<div class="grid g2"><div class="card"><h2>Lote</h2><dl class="list-kv"><dt>Produto</dt><dd>${esc(x.produto)} (${esc(x.productId)})</dd><dt>Ponto</dt><dd>${POINTS[x.ponto]?.nome} · ${POINTS[x.ponto]?.op}</dd><dt>Data / turno</dt><dd>${fmtD(x.data)} · ${esc(x.turno||"—")}</dd><dt>OP / lote</dt><dd>${esc(x.op||"—")} / ${esc(x.lote)}</dd><dt>Máquina / molde</dt><dd>${esc(x.maquina||"—")} / ${esc(x.molde||"—")}</dd><dt>Inspetor(a)</dt><dd>${esc(x.inspetor)}</dd>${ref?`<dt>Reapresentação de</dt><dd><a href="#inspecao/${ref.id}">lote ${esc(ref.lote)} (${fmtD(ref.data)})</a></dd>`:""}</dl>${x.obs?`<p style="margin-top:10px"><b>Observações:</b> ${esc(x.obs)}</p>`:""}</div>
    <div class="card"><h2>Plano aplicado</h2><dl class="list-kv"><dt>Tamanho do lote</dt><dd>N = ${x.N}</dd><dt>Nível / NQA</dt><dd>${x.nivel} / ${NQA[x.nqa]}</dd><dt>Regime</dt><dd>${REG[x.regime]} (${REG_T[x.regime]})</dd><dt>Letra-código</dt><dd>${x.letra0}${x.letra!==x.letra0?" → "+x.letra+" (seta)":""}</dd><dt>Tamanho da amostra</dt><dd>n = ${x.n}${x.inspecao100?" (100% do lote)":""}</dd><dt>Critério</dt><dd>Ac = ${x.ac} · Re = ${x.re}</dd><dt>Peças defeituosas</dt><dd>d = ${x.d}</dd></dl></div></div>`;
   if((x.correcoes||[]).length)h+=`<div class="card"><h2>Histórico de correções</h2><div class="tw"><table class="t"><thead><tr><th>Quando</th><th>Por</th><th>Motivo</th><th>Antes da correção</th></tr></thead><tbody>${x.correcoes.map(c=>`<tr><td>${new Date(c.em).toLocaleString("pt-BR")}</td><td>${esc(c.por||"")}</td><td>${esc(c.motivo||"")}</td><td class="small">Lote ${esc(c.antes?.lote||"")} · N ${c.antes?.N} · NQA ${NQA[c.antes?.nqa]??""} · d ${c.antes?.d} · ${c.antes?.result==="R"?"rejeitado":"aceito"}</td></tr>`).join("")}</tbody></table></div></div>`;
-  h+=`<div class="card"><h2>Falhas encontradas na amostra</h2>${found.length?`<div class="tw"><table class="t"><thead><tr><th>Falha (FS 070 / Plano de Controle)</th>${x.modo==="qtd"?"":"<th>Peças com a falha</th>"}<th>Especificação</th><th>Árvore de falha</th></tr></thead><tbody>${found.map(([k,v,ns])=>{const iv=invs.find(i=>i.defeito===k);return `<tr><td>${esc(DEF[k]?.nome||k)}${ns?`<br><span class="small muted">${x.naoSeg[k]} peça(s) · não separa o lote</span>`:""}</td>${v==null?"":`<td><b>${v}</b></td>`}<td class="small">${esc(defSpec(k,prod(x.productId)))}${(()=>{const m=(x.pecas||[]).map(pc=>pc.med?.[k]).filter(Boolean);return m.length?`<div><b>Medido:</b> ${m.map(esc).join("; ")} kg</div>`:""})()}</td><td>${iv?`<a href="#arvore/${iv.id}">${invPill(iv.conclusao?.status)} abrir</a>`:`<button class="btn sm noprint" data-open="${k}">Abrir árvore</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted">Nenhum defeito na amostra.</p>'}
-   ${x.pecas?.length?`<h3 style="margin:14px 0 6px">Peças não conformes da amostra (d = ${x.d})</h3><div class="tw"><table class="t"><thead><tr><th>Peça</th><th>Cavidade / posição</th><th>Falhas</th></tr></thead><tbody>${x.pecas.map(pc=>`<tr><td>${pc.n}</td><td>${esc(pc.cav||"—")}</td><td>${pc.def.map(k=>esc(DEF[k]?.nome||k)).join("; ")}</td></tr>`).join("")}</tbody></table></div>`:""}
+  h+=`<div class="card"><h2>Falhas encontradas na amostra</h2>${found.length?`<div class="tw"><table class="t"><thead><tr><th>Falha (FS 070 / Plano de Controle)</th>${x.modo==="qtd"?"":"<th>Peças com a falha</th>"}<th>Especificação</th><th>Árvore de falha</th></tr></thead><tbody>${found.map(([k,v,ns])=>{const iv=invs.find(i=>i.defeito===k);return `<tr><td>${esc(DEF[k]?.nome||k)}${ns?`<br><span class="small muted">${x.naoSeg[k]} peça(s) · não separa o lote</span>`:""}</td>${v==null?"":`<td><b>${v}</b></td>`}<td class="small">${esc(defSpec(k,prod(x.productId)))}${(()=>{const m=(x.pecas||[]).map(pc=>pc.med?.[k]).filter(Boolean);return m.length?`<div><b>Medido:</b> ${m.map(esc).join("; ")} kg</div>`:""})()}</td><td>${iv?`<a href="#arvore/${iv.id}">${invPill(iv.conclusao?.status)} abrir</a>`:`<button class="btn sm noprint" data-open="${esc(k)}">Abrir árvore</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted">Nenhum defeito na amostra.</p>'}
+   ${x.pecas?.length?`<h3 style="margin:14px 0 6px">Peças não conformes da amostra (d = ${x.d})</h3><div class="tw"><table class="t"><thead><tr><th>Peça</th><th>Cavidade / posição</th><th>Falhas</th></tr></thead><tbody>${x.pecas.map(pc=>`<tr><td>${esc(pc.n)}</td><td>${esc(pc.cav||"—")}</td><td>${pc.def.map(k=>esc(DEF[k]?.nome||k)).join("; ")}</td></tr>`).join("")}</tbody></table></div>`:""}
    ${nsTxt(x)?`<p class="small" style="margin-top:10px"><b>Defeito que não separa o lote (FS 070):</b> ${esc(nsTxt(x))}. Não entra em d.</p>`:""}
    <div class="row noprint" style="margin-top:12px;${soOperador()?"":"display:none"}"><select id="anyDef" style="width:auto;margin:0"><option value="">Abrir árvore para outro defeito…</option>${DEFECTS.filter(dd=>dd.pts.includes(x.ponto)).map(dd=>`<option value="${dd.id}">${esc(dd.nome)}</option>`).join("")}</select></div></div>`;
   if(ls.k==="final"&&ls.st==="R"){const r=x.reacao||{};h+=`<div class="card"><h2>Plano de reação ao lote rejeitado</h2><p class="muted" style="margin-bottom:8px">${esc(REACT[x.ponto]||"")} ${x.disp?"":"Lotes rejeitados só podem ser reapresentados após o reexame de todas as unidades (NBR 5426, 4.12.4)."}</p>${REACTION_STEPS.filter(([k])=>!x.disp||!["cem","arvore","reap"].includes(k)).map(([k,t])=>`<label class="chk"><input type="checkbox" data-rx="${k}" ${r[k]?"checked":""}> <span>${t}${r[k+"_em"]?` <span class="muted small">· ${new Date(r[k+"_em"]).toLocaleString("pt-BR")}</span>`:""}</span></label>`).join("")}
@@ -1838,7 +1839,7 @@ function pgDisposicao(){
 
 /* ---------- Tela: Inspeção 100% (etapa complementar da inspeção do lote) ---------- */
 let c100T=null,c100X=null;
-function c100Save(x){x.updatedAt=Date.now();putLocal("inspecoes",x);if(cloudConfigured()&&!localMode()&&!x.demo)enqueue("inspecoes",x.id,false);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
+function c100Save(x){x.updatedAt=Math.max(Date.now(),(x.updatedAt||0)+1);putLocal("inspecoes",x);if(cloudConfigured()&&!localMode()&&!x.demo)enqueue("inspecoes",x.id,false);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
 function c100Flush(){clearTimeout(c100T);if(c100X){const y=c100X;c100X=null;return persist("inspecoes",y)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")c100Flush()});
 window.addEventListener("pagehide",()=>c100Flush());
@@ -1884,9 +1885,10 @@ function opPlan(o){
   const p=prod(o.productId);if(!p||!o.ponto)return {};
   const ps=presetOf(p,o.ponto);if(ps.nqa==null)return {erro:`Este produto ainda não tem NQA cadastrado para ${POINTS[o.ponto].nome}. Avise a Qualidade.`};
   const N=Math.floor(+String(o.N).replace(/\D/g,""));if(!(N>=1))return {nqa:ps.nqa};
-  const rs=regimeState(o.productId,o.ponto,ps.nqa,null,localMode()),reg=rs?rs.reg:"N";
+  const rs=regimeState(o.productId,o.ponto,ps.nqa),reg=rs?rs.reg:"N";
   return {nqa:ps.nqa,reg,N,plan:samplingPlan(N,"II",ps.nqa,reg)};
 }
+const planoChave=P=>[P.reg,P.plan.n,P.plan.ac,P.plan.re].join("/");
 // O que o operador deve fazer com o lote, conforme a etapa e a decisão da Qualidade
 function opInstr(x){
   const s=lotStage(x),c=x.c100,dp=x.disp;
@@ -1952,7 +1954,8 @@ function pgOperador(){
   if(!OP&&S.meta.opRascunho)OP=S.meta.opRascunho;
   head("Tela do operador","Olá"+(colab?.nome?", "+colab.nome.split(" ")[0]:"")+"!",opTop());
   const rec=S.inspecoes.filter(x=>Date.now()-(x.createdAt||0)<14*864e5).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const av=rec.filter(opAviso).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]});
+  const novo=t=>Date.now()-(Date.parse(t)||0)<14*864e5;
+  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]||(b.createdAt||0)-(a.createdAt||0)});
   let h=`<div class="opwrap">`;
   if(opTem(OP))h+=`<div class="opinst info"><div class="opinst-t"><span>Inspeção em andamento${OP.lote?" · lote "+esc(OP.lote):""}</span></div><p>Você começou uma inspeção e não terminou. Os dados ficaram guardados.</p><div class="opinst-b"><button class="opbtn" id="opCont">Continuar</button><button class="opbtn ghost" id="opDesc">Descartar</button></div></div>`;
   h+=`<button class="opbig" id="opNew"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova inspeção</button>`;
@@ -2028,7 +2031,7 @@ function pgOpNova(){
   if(!plan){o.step=1;pgOpNova();return}
   if(o.step===2){const semDef=d>0&&!o.defs.length,semNc=o.defs.length>0&&d===0,acima=d>plan.n,bloq=semDef||semNc||acima||!o.confirmado;
     setBar(`<button class="btn" id="opBack">← Voltar</button><div class="bar-info"><span class="bar-plan">${d} de ${plan.n} não conforme(s)</span><span class="bar-hint">${acima?"Não pode passar de "+plan.n:semDef?"Marque os defeitos encontrados":semNc?"Informe quantas peças são não conformes":!o.confirmado?"Confirme que inspecionou as "+plan.n+" peças":""}</span></div><button class="btn primary" id="opNext" ${bloq?"disabled":""}>Terminei de inspecionar</button>`);
-    $("#opConf").onchange=e=>{o.confirmado=e.target.checked;opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
+    $("#opConf").onchange=e=>{o.confirmado=e.target.checked;o.planoConf=planoChave(P);opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
     $("#opBack").onclick=()=>{o.step=1;opSave();pgOpNova()};$("#opNext").onclick=()=>{if(bloq)return;o.step=3;opSave();pgOpNova();window.scrollTo(0,0)};
     const re=()=>{opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
     const setNc=v=>{o.nc=String(Math.max(0,Math.min(plan.n,v)));re()};
@@ -2046,6 +2049,7 @@ function pgOpNova(){
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
+  if(o.planoConf&&o.planoConf!==planoChave(P)){o.confirmado=false;o.planoConf="";o.step=2;opSave();pgOpNova();toast(`O plano mudou: agora são ${plan.n} peças, aceita até ${plan.ac}. Confira a inspeção antes de registrar.`);return}
   const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
   // o mesmo número de lote contado duas vezes infla a série da regra 5.3.3 e as taxas do Painel
   const lt=o.lote.trim().toLowerCase(),rep=S.inspecoes.find(x=>!x.demo&&!x.reap&&x.productId===o.productId&&x.ponto===o.ponto&&(x.lote||"").trim().toLowerCase()===lt);
@@ -2086,7 +2090,7 @@ function pgOpArvore(){
   setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${podeSeguir?"Pronto":falta}</span></div><button class="btn primary" id="opNext" ${podeSeguir?"":"disabled"}>${lab}</button>`);
   $("#opBack").onclick=()=>go("operador");
   $("#opNext").onclick=()=>{if(!podeSeguir)return;if(next)go("oparvore",next.id);else if(v.de100&&x?.c100?.status==="andamento")go("opcem",x.id);else fim()};
-  const salvar=async()=>{v.updatedAt=Date.now();v.updatedBy=colab?.nome||user?.email||"";if(treeFilled(v)&&(v.conclusao?.status||"aberta")==="aberta")v.conclusao={...(v.conclusao||{}),status:"andamento"};const y=window.scrollY;pgOpArvore();window.scrollTo(0,y);await persist("investigacoes",v)};
+  const salvar=async()=>{v.updatedBy=colab?.nome||user?.email||"";if(treeFilled(v)&&(v.conclusao?.status||"aberta")==="aberta")v.conclusao={...(v.conclusao||{}),status:"andamento"};const y=window.scrollY;pgOpArvore();window.scrollTo(0,y);await persist("investigacoes",v)};
   $$("[data-oppres]").forEach(b=>b.onclick=()=>{v.presenca[b.dataset.oppres]=b.dataset.v;if(b.dataset.oppres==="fl"&&b.dataset.v==="N")delete v.presenca.est;salvar()});
   $$("[data-opca]").forEach(b=>b.onclick=()=>{v.respostas[b.dataset.opca]={...(v.respostas[b.dataset.opca]||{}),a:b.dataset.v};salvar()});
 }
@@ -2308,8 +2312,8 @@ function treeSVG(v){
   const RH=44,top=24,H=Math.max(160,top*2+rows.length*RH),W=1100,midY=H/2;
   const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
   let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:820px;height:auto" role="img" aria-label="Árvore de falha">`;
-  const d=DEF[v.defeito];
-  svg+=`<rect x="10" y="${midY-34}" width="200" height="68" rx="10" fill="${css("--nc-soft")}" stroke="${css("--nc")}" stroke-width="1.5"/><text x="22" y="${midY-14}" font-size="10" font-weight="700" fill="${css("--nc")}">EFEITO · ${esc(POINTS[v.ponto].nome.toUpperCase())}</text>`;
+  const d=DEF[v.defeito]||{nome:"Falha removida do cadastro"};
+  svg+=`<rect x="10" y="${midY-34}" width="200" height="68" rx="10" fill="${css("--nc-soft")}" stroke="${css("--nc")}" stroke-width="1.5"/><text x="22" y="${midY-14}" font-size="10" font-weight="700" fill="${css("--nc")}">EFEITO · ${esc((POINTS[v.ponto]?.nome||"—").toUpperCase())}</text>`;
   wrapT(d.nome,26).slice(0,3).forEach((l,i)=>svg+=`<text x="22" y="${midY+3+i*14}" font-size="12.5" font-weight="600" fill="${css("--ink")}">${esc(l)}</text>`);
   const sy={};let y=top;stages.forEach(s=>{const n=causesFor(v,s).length;sy[s]={y0:y,y1:y+n*RH,mid:y+n*RH/2-RH/2+RH/2};y+=n*RH});
   stages.forEach(s=>{const on=stageActive(v,s),m=sy[s].mid;const col=on?css("--brand"):css("--line");
@@ -2326,12 +2330,12 @@ const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
 function wrapT(s,n){const o=[];let c="";s.split(" ").forEach(w=>{if((c+" "+w).trim().length>n&&c){o.push(c);c=w}else c=(c+" "+w).trim()});if(c)o.push(c);return o}
 function pgArvore(){
   const v=S.investigacoes.find(i=>i.id===route.id);if(!v){go("investigacoes");return}
-  const x=S.inspecoes.find(i=>i.id===v.inspecaoId),d=DEF[v.defeito],o=origin(v),c=v.conclusao||(v.conclusao={status:"aberta"});
+  const x=S.inspecoes.find(i=>i.id===v.inspecaoId),d=DEF[v.defeito]||{nome:"Falha removida do cadastro",src:""},o=origin(v),c=v.conclusao||(v.conclusao={status:"aberta"});
   head((v.ocId&&!x?"Ocorrência no processo · lote ":"Árvores de falha · lote ")+(x?.lote||v.oc?.lote||"—"),d.nome,`<button class="btn" onclick="window.print()">Imprimir</button><button class="btn danger" id="delV">Excluir árvore</button>`);
   const irmas=treeGroup(v).sort((a,b)=>(x?.defeitos?.[b.defeito]||0)-(x?.defeitos?.[a.defeito]||0)||a.createdAt-b.createdAt),pos=irmas.findIndex(i=>i.id===v.id),prox=irmas.slice(pos+1).concat(irmas.slice(0,pos)).find(i=>!treeFilled(i)),filled=treeFilled(v);
   let h=(x?lotFlow(x,"arv"):"")+`<div class="flowbar noprint"><div><p class="sec-title" style="margin:0 0 6px">Árvores de falha ${v.ocId&&!x?"da ocorrência":"do lote"} ${esc(x?.lote||v.oc?.lote||"")} · ${irmas.filter(treeFilled).length} de ${irmas.length} preenchida(s)</p><div class="row">${irmas.map((i,ix)=>`<a class="fstep ${i.id===v.id?"cur":""} ${treeFilled(i)?"ok":""}" href="#arvore/${i.id}">${treeFilled(i)?"✓":ix+1} · ${esc(DEF[i.defeito]?.nome)} ${x?.modo==="qtd"?"":`<small>(${defN(x,i.defeito)||i.pecas||0} pç)</small>`}</a>`).join("")}</div></div>
     </div>`;
-  h+=`<div class="grid g4 kpis" style="margin-bottom:14px"><div class="kpi"><div class="l">Detectado em</div><div class="v" style="font-size:18px">${POINTS[v.ponto].nome}</div><div class="s">${x?`<a href="#inspecao/${x.id}">Lote ${esc(x.lote)} · ${fmtD(x.data)}</a>`:v.oc?`Ocorrência · lote ${esc(v.oc.lote)} · ${fmtD(v.oc.data)}`:""}</div></div><div class="kpi"><div class="l">Especificação</div><div class="s" style="font-size:13px;color:var(--ink)">${esc(defSpec(v.defeito,prod(x?.productId||v.oc?.productId)))}</div><div class="s">${esc(d.src)}</div></div><div class="kpi"><div class="l">Origem localizada</div><div class="v" style="font-size:18px">${esc(originLabel(v))}</div></div><div class="kpi"><div class="l">Status</div><div class="v" style="font-size:18px">${invPill(c.status)}</div><div class="s">${probable(v).length} desvio(s) observado(s)</div></div></div>`;
+  h+=`<div class="grid g4 kpis" style="margin-bottom:14px"><div class="kpi"><div class="l">Detectado em</div><div class="v" style="font-size:18px">${POINTS[v.ponto]?.nome||"—"}</div><div class="s">${x?`<a href="#inspecao/${x.id}">Lote ${esc(x.lote)} · ${fmtD(x.data)}</a>`:v.oc?`Ocorrência · lote ${esc(v.oc.lote)} · ${fmtD(v.oc.data)}`:""}</div></div><div class="kpi"><div class="l">Especificação</div><div class="s" style="font-size:13px;color:var(--ink)">${esc(defSpec(v.defeito,prod(x?.productId||v.oc?.productId)))}</div><div class="s">${esc(d.src)}</div></div><div class="kpi"><div class="l">Origem localizada</div><div class="v" style="font-size:18px">${esc(originLabel(v))}</div></div><div class="kpi"><div class="l">Status</div><div class="v" style="font-size:18px">${invPill(c.status)}</div><div class="s">${probable(v).length} desvio(s) observado(s)</div></div></div>`;
   if(v.oc&&!x)h+=`<div class="banner warn"><span><b>Ocorrência no processo registrada por ${esc(v.oc.por||"operador")}</b> em ${new Date(v.oc.em).toLocaleString("pt-BR")}: ${v.oc.qtd} peça(s) com ${esc((v.oc.defs||[v.defeito]).map(k=>DEF[k]?.nome||k).join(", "))} · ${esc(v.oc.produto||"")} · máquina ${esc(v.oc.maquina||"—")}${v.oc.molde?" · molde "+esc(v.oc.molde):""}${v.oc.op?" · OP "+esc(v.oc.op):""}${v.oc.obs?" · “"+esc(v.oc.obs)+"”":""}. Não é inspeção: não entra no plano de amostragem nem no regime.</span></div>`;
   h+=`<div class="card"><h2>Árvore de falha</h2><p class="muted" style="margin-bottom:10px">Do efeito (à esquerda) de volta às etapas do processo e às causas possíveis. Clique numa causa para ir até ela. Vermelho = desvio observado; verde = sem desvio observado; tracejado = fora da etapa de origem.</p><p class="hint onlym" style="margin:-4px 0 8px">Arraste o desenho para o lado para ver as causas.</p><div class="treebox">${treeSVG(v)}</div></div>`;
   const qs=presenceQs(v).filter(q=>!(q.id==="est"&&(v.presenca||{}).fl==="N"));
@@ -2449,7 +2453,7 @@ async function splitCause(orig,df,novo,acao){
   const nid=orig.id+"__"+df;
   await saveCause({...orig,defs:orig.defs.filter(x=>x!==df)},"separada a falha "+(DEF[df]?.nome||df));
   await saveCause({...novo,id:nid,defs:[df],removida:false},acao);
-  for(const v of S.investigacoes.filter(v=>v.defeito===df&&(v.respostas||{})[orig.id])){v.respostas[nid]=v.respostas[orig.id];await persist("investigacoes",v)}
+  for(const v of S.investigacoes.filter(v=>v.defeito===df&&(v.respostas||{})[orig.id])){v.respostas[nid]=v.respostas[orig.id];delete v.respostas[orig.id];await persist("investigacoes",v)}
   return nid;
 }
 function pgCausa(){
@@ -2946,6 +2950,8 @@ function pgProduto(){
   $("#pdS").onclick=async()=>{const id=(P.id||"").trim(),nome=(P.nome||"").trim();
     if(!id){toast("Informe o código JSP.");$("#pd_id").focus();return}if(!nome){toast("Informe a descrição.");$("#pd_nome").focus();return}
     if(isNew&&prod(id)){toast("Já existe um produto com esse código.");return}
+    // o código vai no endereço da página e identifica o registro no banco
+    if(isNew&&!/^[A-Za-z0-9._-]+$/.test(id)){toast("Código JSP: use só letras sem acento, números, ponto, traço ou sublinhado.");$("#pd_id").focus();return}
     const bad=P.ftp.params.find(q=>!q.txt&&[q.nom,q.min,q.max].some(v=>String(v||"").trim()&&numIn(v)==null));if(bad){toast(`Valor inválido em “${bad.nome}”: use apenas números.`);return}
     const badR=P.ftp.params.find(q=>!q.txt&&numIn(q.min)!=null&&numIn(q.max)!=null&&numIn(q.min)>numIn(q.max));if(badR){toast(`Em “${badR.nome}” o mínimo está maior que o máximo.`);return}
     const rec={...P,id,nome,cliente:(P.cliente||"").trim(),codCliente:(P.codCliente||"").trim()};delete rec._for;delete rec._new;
@@ -4579,7 +4585,7 @@ $("#logout").onclick=signOut;
   if(PILOTO&&!S.meta.pilotoIni){await setMeta("pilotoIni",1);try{await loadDemo()}catch(e){}}
   const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]||p==="planos"))route={p,id:id||null};
   render();
-  const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open};
+  const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open||!!$("#dlgQ")?.open||!!$("#mfaCode")};
   let _tick=0;
   setInterval(async()=>{if(document.visibilityState!=="visible"||setInterval._ocupado)return;setInterval._ocupado=true;try{if(cloudState==="ok"||cloudState==="offline"){
     await pullCloud(false);
