@@ -815,6 +815,22 @@ def t_sanear_recusa_ids_perigosos(pg):
     igual(r["pecas"], 0, "pecas numérico")
 
 
+# banco falso só de leitura: devolve as linhas de __db, como o pull do sistema espera
+SB_LE = """()=>{window.__db={};sb={from:t=>{const q={select:()=>q,order:()=>q,gt:()=>q,eq:()=>q,
+    range:async()=>({data:Object.entries(__db[t]||{}).map(([id,r])=>({id,dados:r.dados,excluido:r.excluido,atualizado_em:'2026-12-07T10:00:00Z'})),error:null})};return q}};
+  user={email:"a@teste",id:"u1"};cloudState="ok"}"""
+
+
+@teste
+def t_sync_mantem_o_regime_do_lote(pg):
+    igual(pg.evaluate("['N','T','R','x',''].map(r=>sanear('inspecoes',{id:'a',regime:r}).regime)"), ["N", "T", "R", "", ""], "regimes válidos")
+    # o jsonb do banco devolve as chaves em outra ordem: o lote é regravado no aparelho e não pode perder o regime
+    pg.evaluate(SB_LE)
+    r = pg.evaluate("""async()=>{const x={..."""+INSP % ("r1", "R1")+""",regime:'T',updatedAt:1000};await putLocal('inspecoes',x);
+      __db.inspecoes={r1:{excluido:false,dados:Object.fromEntries(Object.entries(x).reverse())}};await pullCloud(false);return S.inspecoes.find(i=>i.id==='r1').regime}""")
+    igual(r, "T", "regime depois de sincronizar")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

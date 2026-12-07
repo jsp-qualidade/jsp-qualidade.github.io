@@ -1040,7 +1040,7 @@ function sanear(store,x){
     if("nivel"in x)x.nivel=cod(x.nivel,/^(S[1-4]|I{1,3})$/);
     for(const k of ["letra0","letra"])if(k in x)x[k]=cod(x[k],/^[A-Z]{1,2}$/);
     if("ponto"in x)x.ponto=cod(x.ponto,/^[A-Za-z0-9_]{1,12}$/);
-    if("regime"in x)x.regime=cod(x.regime,/^[a-z]{1,12}$/);
+    if("regime"in x)x.regime=cod(x.regime,/^[NTR]$/);
     if("result"in x)x.result=cod(x.result,/^(A|R|AR)$/);
     if("nqa"in x)x.nqa=num(x.nqa);
     if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
