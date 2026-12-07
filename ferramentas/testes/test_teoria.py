@@ -906,6 +906,34 @@ def t_aviso_do_operador_nao_some_com_14_dias(pg):
     igual(["AV1" in t, "AV2" in t, "AV3" in t], [True, True, False], "pendente e decisão recente aparecem; decisão antiga não")
 
 
+@teste
+def t_relogio_atrasado_nao_regride_a_versao(pg):
+    futuro = pg.evaluate("Date.now()+5e6")
+    r = pg.evaluate("""f=>{const x={..."""+INSP % ("rk", "RK") + """,updatedAt:f,demo:true,c100:{status:'andamento',N:500,qtd:{},novos:[]}};S.inspecoes.push(x);c100Save(x);return x.updatedAt>f}""", futuro)
+    igual(r, True, "inspeção 100%")
+    pg.evaluate("""f=>putLocal('investigacoes',{id:'rka',createdAt:1,updatedAt:f,productId:S.produtos[0].id,ponto:'FL',defeito:'rebarba',presenca:{},respostas:{},oc:{data:'2026-11-05',qtd:1,lote:'R',turno:'1º',em:1}})""", futuro)
+    pg.evaluate("go('oparvore','rka')"); pg.wait_for_timeout(400)
+    pg.click("[data-oppres] >> nth=0"); pg.wait_for_timeout(400)
+    igual(pg.evaluate("f=>S.investigacoes.find(v=>v.id==='rka').updatedAt>f", futuro), True, "respostas da árvore")
+
+
+@teste
+def t_atualizacao_automatica_nao_apaga_o_qr(pg):
+    pg.evaluate("go('dados')"); pg.wait_for_timeout(400)
+    pg.evaluate("""()=>{document.querySelector('#page').insertAdjacentHTML('beforeend','<input id="mfaCode">');cloudState='ok';
+      window.pullCloud=async()=>{pullCloud.mudou=true};document.dispatchEvent(new Event('visibilitychange'))}""")
+    pg.wait_for_timeout(500)
+    assert pg.query_selector("#mfaCode"), "a tela foi redesenhada com o QR aberto"
+
+
+@teste
+def t_base_refeita_sem_internet_nao_se_perde(pg):
+    pg.evaluate(SB_LE)
+    r = pg.evaluate("""async()=>{await putLocal('pesagens',{id:'base_seco',kind:'base',updatedAt:2000});await enqueue('pesagens','base_seco',false,null,true);
+      __db.pesagens={base_seco:{excluido:true,dados:{}}};await pullCloud(false);return [S.pesagens.some(x=>x.id==='base_seco'),S.meta.fila.some(q=>q.id==='base_seco')]}""")
+    igual(r, [True, True], "continua no aparelho e na fila para envio")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

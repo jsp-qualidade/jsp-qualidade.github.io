@@ -1150,9 +1150,9 @@ async function pullCloud(full){
     for(const t of TABLES){
       const rows=await fetchAll(()=>{let q=sb.from(t).select("id,dados,excluido,atualizado_em").order("atualizado_em",{ascending:true}).order("id",{ascending:true});if(since)q=q.gt("atualizado_em",since);return q});
       for(const r of rows){if(!maxT||r.atualizado_em>maxT)maxT=r.atualizado_em;
+        if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada: o envio decide
         if(r.excluido){if(S[t].some(x=>x.id===r.id)){await delLocal(t,r.id);mudou=true}continue}
         if(!r.dados||typeof r.dados!=="object"||!r.dados.id)continue;
-        if((S.meta.fila||[]).some(q=>q.store===t&&q.id===r.id))continue; // há alteração local ainda não enviada
         const cur=S[t].find(x=>x.id===r.id);if(!cur||(r.dados.updatedAt||0)>(cur.updatedAt||0)||((r.dados.updatedAt||0)===(cur.updatedAt||0)&&JSON.stringify(r.dados)!==JSON.stringify(cur))){if(sanear(t,r.dados)===false)continue;await putLocal(t,r.dados);mudou=true}}
     }
     if(maxT)await setMeta("lastPull",maxT);await setMeta("lastSync",Date.now());pullCloud.mudou=mudou;
@@ -1839,7 +1839,7 @@ function pgDisposicao(){
 
 /* ---------- Tela: Inspeção 100% (etapa complementar da inspeção do lote) ---------- */
 let c100T=null,c100X=null;
-function c100Save(x){x.updatedAt=Date.now();putLocal("inspecoes",x);if(cloudConfigured()&&!localMode()&&!x.demo)enqueue("inspecoes",x.id,false);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
+function c100Save(x){x.updatedAt=Math.max(Date.now(),(x.updatedAt||0)+1);putLocal("inspecoes",x);if(cloudConfigured()&&!localMode()&&!x.demo)enqueue("inspecoes",x.id,false);c100X=x;clearTimeout(c100T);c100T=setTimeout(c100Flush,600)}
 function c100Flush(){clearTimeout(c100T);if(c100X){const y=c100X;c100X=null;return persist("inspecoes",y)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")c100Flush()});
 window.addEventListener("pagehide",()=>c100Flush());
@@ -2090,7 +2090,7 @@ function pgOpArvore(){
   setBar(`<button class="btn" id="opBack">Início</button><div class="bar-info"><span class="bar-hint">${podeSeguir?"Pronto":falta}</span></div><button class="btn primary" id="opNext" ${podeSeguir?"":"disabled"}>${lab}</button>`);
   $("#opBack").onclick=()=>go("operador");
   $("#opNext").onclick=()=>{if(!podeSeguir)return;if(next)go("oparvore",next.id);else if(v.de100&&x?.c100?.status==="andamento")go("opcem",x.id);else fim()};
-  const salvar=async()=>{v.updatedAt=Date.now();v.updatedBy=colab?.nome||user?.email||"";if(treeFilled(v)&&(v.conclusao?.status||"aberta")==="aberta")v.conclusao={...(v.conclusao||{}),status:"andamento"};const y=window.scrollY;pgOpArvore();window.scrollTo(0,y);await persist("investigacoes",v)};
+  const salvar=async()=>{v.updatedBy=colab?.nome||user?.email||"";if(treeFilled(v)&&(v.conclusao?.status||"aberta")==="aberta")v.conclusao={...(v.conclusao||{}),status:"andamento"};const y=window.scrollY;pgOpArvore();window.scrollTo(0,y);await persist("investigacoes",v)};
   $$("[data-oppres]").forEach(b=>b.onclick=()=>{v.presenca[b.dataset.oppres]=b.dataset.v;if(b.dataset.oppres==="fl"&&b.dataset.v==="N")delete v.presenca.est;salvar()});
   $$("[data-opca]").forEach(b=>b.onclick=()=>{v.respostas[b.dataset.opca]={...(v.respostas[b.dataset.opca]||{}),a:b.dataset.v};salvar()});
 }
@@ -4585,7 +4585,7 @@ $("#logout").onclick=signOut;
   if(PILOTO&&!S.meta.pilotoIni){await setMeta("pilotoIni",1);try{await loadDemo()}catch(e){}}
   const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]||p==="planos"))route={p,id:id||null};
   render();
-  const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open};
+  const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open||!!$("#dlgQ")?.open||!!$("#mfaCode")};
   let _tick=0;
   setInterval(async()=>{if(document.visibilityState!=="visible"||setInterval._ocupado)return;setInterval._ocupado=true;try{if(cloudState==="ok"||cloudState==="offline"){
     await pullCloud(false);
