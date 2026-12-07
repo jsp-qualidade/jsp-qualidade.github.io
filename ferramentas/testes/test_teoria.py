@@ -831,6 +831,17 @@ def t_sync_mantem_o_regime_do_lote(pg):
     igual(r, "T", "regime depois de sincronizar")
 
 
+@teste
+def t_texto_do_banco_nao_vira_codigo(pg):
+    # data, número da peça e chave do defeito vêm do banco ou de um backup: entram na tela como texto
+    pg.evaluate("""async()=>{window.__x=0;const mau='<img src=q onerror="window.__x=1">',b={..."""+INSP % ("x1", "X1")+""",updatedAt:Date.now()};
+      await mergeIn({inspecoes:[{...b,data:mau,result:'R',d:1,pecas:[{n:mau,def:['rebarba']}],defeitos:{[mau]:1}}],
+        investigacoes:[{id:'xo',createdAt:2,updatedAt:Date.now(),productId:b.productId,ponto:'FL',defeito:'rebarba',presenca:{},respostas:{},oc:{data:mau,qtd:1,lote:'X',turno:'1º'}}]})}""")
+    for r in ["inspecoes", "inspecao/x1", "ocorrencias", "operador", "arvore/xo", "investigacoes", "painel", "disposicao/x1", "dados"]:
+        pg.evaluate(f"location.hash='#{r}'"); pg.wait_for_timeout(350)
+        igual(pg.evaluate("window.__x"), 0, "nada é executado em " + r)
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
