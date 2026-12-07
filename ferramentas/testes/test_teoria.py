@@ -858,6 +858,22 @@ def t_mostra_carregando_ao_abrir(pg):
     assert "Carregando" in (pathlib.Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8").split('id="page"')[1][:200]
 
 
+@teste
+def t_arvore_de_falha_removida_do_cadastro_abre(pg):
+    pg.evaluate("putLocal('investigacoes',{id:'fr',createdAt:1,productId:S.produtos[0].id,ponto:'FL',defeito:'falha_apagada',presenca:{},respostas:{},oc:{data:'2026-11-05',qtd:1,lote:'F',turno:'1º',em:1}})")
+    pg.evaluate("go('arvore','fr')"); pg.wait_for_timeout(400)
+    assert "Falha removida do cadastro" in texto(pg, "body") and pg.query_selector("#delV"), texto(pg)
+
+
+@teste
+def t_separar_causa_nao_duplica_o_desvio(pg):
+    r = pg.evaluate("""async()=>{const c=CAUSES.find(c=>c.defs.length>1),df=c.defs[0];
+      await putLocal('investigacoes',{id:'sp',createdAt:1,productId:S.produtos[0].id,ponto:'FL',defeito:df,presenca:{},respostas:{[c.id]:{a:'S'}}});
+      const nid=await splitCause(c,df,{...c,nome:c.nome+' (só desta falha)'},'teste');const v=S.investigacoes.find(i=>i.id==='sp');
+      return [probable(v).length,Object.keys(v.respostas).length,!!v.respostas[nid]]}""")
+    igual(r, [1, 1, True], "um desvio só, na causa nova")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

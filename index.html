@@ -2308,8 +2308,8 @@ function treeSVG(v){
   const RH=44,top=24,H=Math.max(160,top*2+rows.length*RH),W=1100,midY=H/2;
   const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
   let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:820px;height:auto" role="img" aria-label="Árvore de falha">`;
-  const d=DEF[v.defeito];
-  svg+=`<rect x="10" y="${midY-34}" width="200" height="68" rx="10" fill="${css("--nc-soft")}" stroke="${css("--nc")}" stroke-width="1.5"/><text x="22" y="${midY-14}" font-size="10" font-weight="700" fill="${css("--nc")}">EFEITO · ${esc(POINTS[v.ponto].nome.toUpperCase())}</text>`;
+  const d=DEF[v.defeito]||{nome:"Falha removida do cadastro"};
+  svg+=`<rect x="10" y="${midY-34}" width="200" height="68" rx="10" fill="${css("--nc-soft")}" stroke="${css("--nc")}" stroke-width="1.5"/><text x="22" y="${midY-14}" font-size="10" font-weight="700" fill="${css("--nc")}">EFEITO · ${esc((POINTS[v.ponto]?.nome||"—").toUpperCase())}</text>`;
   wrapT(d.nome,26).slice(0,3).forEach((l,i)=>svg+=`<text x="22" y="${midY+3+i*14}" font-size="12.5" font-weight="600" fill="${css("--ink")}">${esc(l)}</text>`);
   const sy={};let y=top;stages.forEach(s=>{const n=causesFor(v,s).length;sy[s]={y0:y,y1:y+n*RH,mid:y+n*RH/2-RH/2+RH/2};y+=n*RH});
   stages.forEach(s=>{const on=stageActive(v,s),m=sy[s].mid;const col=on?css("--brand"):css("--line");
@@ -2326,12 +2326,12 @@ const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
 function wrapT(s,n){const o=[];let c="";s.split(" ").forEach(w=>{if((c+" "+w).trim().length>n&&c){o.push(c);c=w}else c=(c+" "+w).trim()});if(c)o.push(c);return o}
 function pgArvore(){
   const v=S.investigacoes.find(i=>i.id===route.id);if(!v){go("investigacoes");return}
-  const x=S.inspecoes.find(i=>i.id===v.inspecaoId),d=DEF[v.defeito],o=origin(v),c=v.conclusao||(v.conclusao={status:"aberta"});
+  const x=S.inspecoes.find(i=>i.id===v.inspecaoId),d=DEF[v.defeito]||{nome:"Falha removida do cadastro",src:""},o=origin(v),c=v.conclusao||(v.conclusao={status:"aberta"});
   head((v.ocId&&!x?"Ocorrência no processo · lote ":"Árvores de falha · lote ")+(x?.lote||v.oc?.lote||"—"),d.nome,`<button class="btn" onclick="window.print()">Imprimir</button><button class="btn danger" id="delV">Excluir árvore</button>`);
   const irmas=treeGroup(v).sort((a,b)=>(x?.defeitos?.[b.defeito]||0)-(x?.defeitos?.[a.defeito]||0)||a.createdAt-b.createdAt),pos=irmas.findIndex(i=>i.id===v.id),prox=irmas.slice(pos+1).concat(irmas.slice(0,pos)).find(i=>!treeFilled(i)),filled=treeFilled(v);
   let h=(x?lotFlow(x,"arv"):"")+`<div class="flowbar noprint"><div><p class="sec-title" style="margin:0 0 6px">Árvores de falha ${v.ocId&&!x?"da ocorrência":"do lote"} ${esc(x?.lote||v.oc?.lote||"")} · ${irmas.filter(treeFilled).length} de ${irmas.length} preenchida(s)</p><div class="row">${irmas.map((i,ix)=>`<a class="fstep ${i.id===v.id?"cur":""} ${treeFilled(i)?"ok":""}" href="#arvore/${i.id}">${treeFilled(i)?"✓":ix+1} · ${esc(DEF[i.defeito]?.nome)} ${x?.modo==="qtd"?"":`<small>(${defN(x,i.defeito)||i.pecas||0} pç)</small>`}</a>`).join("")}</div></div>
     </div>`;
-  h+=`<div class="grid g4 kpis" style="margin-bottom:14px"><div class="kpi"><div class="l">Detectado em</div><div class="v" style="font-size:18px">${POINTS[v.ponto].nome}</div><div class="s">${x?`<a href="#inspecao/${x.id}">Lote ${esc(x.lote)} · ${fmtD(x.data)}</a>`:v.oc?`Ocorrência · lote ${esc(v.oc.lote)} · ${fmtD(v.oc.data)}`:""}</div></div><div class="kpi"><div class="l">Especificação</div><div class="s" style="font-size:13px;color:var(--ink)">${esc(defSpec(v.defeito,prod(x?.productId||v.oc?.productId)))}</div><div class="s">${esc(d.src)}</div></div><div class="kpi"><div class="l">Origem localizada</div><div class="v" style="font-size:18px">${esc(originLabel(v))}</div></div><div class="kpi"><div class="l">Status</div><div class="v" style="font-size:18px">${invPill(c.status)}</div><div class="s">${probable(v).length} desvio(s) observado(s)</div></div></div>`;
+  h+=`<div class="grid g4 kpis" style="margin-bottom:14px"><div class="kpi"><div class="l">Detectado em</div><div class="v" style="font-size:18px">${POINTS[v.ponto]?.nome||"—"}</div><div class="s">${x?`<a href="#inspecao/${x.id}">Lote ${esc(x.lote)} · ${fmtD(x.data)}</a>`:v.oc?`Ocorrência · lote ${esc(v.oc.lote)} · ${fmtD(v.oc.data)}`:""}</div></div><div class="kpi"><div class="l">Especificação</div><div class="s" style="font-size:13px;color:var(--ink)">${esc(defSpec(v.defeito,prod(x?.productId||v.oc?.productId)))}</div><div class="s">${esc(d.src)}</div></div><div class="kpi"><div class="l">Origem localizada</div><div class="v" style="font-size:18px">${esc(originLabel(v))}</div></div><div class="kpi"><div class="l">Status</div><div class="v" style="font-size:18px">${invPill(c.status)}</div><div class="s">${probable(v).length} desvio(s) observado(s)</div></div></div>`;
   if(v.oc&&!x)h+=`<div class="banner warn"><span><b>Ocorrência no processo registrada por ${esc(v.oc.por||"operador")}</b> em ${new Date(v.oc.em).toLocaleString("pt-BR")}: ${v.oc.qtd} peça(s) com ${esc((v.oc.defs||[v.defeito]).map(k=>DEF[k]?.nome||k).join(", "))} · ${esc(v.oc.produto||"")} · máquina ${esc(v.oc.maquina||"—")}${v.oc.molde?" · molde "+esc(v.oc.molde):""}${v.oc.op?" · OP "+esc(v.oc.op):""}${v.oc.obs?" · “"+esc(v.oc.obs)+"”":""}. Não é inspeção: não entra no plano de amostragem nem no regime.</span></div>`;
   h+=`<div class="card"><h2>Árvore de falha</h2><p class="muted" style="margin-bottom:10px">Do efeito (à esquerda) de volta às etapas do processo e às causas possíveis. Clique numa causa para ir até ela. Vermelho = desvio observado; verde = sem desvio observado; tracejado = fora da etapa de origem.</p><p class="hint onlym" style="margin:-4px 0 8px">Arraste o desenho para o lado para ver as causas.</p><div class="treebox">${treeSVG(v)}</div></div>`;
   const qs=presenceQs(v).filter(q=>!(q.id==="est"&&(v.presenca||{}).fl==="N"));
@@ -2449,7 +2449,7 @@ async function splitCause(orig,df,novo,acao){
   const nid=orig.id+"__"+df;
   await saveCause({...orig,defs:orig.defs.filter(x=>x!==df)},"separada a falha "+(DEF[df]?.nome||df));
   await saveCause({...novo,id:nid,defs:[df],removida:false},acao);
-  for(const v of S.investigacoes.filter(v=>v.defeito===df&&(v.respostas||{})[orig.id])){v.respostas[nid]=v.respostas[orig.id];await persist("investigacoes",v)}
+  for(const v of S.investigacoes.filter(v=>v.defeito===df&&(v.respostas||{})[orig.id])){v.respostas[nid]=v.respostas[orig.id];delete v.respostas[orig.id];await persist("investigacoes",v)}
   return nid;
 }
 function pgCausa(){
