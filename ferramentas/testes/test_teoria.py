@@ -842,6 +842,22 @@ def t_texto_do_banco_nao_vira_codigo(pg):
         igual(pg.evaluate("window.__x"), 0, "nada é executado em " + r)
 
 
+@teste
+def t_codigo_de_produto_valido(pg):
+    for cod, aceito in [("64993/BZ", False), ("CAIXA 01", False), ("A&B", False), ("64993-BZ100.v_2", True)]:
+        pg.evaluate("go('cadastros')"); pg.evaluate("go('produto','novo')"); pg.wait_for_timeout(300)
+        pg.fill("#pd_id", cod); pg.fill("#pd_nome", "Peça teste"); pg.click("#pdS"); pg.wait_for_timeout(300)
+        igual(pg.evaluate("c=>S.produtos.some(p=>p.id===c)", cod), aceito, "código " + cod)
+        if not aceito:
+            assert "Código JSP" in texto(pg, "#toast"), texto(pg, "#toast")
+
+
+@teste
+def t_mostra_carregando_ao_abrir(pg):
+    # com o banco lento, a tela não pode ficar em branco enquanto conecta
+    assert "Carregando" in (pathlib.Path(__file__).resolve().parents[2] / "index.html").read_text(encoding="utf-8").split('id="page"')[1][:200]
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

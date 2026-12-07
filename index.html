@@ -655,11 +655,11 @@ body.loginmode .login{width:min(420px,100%)}body.loginmode .login .card{padding:
   <aside class="side" aria-label="Menu principal">
     <div class="logo"><div class="mk jsplogo" role="img" aria-label="JSP"></div><div><b>Qualidade</b><small>Amostragem e análise de falhas</small></div><button class="menubtn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
     <nav id="nav" aria-label="Seções"></nav>
-    <div class="foot"><span class="dbdot" id="dbdot"></span><span id="dbstatus">Banco local</span><br><span id="dbcount"></span><br><button class="linkbtn" id="logout" hidden>Sair</button></div>
+    <div class="foot"><span class="dbdot" id="dbdot"></span><span id="dbstatus">Conectando…</span><br><span id="dbcount"></span><br><button class="linkbtn" id="logout" hidden>Sair</button></div>
   </aside>
   <div class="main">
     <header class="top"><div><div class="crumb" id="crumb"></div><h1 id="title"></h1></div><div class="right" id="topright"></div></header>
-    <main class="page" id="page"></main>
+    <main class="page" id="page"><p class="muted" role="status">Carregando o sistema…</p></main>
   </div>
 </div>
 <div class="actionbar" id="actionbar" hidden></div>
@@ -2946,6 +2946,8 @@ function pgProduto(){
   $("#pdS").onclick=async()=>{const id=(P.id||"").trim(),nome=(P.nome||"").trim();
     if(!id){toast("Informe o código JSP.");$("#pd_id").focus();return}if(!nome){toast("Informe a descrição.");$("#pd_nome").focus();return}
     if(isNew&&prod(id)){toast("Já existe um produto com esse código.");return}
+    // o código vai no endereço da página e identifica o registro no banco
+    if(isNew&&!/^[A-Za-z0-9._-]+$/.test(id)){toast("Código JSP: use só letras sem acento, números, ponto, traço ou sublinhado.");$("#pd_id").focus();return}
     const bad=P.ftp.params.find(q=>!q.txt&&[q.nom,q.min,q.max].some(v=>String(v||"").trim()&&numIn(v)==null));if(bad){toast(`Valor inválido em “${bad.nome}”: use apenas números.`);return}
     const badR=P.ftp.params.find(q=>!q.txt&&numIn(q.min)!=null&&numIn(q.max)!=null&&numIn(q.min)>numIn(q.max));if(badR){toast(`Em “${badR.nome}” o mínimo está maior que o máximo.`);return}
     const rec={...P,id,nome,cliente:(P.cliente||"").trim(),codCliente:(P.codCliente||"").trim()};delete rec._for;delete rec._new;
