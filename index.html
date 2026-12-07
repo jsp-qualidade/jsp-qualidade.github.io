@@ -1196,6 +1196,7 @@ async function checkColab(){
     colab=data;colabStatus="ok";setCloud("ok");
     const novaConta=S.meta.cloudUid!==user.id,primeiroVinculo=!S.meta.cloudUid;
     // a fila de envio não é apagada na troca de conta: o que ficou pendente neste aparelho é enviado antes de baixar do banco
+    if(novaConta&&!primeiroVinculo){OP=null;await setMeta("opRascunho",null)}
     const full=novaConta||S.meta.cloudUser!==user.email||!S.meta.lastPull;if(full){await setMeta("lastPull",null)}
     await setMeta("cloudUser",user.email);await setMeta("cloudUid",user.id);
     if(primeiroVinculo)await oferecerRegistrosLocais();
@@ -1241,7 +1242,7 @@ async function oferecerRegistrosLocais(){
   if(!L.length)return;
   if(await pergunta(`Enviar ${L.length===1?"1 registro feito":L.length+" registros feitos"} no modo local ao banco?\n\nEste aparelho tem registros que ainda não estão no banco compartilhado. Se enviar, todos os usuários passam a vê-los. Se não enviar, eles ficam só neste aparelho.`,{botao:"Enviar ao banco"}))for(const [t,id] of L)await enqueue(t,id,false);
 }
-async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);await setMeta("rascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
+async function signOut(){window._saindo=true;const fila=(S.meta.fila||[]).length;if(fila&&!await pergunta(`Sair com ${fila===1?"1 alteração ainda não enviada":fila+" alterações ainda não enviadas"} ao banco?\n\nElas continuam guardadas neste aparelho e são enviadas no próximo acesso.`,{botao:"Sair mesmo assim"})){window._saindo=false;return}if(opTem(S.meta.opRascunho)&&!await pergunta("Há uma inspeção em andamento neste aparelho. Ao sair ela é descartada.",{botao:"Descartar e sair"})){window._saindo=false;return}try{await sb?.auth.signOut()}catch(e){}try{clearTimeout(window._dt);OP=null;await setMeta("opRascunho",null)}catch(e){}user=null;colab=null;try{sessionStorage.removeItem("jsp-modo-local")}catch(e){}location.hash="";location.reload()}
 function updateDbStatus(){
   const dot=$("#dbdot"),st=$("#dbstatus");if(!dot)return;
   const fila=(S.meta.fila||[]).length;
@@ -1887,6 +1888,7 @@ function opPlan(o){
   const rs=regimeState(o.productId,o.ponto,ps.nqa,null,localMode()),reg=rs?rs.reg:"N";
   return {nqa:ps.nqa,reg,N,plan:samplingPlan(N,"II",ps.nqa,reg)};
 }
+const planoChave=P=>[P.reg,P.plan.n,P.plan.ac,P.plan.re].join("/");
 // O que o operador deve fazer com o lote, conforme a etapa e a decisão da Qualidade
 function opInstr(x){
   const s=lotStage(x),c=x.c100,dp=x.disp;
@@ -1952,7 +1954,8 @@ function pgOperador(){
   if(!OP&&S.meta.opRascunho)OP=S.meta.opRascunho;
   head("Tela do operador","Olá"+(colab?.nome?", "+colab.nome.split(" ")[0]:"")+"!",opTop());
   const rec=S.inspecoes.filter(x=>Date.now()-(x.createdAt||0)<14*864e5).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const av=rec.filter(opAviso).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]});
+  const novo=t=>Date.now()-(Date.parse(t)||0)<14*864e5;
+  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]});
   let h=`<div class="opwrap">`;
   if(opTem(OP))h+=`<div class="opinst info"><div class="opinst-t"><span>Inspeção em andamento${OP.lote?" · lote "+esc(OP.lote):""}</span></div><p>Você começou uma inspeção e não terminou. Os dados ficaram guardados.</p><div class="opinst-b"><button class="opbtn" id="opCont">Continuar</button><button class="opbtn ghost" id="opDesc">Descartar</button></div></div>`;
   h+=`<button class="opbig" id="opNew"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova inspeção</button>`;
@@ -2028,7 +2031,7 @@ function pgOpNova(){
   if(!plan){o.step=1;pgOpNova();return}
   if(o.step===2){const semDef=d>0&&!o.defs.length,semNc=o.defs.length>0&&d===0,acima=d>plan.n,bloq=semDef||semNc||acima||!o.confirmado;
     setBar(`<button class="btn" id="opBack">← Voltar</button><div class="bar-info"><span class="bar-plan">${d} de ${plan.n} não conforme(s)</span><span class="bar-hint">${acima?"Não pode passar de "+plan.n:semDef?"Marque os defeitos encontrados":semNc?"Informe quantas peças são não conformes":!o.confirmado?"Confirme que inspecionou as "+plan.n+" peças":""}</span></div><button class="btn primary" id="opNext" ${bloq?"disabled":""}>Terminei de inspecionar</button>`);
-    $("#opConf").onchange=e=>{o.confirmado=e.target.checked;opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
+    $("#opConf").onchange=e=>{o.confirmado=e.target.checked;o.planoConf=planoChave(P);opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
     $("#opBack").onclick=()=>{o.step=1;opSave();pgOpNova()};$("#opNext").onclick=()=>{if(bloq)return;o.step=3;opSave();pgOpNova();window.scrollTo(0,0)};
     const re=()=>{opSave();const y=window.scrollY;pgOpNova();window.scrollTo(0,y)};
     const setNc=v=>{o.nc=String(Math.max(0,Math.min(plan.n,v)));re()};
@@ -2046,6 +2049,7 @@ function pgOpNova(){
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
+  if(o.planoConf&&o.planoConf!==planoChave(P)){o.confirmado=false;o.planoConf="";o.step=2;opSave();pgOpNova();toast(`O plano mudou: agora são ${plan.n} peças. Confira a inspeção antes de registrar.`);return}
   const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
   // o mesmo número de lote contado duas vezes infla a série da regra 5.3.3 e as taxas do Painel
   const lt=o.lote.trim().toLowerCase(),rep=S.inspecoes.find(x=>!x.demo&&!x.reap&&x.productId===o.productId&&x.ponto===o.ponto&&(x.lote||"").trim().toLowerCase()===lt);

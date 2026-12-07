@@ -874,6 +874,38 @@ def t_separar_causa_nao_duplica_o_desvio(pg):
     igual(r, [1, 1, True], "um desvio só, na causa nova")
 
 
+@teste
+def t_sair_descarta_a_inspecao_nao_terminada(pg):
+    pg.evaluate("()=>{OP=opNovo();Object.assign(OP,{lote:'A-1',productId:S.produtos[0].id});opSave()}"); pg.wait_for_timeout(200)
+    pg.evaluate("()=>{signOut()}"); pg.wait_for_timeout(300)
+    assert "inspeção em andamento" in texto(pg, "#dlgQ"), texto(pg, "#dlgQ")
+    pg.click('#dlgQ [data-q="ok"]'); pg.wait_for_timeout(1500)
+    igual(pg.evaluate("S.meta.opRascunho||null"), None, "o próximo usuário não herda o rascunho")
+
+
+@teste
+def t_plano_que_muda_no_meio_pede_nova_conferencia(pg):
+    pg.evaluate("()=>{go('operador');OP=opNovo();Object.assign(OP,{ponto:'MOLD',productId:S.produtos[0].id,maquina:'K1014',lote:'PL-1',N:'500',step:2});go('opnova')}"); pg.wait_for_timeout(300)
+    pg.check("#opConf"); pg.wait_for_timeout(300)
+    pg.click("#opNext"); pg.wait_for_timeout(300)  # passo 3
+    # a Qualidade aperta o NQA antes de o operador registrar
+    pg.evaluate("()=>{const p=S.produtos[0];p.preset={...p.preset,FL:{...(p.preset?.FL||{}),nqa:5,proposta:false}}}")
+    pg.click("#opNext"); pg.wait_for_timeout(500)
+    igual(pg.evaluate("[S.inspecoes.some(x=>x.lote==='PL-1'),OP.step,OP.confirmado]"), [False, 2, False], "não grava; volta à conferência")
+    assert "plano mudou" in texto(pg, "#toast"), texto(pg, "#toast")
+
+
+@teste
+def t_aviso_do_operador_nao_some_com_14_dias(pg):
+    pg.evaluate("""async()=>{const velho=Date.now()-40*864e5,b={..."""+INSP % ("av1", "AV1") + """,createdAt:velho,result:'R',d:5};
+      await putLocal('inspecoes',{...b,disp:{tipo:'segregar',em:new Date(velho).toISOString()},c100:{status:'andamento',N:500,qtd:{},novos:[]}});
+      await putLocal('inspecoes',{...b,id:'av2',lote:'AV2',disp:{tipo:'rejeitar',em:new Date().toISOString()}});
+      await putLocal('inspecoes',{...b,id:'av3',lote:'AV3',disp:{tipo:'rejeitar',em:new Date(velho).toISOString()}});go('operador')}""")
+    pg.wait_for_timeout(400)
+    t = texto(pg).split("Inspeções recentes")[0]
+    igual(["AV1" in t, "AV2" in t, "AV3" in t], [True, True, False], "pendente e decisão recente aparecem; decisão antiga não")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
