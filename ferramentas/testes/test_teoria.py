@@ -934,6 +934,16 @@ def t_base_refeita_sem_internet_nao_se_perde(pg):
     igual(r, [True, True], "continua no aparelho e na fila para envio")
 
 
+@teste
+def t_painel_e_operador_veem_o_mesmo_regime(pg):
+    # com banco na nuvem, lotes DEMO não mudam o regime em lugar nenhum; no modo local, mudam nos dois
+    js = """async nuvem=>{if(nuvem)sessionStorage.removeItem('jsp-modo-local');else sessionStorage.setItem('jsp-modo-local','1');
+      const p=S.produtos[0],nq=presetOf(p,'MOLD').nqa;S.inspecoes=[1,2].map(i=>({id:'d'+i,lote:'D'+i,n:50,ac:1,re:2,createdAt:i,data:'2026-11-05',productId:p.id,ponto:'MOLD',nqa:nq,regime:'N',result:'R',d:9,demo:true,defeitos:{}}));
+      return [regimeState(p.id,'MOLD',nq)?.reg||'N',opPlan({ponto:'MOLD',productId:p.id,N:'500'}).reg]}"""
+    igual(pg.evaluate(js, True), ["N", "N"], "nuvem")
+    igual(pg.evaluate(js, False), ["T", "T"], "modo local")
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0

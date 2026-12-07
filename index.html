@@ -1259,11 +1259,11 @@ function updateDbStatus(){
    ========================================================================= */
 const seriesKey=r=>[r.productId,r.ponto,r.nqa].join("|");
 const byTime=(a,b)=>(a.data||"").localeCompare(b.data||"")||(a.createdAt-b.createdAt);
-// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só se a série não tiver lote real
+// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só no modo local (Painel e operador veem o mesmo)
 function regimeState(productId,ponto,nqa,excludeId,comDemo,antesDe){
   const key=[productId,ponto,nqa].join("|");
   let lots=S.inspecoes.filter(x=>seriesKey(x)===key&&!x.reap&&x.result&&x.id!==excludeId).sort(byTime);
-  if(comDemo===false||(comDemo==null&&lots.some(x=>!x.demo)))lots=lots.filter(x=>!x.demo);
+  if(!(comDemo??localMode()))lots=lots.filter(x=>!x.demo);
   if(antesDe)lots=lots.filter(x=>byTime(x,antesDe)<0);
   let reg="N",reason="Início da inspeção em regime normal (5.2.1).",win=[],nRun=[],tAcc=0,tCount=0;
   // 5.3.3 a) e b): 10 lotes seguidos aceitos em normal, com o total de não conformes dentro da Tabela 17
@@ -1885,7 +1885,7 @@ function opPlan(o){
   const p=prod(o.productId);if(!p||!o.ponto)return {};
   const ps=presetOf(p,o.ponto);if(ps.nqa==null)return {erro:`Este produto ainda não tem NQA cadastrado para ${POINTS[o.ponto].nome}. Avise a Qualidade.`};
   const N=Math.floor(+String(o.N).replace(/\D/g,""));if(!(N>=1))return {nqa:ps.nqa};
-  const rs=regimeState(o.productId,o.ponto,ps.nqa,null,localMode()),reg=rs?rs.reg:"N";
+  const rs=regimeState(o.productId,o.ponto,ps.nqa),reg=rs?rs.reg:"N";
   return {nqa:ps.nqa,reg,N,plan:samplingPlan(N,"II",ps.nqa,reg)};
 }
 const planoChave=P=>[P.reg,P.plan.n,P.plan.ac,P.plan.re].join("/");
