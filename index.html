@@ -1259,11 +1259,11 @@ function updateDbStatus(){
    ========================================================================= */
 const seriesKey=r=>[r.productId,r.ponto,r.nqa].join("|");
 const byTime=(a,b)=>(a.data||"").localeCompare(b.data||"")||(a.createdAt-b.createdAt);
-// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só no modo local (Painel e operador veem o mesmo)
+// comDemo: true = conta lotes DEMO; false = ignora; sem valor = conta só no modo local e se a série não tiver lote real (Painel e operador veem o mesmo)
 function regimeState(productId,ponto,nqa,excludeId,comDemo,antesDe){
   const key=[productId,ponto,nqa].join("|");
   let lots=S.inspecoes.filter(x=>seriesKey(x)===key&&!x.reap&&x.result&&x.id!==excludeId).sort(byTime);
-  if(!(comDemo??localMode()))lots=lots.filter(x=>!x.demo);
+  if(!(comDemo??(localMode()&&!lots.some(x=>!x.demo))))lots=lots.filter(x=>!x.demo);
   if(antesDe)lots=lots.filter(x=>byTime(x,antesDe)<0);
   let reg="N",reason="Início da inspeção em regime normal (5.2.1).",win=[],nRun=[],tAcc=0,tCount=0;
   // 5.3.3 a) e b): 10 lotes seguidos aceitos em normal, com o total de não conformes dentro da Tabela 17
@@ -1955,7 +1955,7 @@ function pgOperador(){
   head("Tela do operador","Olá"+(colab?.nome?", "+colab.nome.split(" ")[0]:"")+"!",opTop());
   const rec=S.inspecoes.filter(x=>Date.now()-(x.createdAt||0)<14*864e5).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const novo=t=>Date.now()-(Date.parse(t)||0)<14*864e5;
-  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]});
+  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]||(b.createdAt||0)-(a.createdAt||0)});
   let h=`<div class="opwrap">`;
   if(opTem(OP))h+=`<div class="opinst info"><div class="opinst-t"><span>Inspeção em andamento${OP.lote?" · lote "+esc(OP.lote):""}</span></div><p>Você começou uma inspeção e não terminou. Os dados ficaram guardados.</p><div class="opinst-b"><button class="opbtn" id="opCont">Continuar</button><button class="opbtn ghost" id="opDesc">Descartar</button></div></div>`;
   h+=`<button class="opbig" id="opNew"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova inspeção</button>`;
@@ -2049,7 +2049,7 @@ function pgOpNova(){
 }
 async function opRegistrar(){
   const o=OP,P=opPlan(o),plan=P.plan,p=prod(o.productId);if(!plan||!p)return;
-  if(o.planoConf&&o.planoConf!==planoChave(P)){o.confirmado=false;o.planoConf="";o.step=2;opSave();pgOpNova();toast(`O plano mudou: agora são ${plan.n} peças. Confira a inspeção antes de registrar.`);return}
+  if(o.planoConf&&o.planoConf!==planoChave(P)){o.confirmado=false;o.planoConf="";o.step=2;opSave();pgOpNova();toast(`O plano mudou: agora são ${plan.n} peças, aceita até ${plan.ac}. Confira a inspeção antes de registrar.`);return}
   const d=Math.floor(+o.nc)||0,result=resultadoAmostra(d,plan);
   // o mesmo número de lote contado duas vezes infla a série da regra 5.3.3 e as taxas do Painel
   const lt=o.lote.trim().toLowerCase(),rep=S.inspecoes.find(x=>!x.demo&&!x.reap&&x.productId===o.productId&&x.ponto===o.ponto&&(x.lote||"").trim().toLowerCase()===lt);

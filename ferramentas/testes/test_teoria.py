@@ -942,6 +942,9 @@ def t_painel_e_operador_veem_o_mesmo_regime(pg):
       return [regimeState(p.id,'MOLD',nq)?.reg||'N',opPlan({ponto:'MOLD',productId:p.id,N:'500'}).reg]}"""
     igual(pg.evaluate(js, True), ["N", "N"], "nuvem")
     igual(pg.evaluate(js, False), ["T", "T"], "modo local")
+    # um lote real na série tira os DEMO da contagem, também no modo local
+    r = pg.evaluate("()=>{const x=S.inspecoes[0],y={...x,id:'real',lote:'R1',createdAt:9,demo:false,result:'A',d:0};S.inspecoes.push(y);return [regimeState(y.productId,'MOLD',y.nqa).reg,opPlan({ponto:'MOLD',productId:y.productId,N:'500'}).reg]}")
+    igual(r, ["N", "N"], "demo não se mistura com lote real")
 
 
 if __name__ == "__main__":
