@@ -42,7 +42,6 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 
 ### Pasta de entregas (`OneDrive\Projeto_JSP_Qualidade`)
 
-- `ABRIR_PRIMEIRO_Projeto_JSP_Qualidade.html`: página inicial com links para tudo.
 - `01_Sistema`: sistema oficial, versão piloto (`Sistema_JSP_Piloto.html`), fontes, manual/img e scripts do banco.
 - `02_Apresentacao`: `JSP_atualizada.pptx` (37 slides; 28 a 33 são as novidades: carta X̄ com especificação, controle × especificação, manual, entrada e segurança, versão piloto) e a versão anterior.
 - `03_Roteiro`: roteiro de fala (.docx e .pdf). Ainda não inclui os slides 28 a 33.
