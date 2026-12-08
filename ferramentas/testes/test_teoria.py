@@ -947,6 +947,18 @@ def t_painel_e_operador_veem_o_mesmo_regime(pg):
     igual(r, ["N", "N"], "demo não se mistura com lote real")
 
 
+@teste
+def t_operador_volta_as_perguntas_de_lote_aprovado(pg):
+    pg.evaluate("""async()=>{const b={...""" + INSP % ("ap1", "AP1") + """,createdAt:Date.now()-40*864e5,d:1,result:'A',defeitos:{rebarba:1}};
+      await putLocal('inspecoes',b);await putLocal('investigacoes',{id:'ap1t',inspecaoId:'ap1',createdAt:1,productId:b.productId,ponto:'FL',defeito:'rebarba',presenca:{},respostas:{}});go('operador')}""")
+    pg.wait_for_timeout(400)
+    assert "AP1" in texto(pg).split("Inspeções recentes")[0], texto(pg)
+    pg.click('[data-oparv="ap1"]'); pg.wait_for_timeout(400)
+    igual(pg.evaluate("location.hash"), "#oparvore/ap1t", "abre as perguntas")
+    pg.evaluate("go('oplote','ap1')"); pg.wait_for_timeout(400)
+    assert pg.query_selector('[data-oparv="ap1"]') and "Faltam perguntas" in texto(pg), texto(pg)
+
+
 if __name__ == "__main__":
     pedidos = set(sys.argv[1:])
     falhas = 0
