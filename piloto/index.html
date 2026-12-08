@@ -1905,14 +1905,16 @@ function opInstr(x){
   return {cls:"ok",tit:"Lote aprovado",txt:x.result==="AR"?`${x.d} peça(s) não conforme(s): lote aprovado na inspeção atenuada, e a série volta ao regime normal. Separe só essas peças na gaiola vermelha e libere o lote.`:x.d>0?`${x.d} peça(s) não conforme(s), dentro do limite do plano (até ${x.ac}). Separe só essas peças na gaiola vermelha e libere o lote.`:"Nenhuma peça não conforme na amostra. O lote pode seguir."};
 }
 const opChave=x=>(x.disp?.em||"")+"|"+(x.c100?.fim||"");
-const opAviso=x=>{const k=lotStage(x).k;return ["arvore","disp","cem"].includes(k)||(!!(x.disp||x.c100?.fim)&&x.opCiente!==opChave(x))};
+// lote já liberado (aceito) também pode ter perguntas sem resposta: o operador precisa conseguir voltar a elas
+const opFaltaArv=x=>lotTrees(x).some(v=>!treeFilled(v));
+const opAviso=x=>{const k=lotStage(x).k;return ["arvore","disp","cem"].includes(k)||opFaltaArv(x)||(!!(x.disp||x.c100?.fim)&&x.opCiente!==opChave(x))};
 const opIco={ok:'<path d="M5 12.5l4.5 4.5L19 7"/>',nc:'<path d="M6 6l12 12M18 6L6 18"/>',warn:'<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>',cem:'<path d="M4 6h16M4 12h16M4 18h10"/>'};
 function opInstrCard(x,comLote){
-  const I=opInstr(x),final=lotStage(x).k==="final",pend=final&&x.opCiente!==opChave(x)&&(x.disp||x.c100?.fim);
+  const I=opInstr(x),final=lotStage(x).k==="final",pend=final&&x.opCiente!==opChave(x)&&(x.disp||x.c100?.fim),falta=opFaltaArv(x);
   return `<div class="opinst ${I.cls}">${comLote?`<div class="opinst-l">Lote ${esc(x.lote||"—")} · ${esc(POINTS[x.ponto]?.nome||"")} · ${esc(x.produto||"")}</div>`:""}
     <div class="opinst-t"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${opIco[I.cls]}</svg><span>${I.tit}</span></div>
-    <p>${esc(I.txt)}</p>
-    <div class="opinst-b">${I.acao==="cem"?`<button class="opbtn cem" data-opcem="${x.id}">Fazer a inspeção 100%</button>`:""}${I.acao==="arvore"?`<button class="opbtn" data-oparv="${x.id}">Responder as perguntas</button>`:""}${pend?`<button class="opbtn" data-ciente="${x.id}">Entendi</button>`:""}${comLote?`<button class="opbtn ghost" data-oplote="${x.id}">Ver o lote</button>`:""}</div></div>`;
+    <p>${esc(I.txt)}</p>${falta&&I.acao!=="arvore"?"<p><b>Faltam perguntas sobre o defeito deste lote.</b></p>":""}
+    <div class="opinst-b">${I.acao==="cem"?`<button class="opbtn cem" data-opcem="${x.id}">Fazer a inspeção 100%</button>`:""}${falta?`<button class="opbtn" data-oparv="${x.id}">Responder as perguntas</button>`:""}${pend?`<button class="opbtn" data-ciente="${x.id}">Entendi</button>`:""}${comLote?`<button class="opbtn ghost" data-oplote="${x.id}">Ver o lote</button>`:""}</div></div>`;
 }
 function opBind(){
   if($("#opSair"))$("#opSair").onclick=()=>signOut();
@@ -1955,7 +1957,7 @@ function pgOperador(){
   head("Tela do operador","Olá"+(colab?.nome?", "+colab.nome.split(" ")[0]:"")+"!",opTop());
   const rec=S.inspecoes.filter(x=>Date.now()-(x.createdAt||0)<14*864e5).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const novo=t=>Date.now()-(Date.parse(t)||0)<14*864e5;
-  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]||(b.createdAt||0)-(a.createdAt||0)});
+  const av=S.inspecoes.filter(x=>opAviso(x)&&(lotStage(x).k!=="final"||opFaltaArv(x)||rec.includes(x)||novo(x.c100?.fim||x.disp?.em))).sort((a,b)=>{const o={cem:0,disp:1,arvore:2,final:3};return o[lotStage(a).k]-o[lotStage(b).k]||(b.createdAt||0)-(a.createdAt||0)});
   let h=`<div class="opwrap">`;
   if(opTem(OP))h+=`<div class="opinst info"><div class="opinst-t"><span>Inspeção em andamento${OP.lote?" · lote "+esc(OP.lote):""}</span></div><p>Você começou uma inspeção e não terminou. Os dados ficaram guardados.</p><div class="opinst-b"><button class="opbtn" id="opCont">Continuar</button><button class="opbtn ghost" id="opDesc">Descartar</button></div></div>`;
   h+=`<button class="opbig" id="opNew"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova inspeção</button>`;
