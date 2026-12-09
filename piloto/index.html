@@ -2981,58 +2981,14 @@ const MAN_MOD=[
 ];
 const MAN_PERFIL={
  i:{nome:"Inspetor",resumo:"Você registra as inspeções por amostragem, as ocorrências e as pesagens, responde às perguntas da árvore de falha e recebe da Qualidade o que fazer com cada lote. Tudo acontece na Tela do operador.",
-   comece:["acesso","op-inicio","op-inspecao","op-arvore","op-lote"]},
+   comece:["op-inicio","op-inspecao","op-arvore","op-lote"]},
  g:{nome:"Gestor",resumo:"Você acompanha os resultados no Painel, decide o destino dos lotes reprovados, analisa as árvores de falha, mantém a Biblioteca de causas e os cadastros de produtos, máquinas e falhas. Também pode usar a Tela do operador.",
-   comece:["acesso","navegar","painel","decisao","arvore-analise","carta-xr"]},
+   comece:["navegar","painel","decisao","arvore-analise","carta-xr"]},
  a:{nome:"Administrador",resumo:"Você tem acesso a tudo o que o Gestor faz e, além disso, libera o acesso das pessoas, define o papel de cada uma, exclui e restaura inspeções e consulta o registro de auditoria. A verificação em duas etapas é obrigatória para o seu perfil.",
-   comece:["acesso","duas-etapas","usuarios","navegar","painel","decisao"]}
+   comece:["duas-etapas","usuarios","navegar","painel","decisao"]}
 };
 const MANUAL=[
 /* ---------------- PRIMEIROS PASSOS ---------------- */
-{id:"acesso",mod:"inicio",r:"iga",t:"Criar a conta e entrar",
- d:"Primeiro acesso, entrada do dia a dia e senha esquecida.",
- oque:"É a tela que aparece ao abrir o sistema. Cada pessoa tem a própria conta, com e-mail e senha, e tudo o que ela registra fica gravado com o nome dela.",
- serve:"Use no primeiro acesso, para criar a conta, e todos os dias para entrar. Também é por aqui que você cria uma nova senha se esquecer a sua.",
- acesso:"Abra o navegador (Chrome, Edge ou Safari) no computador, tablet ou celular e digite o endereço jsp-qualidade.github.io.",
- img:{id:"login",perfil:"login",cap:"Tela de entrada, aba “Criar conta”."},
- passos:[
-  "<b>Criar a conta (só na primeira vez).</b> Abra o endereço do sistema e clique na aba <b>Criar conta</b> {1}.",
-  "Em <b>Nome completo</b> {2}, digite seu nome como deve aparecer nos registros, por exemplo “Ana Paula Souza”. O sistema pede pelo menos 3 letras.",
-  "Em <b>E-mail</b> {3}, digite o e-mail que você vai usar sempre para entrar.",
-  "Em <b>Crie uma senha</b> {4}, digite uma senha com pelo menos 8 caracteres. Não use a mesma senha de outros sites.",
-  "Espere a caixinha de verificação anti-robô, logo abaixo da senha, mostrar ✓. Na maioria das vezes ela se completa sozinha, sem você clicar.",
-  "Clique em <b>Criar conta</b> {5}.",
-  "Abra a caixa de entrada do seu e-mail e clique no link de confirmação que o sistema enviou. Se não chegar em alguns minutos, olhe a pasta de spam.",
-  "Volte ao sistema e entre com e-mail e senha. Aparece a mensagem “Pedido de acesso enviado”: o administrador precisa aceitar o seu pedido e definir o seu papel (Inspetor, Gestor ou Administrador).",
-  "Quando o administrador avisar que liberou, clique em <b>Verificar liberação</b>. O sistema abre a sua área.",
-  "<b>Entrar no dia a dia.</b> Na aba <b>Entrar</b>, digite e-mail e senha e clique em <b>Entrar</b>. Se você ativou a verificação em duas etapas, o sistema pede também o código de 6 dígitos do aplicativo do celular.",
-  "<b>Esqueceu a senha?</b> Na aba Entrar, digite o seu e-mail e clique em <b>Esqueci a senha</b>. Abra o link que chegar no e-mail e crie uma senha nova.",
-  {r:"a",t:"<b>Primeiro administrador.</b> Se o sistema ainda não tem nenhum usuário cadastrado, a primeira pessoa que confirmar o e-mail e entrar vira Administrador automaticamente, sem esperar aprovação. A partir daí, todo novo acesso precisa ser aceito por um administrador."}
- ],
- campos:[
-  {m:'[data-lm="criar"]',n:"Abas Entrar / Criar conta",d:"Troca entre entrar com uma conta existente e criar uma conta nova."},
-  {m:"#lgNome",n:"Nome completo",d:"Só aparece em Criar conta. É o nome que vai nos registros e chega pronto para o administrador na aprovação."},
-  {m:"#lgEmail",n:"E-mail",d:"É o seu usuário. Precisa ser um e-mail que você consegue abrir, por causa do link de confirmação."},
-  {m:"#lgPass",n:"Senha",d:"Mínimo de 8 caracteres. Na aba Entrar, aperte Enter para entrar direto."},
-  {m:".lgbtn",n:"Criar conta / Entrar",d:"Envia os dados. Fica desativado enquanto o sistema está conferindo."},
-  {n:"Verificação anti-robô",d:"Caixinha que confirma que quem está entrando é uma pessoa. Protege o sistema contra tentativas automáticas de adivinhar senhas."},
-  {n:"Não recebeu o e-mail? Reenviar confirmação",d:"Aparece em Criar conta. Manda o link de confirmação de novo para o e-mail digitado."},
-  {n:"Sem acesso ao banco? › Usar modo local",d:"Abre o sistema só neste aparelho, sem compartilhar nada. Serve para treinar e demonstrar."}
- ],
- exemplo:"A Ana começa no 2º turno da moldagem. Ela abre o sistema no tablet do posto, cria a conta com o nome “Ana Paula Souza”, confirma o e-mail no celular e avisa o líder. O administrador aceita o pedido como Inspetor. A Ana clica em “Verificar liberação” e a Tela do operador abre.",
- resultado:"Com o acesso liberado, o sistema abre direto na sua área: a Tela do operador para o Inspetor, o Painel para Gestor e Administrador. O seu nome aparece no alto da tela e na barra de situação do menu.",
- cuidados:[
-  {t:"warn",x:"Não compartilhe a sua conta. Cada inspeção, decisão e alteração fica registrada com o usuário que a fez; usar a conta de outra pessoa apaga essa rastreabilidade."},
-  {t:"info",x:"O modo local não envia nada para o banco. Não use para registros reais: o que for feito nele fica só naquele aparelho."}
- ],
- erros:[
-  ["“E-mail ou senha incorretos.”","Confira se o e-mail está certo e se o Caps Lock está desligado. Se não lembrar a senha, use “Esqueci a senha”."],
-  ["“Confirme o e-mail pelo link recebido antes de entrar.”","Abra o e-mail de confirmação e clique no link. Use “Reenviar confirmação” se ele não chegou."],
-  ["“A verificação anti-robô não foi concluída.”","Espere a caixinha mostrar ✓ e tente de novo. Se ela não aparecer, recarregue a página."],
-  ["“Este e-mail já tem conta. Use a aba Entrar.”","Você já criou a conta antes. Entre pela aba Entrar ou use “Esqueci a senha”."],
-  ["“O acesso do e-mail … não foi liberado.”","O administrador recusou ou bloqueou o pedido. Fale com o responsável pela Qualidade."]
- ]},
-
 {id:"boas-vindas",mod:"inicio",r:"iga",t:"Mensagem de boas-vindas e este manual",
  d:"O aviso do primeiro acesso e como usar o manual.",
  oque:"Na primeira vez que você entra na sua área, o sistema mostra uma mensagem de boas-vindas recomendando a leitura deste manual. O manual tem uma versão para cada perfil e mostra só o que o seu perfil pode fazer.",
@@ -3141,10 +3097,10 @@ const MANUAL=[
   "Para inspecionar um lote por amostragem, toque em <b>Nova inspeção</b> {1}.",
   "Viu uma peça com defeito durante o trabalho, fora da inspeção? Toque em <b>Registrar ocorrência</b> {2}.",
   "Na hora de pesar as 5 peças do horário, toque em <b>Registrar pesagem</b> {3}.",
-  "Leia os <b>Avisos da Qualidade</b> {4}. Cada aviso diz o que fazer com um lote: manter separado, liberar, fazer a inspeção 100% ou responder perguntas que faltaram. O número ao lado do título é a quantidade de avisos.",
+  "Leia os <b>Avisos da Qualidade</b> {4}. Cada aviso diz o que fazer com um lote: manter separado, liberar, fazer a inspeção 100% ou responder perguntas que faltaram. O aviso de perguntas sem resposta fica na lista até você responder, mesmo que o lote já tenha sido aprovado. O número ao lado do título é a quantidade de avisos.",
   "Em <b>Inspeções recentes</b> {5} estão os lotes dos últimos 14 dias, com a situação de cada um. Toque num lote para ver o resultado e o que fazer.",
   "Em <b>Ocorrências recentes</b> aparece cada ocorrência registrada. “Faltam perguntas” quer dizer que a árvore de falha não foi respondida até o fim.",
-  "Se você começou uma inspeção e não terminou, aparece no topo o aviso <b>Inspeção em andamento</b> com os botões Continuar e Descartar.",
+  "Se você começou uma inspeção e não terminou, aparece no topo o aviso <b>Inspeção em andamento</b> com os botões Continuar e Descartar. Se você tocar em Sair com uma inspeção em andamento, o sistema pergunta antes de descartá-la.",
   "No tablet ou no celular, o aviso <b>Instale o sistema neste aparelho</b> coloca um ícone na tela inicial. Pelo ícone, o sistema abre em tela cheia e continua abrindo mesmo se a internet cair; o que você registrar sem internet é enviado quando a conexão volta. No iPad e no iPhone, toque em Compartilhar › Adicionar à Tela de Início."
  ],
  campos:[
@@ -3176,7 +3132,7 @@ const MANUAL=[
   "Em <b>Máquina</b> {3}, escolha a máquina que produziu o lote.",
   "Em <b>Nº do lote</b> {4}, digite o número que está na etiqueta do lote ou do rack.",
   "Em <b>Turno</b> {5}, confira o turno. O sistema marca o turno pela hora atual; troque se estiver errado.",
-  "Em <b>Quantas peças tem o lote?</b> {6}, digite o tamanho do lote (N). OP e molde são opcionais, mas ajudam a achar a causa quando o defeito vem do molde.",
+  "Em <b>Quantas peças tem o lote?</b> {6}, digite o tamanho do lote (N). Logo abaixo ficam <b>OP</b> e <b>Molde</b>, que são opcionais: preencha quando souber, porque ajudam a achar a causa quando o defeito vem do molde.",
   "Leia o quadro <b>O sistema calculou</b> {7}: quantas peças inspecionar e a partir de quantas não conformes o lote é reprovado.",
   "Toque em <b>Começar a inspeção</b> {8}. Se o botão estiver cinza, a frase ao lado diz o que falta.",
   "<b>Passo 2 · Peças não conformes.</b> Retire do lote, ao acaso, a quantidade de peças indicada no topo {9} e compare cada uma com a FS 070 e o Plano de Controle.",
@@ -3195,6 +3151,7 @@ const MANUAL=[
   {m:"#opLote",i:0,n:"Nº do lote",d:"Número da etiqueta do lote ou do rack. Obrigatório."},
   {m:".optiles.t4",i:0,n:"Turno",d:"1º, 2º, 3º ou ADM. Vem marcado pela hora; confira."},
   {m:"#opN",i:0,n:"Quantas peças tem o lote?",d:"Tamanho do lote (N). Só números. É com ele que a norma define a amostra."},
+  {n:"OP e Molde (opcionais)",d:"Número da ordem de produção e molde usado. Podem ficar em branco; ajudam a achar a causa quando o defeito vem do molde."},
   {m:"#opPlanBox",i:0,n:"O sistema calculou",d:"Tamanho da amostra (n), aceitação (Ac) e rejeição (Re) pela NBR 5426, com a letra-código, o nível II, o NQA e o regime."},
   {m:"#opNext",i:0,n:"Começar a inspeção",d:"Vai para o passo 2. Só fica ativo com tudo preenchido."},
   {m:".opsum",i:1,n:"Inspecione … peças",d:"Lembrete do tamanho da amostra, com o resumo de conformes e não conformes."},
@@ -3217,7 +3174,8 @@ const MANUAL=[
  erros:[
   ["Aparece “Não é possível inspecionar · Produto sem NQA cadastrado”.","A Qualidade ainda não definiu o NQA desse produto naquele ponto. Avise o gestor para preencher em Cadastros › Produtos."],
   ["O botão “Terminei de inspecionar” não ativa.","Leia a frase da barra de baixo: falta marcar os defeitos, informar quantas peças são não conformes ou marcar a confirmação da amostra."],
-  ["O produto ou a máquina não está na lista.","Peça ao gestor para cadastrar em Cadastros."]
+  ["O produto ou a máquina não está na lista.","Peça ao gestor para cadastrar em Cadastros."],
+  ["Ao registrar, o sistema volta ao passo 2 e avisa “O plano mudou”.","Outro lote da mesma série foi registrado enquanto você inspecionava e mudou o plano (por exemplo, o número de peças da amostra). Confira a inspeção com o plano novo e registre de novo."]
  ]},
 
 {id:"op-arvore",mod:"operador",r:"iga",t:"Responder às perguntas da árvore de falha",
@@ -3650,13 +3608,13 @@ const MANUAL=[
  img:{id:"produto",perfil:"g",rota:"produto",prep:"produto",cap:"Cadastro de produto."},
  passos:[
   "Clique em <b>+ Adicionar produto</b> ou em <b>Editar</b> no produto.",
-  "Em <b>1 · Identificação</b> {1}: código JSP e descrição (obrigatórios), cliente, código do cliente e máquina padrão. <b>+ Adicionar outra máquina</b> cadastra uma máquina sem sair da tela.",
+  "Em <b>1 · Identificação</b> {1}: código JSP e descrição (obrigatórios; o código aceita só letras sem acento, números, ponto, traço e sublinhado, sem espaços), cliente, código do cliente e máquina padrão. <b>+ Adicionar outra máquina</b> cadastra uma máquina sem sair da tela.",
   "Em <b>2 · Pré-definições de amostragem</b> {2}, escolha o <b>NQA (%) do Final de linha</b>. O da Estufa e o da Moldagem são preenchidos pelo funil: 5 degraus da série da norma por etapa (10 vezes mais liberal), até 10%. Se quiser, informe o tamanho de lote padrão de cada ponto. O nível é sempre II.",
   "Em <b>3 · Parâmetros de processo (FTP)</b> {3}, informe nº e revisão da FTP e, para cada parâmetro, nominal, mínimo e máximo. Ajuste nomes e unidades, remova o que não se aplica com ✕ e inclua o que faltar com <b>+ Incluir parâmetro</b>.",
   "Clique em <b>Salvar produto</b> (ou Adicionar produto) {4} na barra de baixo."
  ],
  campos:[
-  {m:"#pd_id",n:"1 · Identificação",d:"O código JSP não pode repetir outro produto."},
+  {m:"#pd_id",n:"1 · Identificação",d:"O código JSP não pode repetir outro produto e aceita só letras sem acento, números, ponto, traço ou sublinhado."},
   {m:"text=2 · Pré-definições de amostragem (NBR 5426)@.card",n:"2 · Pré-definições de amostragem",d:"NQA do final de linha, NQA automático das outras etapas e lote padrão por ponto. “NQA proposto pelo grupo · validar” indica valor ainda não confirmado pela JSP."},
   {m:"#ftp_rev",n:"3 · Parâmetros (FTP)",d:"Copiar da FTP vigente. Peso úmido e seco aparecem para o inspetor e na carta X̄-R."},
   {m:"#pdS",n:"Salvar produto",d:"Grava para todos. Sair sem salvar perde as alterações."},
