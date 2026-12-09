@@ -1043,7 +1043,7 @@ function sanear(store,x){
     if("regime"in x)x.regime=cod(x.regime,/^[NTR]$/);
     if("result"in x)x.result=cod(x.result,/^(A|R|AR)$/);
     if("nqa"in x)x.nqa=num(x.nqa);
-    if(x.naoSeg&&typeof x.naoSeg==="object")for(const k of Object.keys(x.naoSeg))x.naoSeg[k]=num(x.naoSeg[k]);
+    for(const m of [x.naoSeg,x.defeitos,x.c100?.qtd])if(m&&typeof m==="object")for(const k of Object.keys(m))m[k]=num(m[k]);
     for(const o of [x.c100,x.c100?.antes])if(o&&typeof o==="object")for(const k of ["N","d","reprov","aprov","total","n"])if(k in o)o[k]=num(o[k]);
   }
   if(store==="investigacoes"){
