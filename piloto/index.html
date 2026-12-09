@@ -1439,11 +1439,11 @@ function render(){
   document.body.classList.toggle("opmode",!!OPR[route.p]||(soOperador()&&route.p==="ajuda"));document.body.classList.remove("loginmode");
   const demo=S.inspecoes.some(x=>x.demo)||S.pesagens.some(x=>x.demo)||S.investigacoes.some(x=>x.demo);
   ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
-  if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]&&!PILOTO?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
+  if(demo&&!PILOTO&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]&&!PILOTO?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
   if(cloudState==="offline"&&!$("#offBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="offBanner"><span>${esc(cloudMsg)}</span><button class="btn sm" id="retry">Tentar de novo</button></div>`);$("#retry").onclick=async()=>{if(!sb)await initCloud();else if(user)await checkColab();render()}}
   if(cloudState==="off"&&!$("#cfgBanner")&&route.p!=="dados"){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="cfgBanner"><span><b>Banco compartilhado ainda não configurado.</b> Os registros estão só neste aparelho. Configure em “Dados e configuração”.</span></div>`)}
   if(cloudState==="ok"&&colab?.papel==="admin"&&mfaAtivo===false&&route.p!=="dados"&&!$("#mfaBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="mfaBanner"><span><b>Ative a verificação em duas etapas.</b> Ela é obrigatória para administradores e protege o sistema se a sua senha vazar.</span><button class="btn sm" id="mfaGo">Ativar agora</button></div>`);$("#mfaGo").onclick=()=>go("dados")}
-  if(PILOTO&&!$("#pilBanner")&&!OPR[route.p]){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner info noprint" id="pilBanner"><span><b>Versão piloto.</b> Funciona sem internet e sem login, para conhecer e testar o sistema. Tudo o que você registrar fica só neste navegador e não vai para a JSP. Os lotes marcados como DEMO são exemplos; você pode incluir novos registros à vontade, mas os exemplos são fixos e não podem ser excluídos.</span></div>`)}
+  if(PILOTO&&!$("#pilBanner")&&!OPR[route.p]){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner info noprint" id="pilBanner"><span><b>Versão Piloto</b> · Dados para demonstração</span></div>`)}
   if(cloudState==="ok")orientTalvez();
 }
 
@@ -4022,6 +4022,11 @@ async function loadDemo(){
         _frac:(parseFloat(String(NQA[nqa]).replace(",","."))/100)*(chance(.12)?3+Math.random()*4:.2+Math.random()*.9),obs:"Registro fictício para demonstração.",reap:false,reacao:{},demo:true});
     }
   }
+  // a amostragem é sorteada: sem isto, uma geração sem lote rejeitado deixaria PPM e nível sigma vazios.
+  // Força rejeição em 9 lotes (7 antigos com destino definido e 2 recentes que ficam aguardando a Qualidade).
+  const forcaTipo=new Map(),antigos=novos.slice(0,-8);
+  if(antigos.length>=6)["segregar","segregar","segregar","segregar","aceitar","rejeitar","andamento"].forEach((t,k)=>{const x=antigos[Math.floor(antigos.length*(k+1)/8)];forcaTipo.set(x.id,t)});
+  [...forcaTipo.keys(),...novos.slice(-5,-3).map(x=>x.id)].forEach(id=>{const x=novos.find(y=>y.id===id);x._frac=Math.min(1,Math.max(.3,(parseFloat(String(NQA[x.nqa]).replace(",","."))/100)*10))});
   novos.forEach(x=>S.inspecoes.push(x));
   // percorre todo o histórico DEMO em ordem de data para o regime (normal/severa/atenuada) ficar coerente
   const todos=S.inspecoes.filter(x=>x.demo&&!x.reap).sort(byTime);todos.forEach(x=>{if(novos.includes(x))x.result=null});
@@ -4056,7 +4061,7 @@ async function loadDemo(){
   const pendDemo=new Set(novos.filter(x=>x.result==="R"&&lotStage(x).k==="disp").sort((a,b)=>b.createdAt-a.createdAt).slice(0,2).map(x=>x.id));
   for(const x of novos){if(x.result!=="R")continue;const st=lotStage(x);if(st.k!=="disp"||pendDemo.has(x.id))continue;
     const em=new Date(x.createdAt+3*3600e3).toISOString(),por="Qualidade (DEMO)",arvores=lotTrees(x).map(v=>v.id),k0=Object.keys(x.defeitos)[0];
-    const rc=recente(x),tipo=wpick(rc?[["segregar",3],["aceitar",1],["rejeitar",1],["pend",2],["andamento",2]]:[["segregar",5],["aceitar",2],["rejeitar",2]]);if(tipo==="pend")continue;
+    const rc=recente(x),tipo=forcaTipo.get(x.id)||wpick(rc?[["segregar",3],["aceitar",1],["rejeitar",1],["pend",2],["andamento",2]]:[["segregar",5],["aceitar",2],["rejeitar",2]]);if(tipo==="pend")continue;
     const t=tipo==="andamento"?"segregar":tipo;
     x.disp={tipo:t,motivo:t==="aceitar"?(x.result!=="R"?"amostragem":pick(["funcao","estetico","oculto","criterio"])):"",just:t==="aceitar"&&x.result==="R"?"Defeito em região sem função, liberado pela Qualidade (fictício).":t==="rejeitar"?"Defeito compromete o uso da peça (fictício).":"",em,por,amostragem:x.result,arvores};
     x.dispHist=[{...x.disp}];
