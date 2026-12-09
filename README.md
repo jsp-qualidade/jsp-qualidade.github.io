@@ -40,7 +40,7 @@ python ferramentas/testes/test_teoria.py
 
 O site pode ser instalado como aplicativo (`manifest.webmanifest`, ícones em `icones/` e `sw.js`). Na Tela do operador aparece o aviso **Instale o sistema neste aparelho**; no iPad e no iPhone, use Compartilhar › Adicionar à Tela de Início. Instalado, o sistema abre em tela cheia e continua abrindo sem internet.
 
-O `sw.js` guarda só a página, as fontes, os ícones e as imagens do manual. Nenhum dado do banco vai para esse cache: as chamadas ao Supabase passam direto. A página é sempre buscada na rede primeiro, então cada mudança publicada chega aos aparelhos na próxima abertura com internet. Se um dia for preciso forçar a troca dos arquivos guardados, mude o nome `jsp-qualidade-v1` no `sw.js`.
+O `sw.js` guarda só a página, as fontes, os ícones e as imagens do manual. Nenhum dado do banco vai para esse cache: as chamadas ao Supabase passam direto. A página é sempre buscada na rede primeiro, então cada mudança publicada chega aos aparelhos na próxima abertura com internet. Se um dia for preciso forçar a troca dos arquivos guardados, mude o nome `jsp-qualidade-v2` no `sw.js`.
 
 ## Versão piloto (para compartilhar)
 

@@ -7,7 +7,7 @@
 // publicada no GitHub chega aos aparelhos na próxima abertura com internet.
 // Fontes, ícones e imagens do manual: usa a cópia guardada e atualiza em seguida.
 const BASE = new URL("./", self.location).pathname; // "/" no sistema, "/piloto/" no piloto
-const CACHE = "jsp-qualidade-v1@" + BASE; // um cache por endereço: o sistema e o piloto não apagam a cópia um do outro
+const CACHE = "jsp-qualidade-v2@" + BASE; // um cache por endereço: o sistema e o piloto não apagam a cópia um do outro
 const INICIAIS = ["./", "fontes/ibm-plex-sans-latin-400-normal.woff2", "fontes/ibm-plex-sans-latin-500-normal.woff2",
   "fontes/ibm-plex-sans-latin-600-normal.woff2", "icones/icone-192.png", "manifest.webmanifest"];
 
@@ -30,7 +30,7 @@ self.addEventListener("fetch", e => {
   if (url.pathname.startsWith(BASE + "piloto/")) return; // o piloto tem a própria cópia (piloto/sw.js)
   if (req.mode === "navigate") {
     const chave = new URL("./", self.location).href; // toda abertura usa a mesma cópia da página
-    const daRede = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put(chave, c)) } return r });
+    const daRede = fetch(req.url, { cache: "no-cache" }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put(chave, c)) } return r });
     e.respondWith(comPrazo(daRede, 4000).catch(() => caches.match(chave).then(r => r || daRede)));
     return;
   }

@@ -991,6 +991,7 @@ const reactOf=c=>(c&&c.reacao&&c.reacao.trim())||REACT[c?.st]||REACT.MOLD;
 // PILOTO = true gera a versão para compartilhar: abre direto no modo local, sem login e sem banco,
 // com a demonstração carregada. Não altere aqui: use ferramentas/gerar_piloto.py.
 const PILOTO=false;
+const DEMO_VERSAO=2;
 const CLOUD_CFG={url:"https://okcnwdoxxwslmpptlyhs.supabase.co",key:"sb_publishable_9UT4r3EM6HE2E-kkmxxz0w_RPtpKQAh"};
 const DBNAME="jsp-qualidade-amostragem",STORES=["inspecoes","investigacoes","produtos","maquinas","causas","falhas","pesagens","meta"],TABLES=["inspecoes","investigacoes","produtos","maquinas","causas","falhas","pesagens"];
 const S={inspecoes:[],investigacoes:[],produtos:[],maquinas:[],causas:[],falhas:[],pesagens:[],meta:{}};
@@ -3992,12 +3993,14 @@ function orientAbrir(){
 // Demonstração: lotes fictícios sorteados a partir dos cadastros (produtos, pré-definições e máquinas).
 // Cada clique acrescenta cerca de um mês de histórico, anterior ao que já existe. Fica só neste aparelho.
 // apaga tudo o que é DEMO neste aparelho (botão do aviso e de Dados e configuração)
-async function removerDemo(){
-    if(PILOTO)return avisoFixo();
+async function apagarDemo(){
     for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
     for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
-    const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
-    toast("Dados DEMO removidos.");render()
+    const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f)
+}
+async function removerDemo(){
+    if(PILOTO)return avisoFixo();
+    await apagarDemo();toast("Dados DEMO removidos.");render()
 }
 async function loadDemo(){
   if(!S.produtos.length){toast("Cadastre um produto antes de gerar a demonstração.");return}
@@ -4554,7 +4557,9 @@ $("#logout").onclick=signOut;
 (async function init(){
   await openDB();await loadAll();await initCloud();
   if(cloudState!=="login"&&cloudState!=="negado")await ensureProducts();
-  if(PILOTO&&!S.meta.pilotoIni){await setMeta("pilotoIni",1);try{await loadDemo()}catch(e){}}
+  // Aumente DEMO_VERSAO quando a demonstração ganhar dados novos: quem já abriu o piloto recebe a demonstração nova
+  // (só os registros DEMO são trocados; o que a pessoa incluiu fica).
+  if(PILOTO&&S.meta.pilotoIni!==DEMO_VERSAO){if(S.meta.pilotoIni)await apagarDemo();await setMeta("pilotoIni",DEMO_VERSAO);try{await loadDemo()}catch(e){}}
   const [p,id]=location.hash.slice(1).split("/");if(p&&(PAGES.some(x=>x.id===p)||DETAIL[p]||OPR[p]||p==="planos"))route={p,id:id||null};
   render();
   const digitando=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!$("#dlg")?.open||!!$("#dlgQ")?.open||!!$("#mfaCode")};
