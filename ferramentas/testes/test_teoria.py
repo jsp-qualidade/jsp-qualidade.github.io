@@ -407,6 +407,15 @@ def t_manual(pg):
     assert "Planos NBR 5426" not in html and "regras da ISO 8258" not in html
 
 
+@teste
+def t_manual_sem_tela_de_entrada_e_com_roteiros_validos(pg):
+    # quem lê o manual já entrou no sistema: não há tópico de login, e todo "Comece por aqui" aponta para tópicos que existem
+    r = pg.evaluate("()=>({tem:MANUAL.some(m=>m.id==='acesso'||/Criar a conta e entrar/.test(m.t)),ruins:Object.values(MAN_PERFIL).flatMap(p=>p.comece).filter(id=>!MANUAL.some(m=>m.id===id)),vazios:Object.values(MAN_PERFIL).filter(p=>!p.comece.length).length})")
+    igual(r, {"tem": False, "ruins": [], "vazios": 0}, "manual sem login e roteiros válidos")
+    pg.evaluate("go('ajuda')"); pg.wait_for_timeout(400)
+    assert "Criar a conta e entrar" not in texto(pg, "body")
+
+
 # ---------- achados da revisão ----------
 @teste
 def t_textos_fieis_ao_codigo(pg):

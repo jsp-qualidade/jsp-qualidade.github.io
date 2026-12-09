@@ -31,7 +31,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 
 - `index.html`: o sistema inteiro (≈4.000 linhas). Telas, regras, cálculos NBR 5426, X̄-R, PPM, manual (constantes `MANUAL`, `MAN_MOD`, `MAN_PERFIL`) e estilo. `supabase-js` embutido, sem CDN.
 - `banco/01` a `banco/17`: scripts SQL na ordem em que foram aplicados no Supabase. `banco/testes/`: testes de permissão por perfil e da orientação de primeiro acesso.
-- `manual/gerar_capturas.py`: gera as 31 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
+- `manual/gerar_capturas.py`: gera as 30 capturas WebP do manual (Playwright) com marcadores numerados; saída em `manual/img`.
 - `ferramentas/gerar_piloto.py`: gera a versão piloto (troca `PILOTO=false` por `true`, apaga `CLOUD_CFG`, usa outro nome de banco local). `--site` grava em `piloto/index.html`.
 - `fontes/`: IBM Plex Sans (OFL), servida pelo próprio site.
 - `sw.js`, `manifest.webmanifest` e `icones/`: sistema instalável no tablet e abrindo sem internet (página buscada na rede primeiro; nenhum dado do banco no cache). O piloto tem cópia própria em `piloto/`, gerada pelo `gerar_piloto.py --site`.
@@ -43,7 +43,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 ### Pasta de entregas (`OneDrive\Projeto_JSP_Qualidade`)
 
 - `01_Sistema`: sistema oficial, versão piloto (`Sistema_JSP_Piloto.html`), fontes, manual/img e scripts do banco.
-- `02_Apresentacao`: `JSP_atualizada.pptx` (37 slides; 28 a 33 são as novidades: carta X̄ com especificação, controle × especificação, manual, entrada e segurança, versão piloto) e a versão anterior.
+- `02_Apresentacao`: `Apresentação JSP Qualidade.pptx` (39 slides, 25 à mostra e 14 ocultos como reserva para perguntas; segue os sete blocos do A3, com tempos nas anotações somando 15 minutos). A versão antes do A3 ficou em Downloads. Fontes trocadas por Arial (as embutidas embaralhavam texto novo).
 - `03_Roteiro`: roteiro de fala (.docx e .pdf). Ainda não inclui os slides 28 a 33.
 - `04_Fluxogramas`, `05_Documentos_do_projeto` (A3, relatório de diagnóstico), `06_Documentos_JSP` (FS 070 rev. 06, FS 071, Plano de Controle 64993-BZ100, Formulário A de auditoria), `07_Seguranca`, `08_Codigo_fonte` (cópia do repositório e `Codigo_fonte_completo.zip`).
 

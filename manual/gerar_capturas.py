@@ -147,19 +147,15 @@ async def main(so):
             pg = await ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
             pg.on("dialog", lambda d: asyncio.ensure_future(d.dismiss()))
             await pg.goto(URL); await pg.wait_for_timeout(800)
-            if im["perfil"] == "login":
-                await pg.click('[data-lm="criar"]'); await pg.wait_for_timeout(200)
-                await pg.fill('#lgNome', 'Ana Paula Souza'); await pg.fill('#lgEmail', 'ana.souza@jsp.com.br'); await pg.fill('#lgPass', 'senha-exemplo')
-            else:
-                await pg.click('summary'); await pg.click('#lgLocal'); await pg.wait_for_timeout(500)
-                await pg.evaluate('go("dados")'); await pg.wait_for_timeout(200)
-                await pg.evaluate('loadDemo()'); await pg.wait_for_timeout(2600)
-                if im.get("prep") == "usuarios":
-                    await pg.evaluate('window.__pend=[{email:"bruno.lima@jsp.com.br",nome:"Bruno Lima",criado_em:new Date().toISOString(),confirmado:true}]')
-                await pg.evaluate(STUB, im["perfil"])
-                ids = await pg.evaluate(js_ids())
-                if im.get("prep"): await prep(pg, im["prep"], ids)
-                else: await pg.evaluate(f'go({json.dumps(im["rota"].split("/")[0])},{json.dumps(im["rota"].split("/")[1]) if "/" in im["rota"] else "null"})')
+            await pg.click('summary'); await pg.click('#lgLocal'); await pg.wait_for_timeout(500)
+            await pg.evaluate('go("dados")'); await pg.wait_for_timeout(200)
+            await pg.evaluate('loadDemo()'); await pg.wait_for_timeout(2600)
+            if im.get("prep") == "usuarios":
+                await pg.evaluate('window.__pend=[{email:"bruno.lima@jsp.com.br",nome:"Bruno Lima",criado_em:new Date().toISOString(),confirmado:true}]')
+            await pg.evaluate(STUB, im["perfil"])
+            ids = await pg.evaluate(js_ids())
+            if im.get("prep"): await prep(pg, im["prep"], ids)
+            else: await pg.evaluate(f'go({json.dumps(im["rota"].split("/")[0])},{json.dumps(im["rota"].split("/")[1]) if "/" in im["rota"] else "null"})')
             await pg.wait_for_timeout(700)
             await pg.evaluate('document.getElementById("demoBanner")?.remove()')
             if im.get("prep") not in ("carta", "mfa"): await pg.evaluate('window.scrollTo(0,0)')
