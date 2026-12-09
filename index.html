@@ -1066,8 +1066,11 @@ async function enviarOuGuardar(store,obj,opt){
   if(obj.demo)return;
   if(cloudState==="ok")await pushRow(store,obj.id,false,null,opt?.recria);else if(cloudConfigured()&&!localMode())await enqueue(store,obj.id,false,null,opt?.recria);
 }
+// No piloto os registros DEMO são fixos: dá para incluir tudo, mas não excluir os exemplos.
+const fixo=r=>PILOTO&&!!r?.demo;
+const avisoFixo=()=>toast("No piloto os dados de demonstração são fixos: você pode incluir novos, mas não excluir os exemplos.");
 async function remove(store,id,info){
-  const was=S[store].find(x=>x.id===id);const keep=was?{...was,...(info||{}),excluidoEm:new Date().toISOString(),excluidoPor:user?.email||""}:null;await delLocal(store,id);
+  const was=S[store].find(x=>x.id===id);if(fixo(was))return;const keep=was?{...was,...(info||{}),excluidoEm:new Date().toISOString(),excluidoPor:user?.email||""}:null;await delLocal(store,id);
   if(was&&!was.demo){if(cloudState==="ok")await pushRow(store,id,true,keep);else if(cloudConfigured()&&!localMode())await enqueue(store,id,true,keep)}
   updateDbStatus();
 }
@@ -1436,11 +1439,11 @@ function render(){
   document.body.classList.toggle("opmode",!!OPR[route.p]||(soOperador()&&route.p==="ajuda"));document.body.classList.remove("loginmode");
   const demo=S.inspecoes.some(x=>x.demo)||S.pesagens.some(x=>x.demo)||S.investigacoes.some(x=>x.demo);
   ({pesagem:pgPesagem,oppeso:pgOpPeso,falha:pgFalha,ocorrencias:pgOcorrencias,operador:pgOperador,opnova:pgOpNova,opocorr:pgOpOcorr,opoc:pgOpOc,oparvore:pgOpArvore,oplote:pgOpLote,opcem:pgOpCem,painel:pgPainel,inspecoes:pgInspecoes,inspecao:pgInspecao,disposicao:pgDisposicao,cem:pgCem,investigacoes:pgInvestigacoes,arvore:pgArvore,biblioteca:pgBiblioteca,teoria:pgTeoria,dados:pgDados,cadastros:pgCadastros,produto:pgProduto,ajuda:pgAjuda,causa:pgCausa}[route.p]||pgPainel)();
-  if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
+  if(demo&&!$("#demoBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="demostrip noprint" id="demoBanner"><span class="demotag">Demonstração</span><span>Os registros marcados como DEMO são fictícios e ficam só neste aparelho.</span>${!OPR[route.p]&&!PILOTO?`<button type="button" id="demoRem">Remover</button>`:""}</div>`);if($("#demoRem"))$("#demoRem").onclick=e=>{e.target.disabled=true;removerDemo()}}
   if(cloudState==="offline"&&!$("#offBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="offBanner"><span>${esc(cloudMsg)}</span><button class="btn sm" id="retry">Tentar de novo</button></div>`);$("#retry").onclick=async()=>{if(!sb)await initCloud();else if(user)await checkColab();render()}}
   if(cloudState==="off"&&!$("#cfgBanner")&&route.p!=="dados"){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="cfgBanner"><span><b>Banco compartilhado ainda não configurado.</b> Os registros estão só neste aparelho. Configure em “Dados e configuração”.</span></div>`)}
   if(cloudState==="ok"&&colab?.papel==="admin"&&mfaAtivo===false&&route.p!=="dados"&&!$("#mfaBanner")){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner warn noprint" id="mfaBanner"><span><b>Ative a verificação em duas etapas.</b> Ela é obrigatória para administradores e protege o sistema se a sua senha vazar.</span><button class="btn sm" id="mfaGo">Ativar agora</button></div>`);$("#mfaGo").onclick=()=>go("dados")}
-  if(PILOTO&&!$("#pilBanner")&&!OPR[route.p]){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner info noprint" id="pilBanner"><span><b>Versão piloto.</b> Funciona sem internet e sem login, para conhecer e testar o sistema. Tudo o que você registrar fica só neste navegador e não vai para a JSP. Os lotes marcados como DEMO são exemplos; para começar do zero, use Dados e configuração › Remover dados DEMO.</span></div>`)}
+  if(PILOTO&&!$("#pilBanner")&&!OPR[route.p]){$("#page").insertAdjacentHTML("afterbegin",`<div class="banner info noprint" id="pilBanner"><span><b>Versão piloto.</b> Funciona sem internet e sem login, para conhecer e testar o sistema. Tudo o que você registrar fica só neste navegador e não vai para a JSP. Os lotes marcados como DEMO são exemplos; você pode incluir novos registros à vontade, mas os exemplos são fixos e não podem ser excluídos.</span></div>`)}
   if(cloudState==="ok")orientTalvez();
 }
 
@@ -1710,7 +1713,7 @@ function pgInspecao(){
   $("#anyDef").onchange=e=>{if(e.target.value)openInvestigation(x,e.target.value)};
   $$("[data-inv]").forEach(r=>r.onclick=()=>go("arvore",r.dataset.inv));
   $$("[data-rx]").forEach(c=>c.onchange=async()=>{x.reacao=x.reacao||{};x.reacao[c.dataset.rx]=c.checked;x.reacao[c.dataset.rx+"_em"]=c.checked?Date.now():null;await persist("inspecoes",x);pgInspecao()});
-  if($("#delI"))$("#delI").onclick=()=>askReason({titulo:"Excluir inspeção do lote "+(x.lote||""),texto:`A inspeção e ${invs.length?invs.length+" árvore(s) de falha ligada(s) a ela":"seus registros"} deixam de aparecer para todos. O registro fica guardado no banco com o motivo, para rastreabilidade.`,botao:"Excluir inspeção",perigo:true},async motivo=>{for(const v of invs)await remove("investigacoes",v.id,{excluidoMotivo:motivo});await remove("inspecoes",x.id,{excluidoMotivo:motivo});toast("Inspeção excluída.");go("inspecoes")});
+  if($("#delI"))$("#delI").onclick=()=>fixo(x)?avisoFixo():askReason({titulo:"Excluir inspeção do lote "+(x.lote||""),texto:`A inspeção e ${invs.length?invs.length+" árvore(s) de falha ligada(s) a ela":"seus registros"} deixam de aparecer para todos. O registro fica guardado no banco com o motivo, para rastreabilidade.`,botao:"Excluir inspeção",perigo:true},async motivo=>{for(const v of invs)await remove("investigacoes",v.id,{excluidoMotivo:motivo});await remove("inspecoes",x.id,{excluidoMotivo:motivo});toast("Inspeção excluída.");go("inspecoes")});
 }
 /* =========================================================================
    8b. DESTINO DO LOTE: decisão de disposição, inspeção 100% e resultado final
@@ -2367,7 +2370,7 @@ function pgArvore(){
   $$("[data-note]").forEach(t=>t.oninput=()=>{v.respostas=v.respostas||{};v.respostas[t.dataset.note]={...(v.respostas[t.dataset.note]||{}),note:t.value};clearTimeout(t._t);t._t=setTimeout(sv,400)});
   $$("[data-c]").forEach(el=>{el.oninput=el.onchange=()=>{c[el.dataset.c]=el.value;clearTimeout(el._t);el._t=setTimeout(sv,300)}});
   $$("[data-jump]").forEach(g=>g.onclick=()=>{const el=$("#c_"+g.dataset.jump);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="3px solid #F0B429";setTimeout(()=>el.style.outline="",1400)}});
-  $("#delV").onclick=()=>askReason({titulo:"Excluir árvore de falha",texto:"A árvore deixa de aparecer para todos; o registro fica guardado com o motivo.",botao:"Excluir árvore",perigo:true},async motivo=>{await remove("investigacoes",v.id,{excluidoMotivo:motivo});go("investigacoes")});
+  $("#delV").onclick=()=>fixo(v)?avisoFixo():askReason({titulo:"Excluir árvore de falha",texto:"A árvore deixa de aparecer para todos; o registro fica guardado com o motivo.",botao:"Excluir árvore",perigo:true},async motivo=>{await remove("investigacoes",v.id,{excluidoMotivo:motivo});go("investigacoes")});
   $$("[data-goinv]").forEach(b=>b.onclick=()=>go("arvore",b.dataset.goinv));$$("[data-goinsp]").forEach(b=>b.onclick=()=>{toast("Árvores do lote preenchidas.");go("inspecao",b.dataset.goinsp)});
 }
 let ivFilt={orig:"",st:""};
@@ -2826,7 +2829,7 @@ function pgDados(){
   $("#demoOn").onclick=loadDemo;
   $("#demoOff").onclick=async()=>{const n=S.inspecoes.filter(x=>x.demo).length;if(!await pergunta(`Remover os ${n} lotes DEMO, as árvores, as ocorrências e as pesagens DEMO? Eles somem por completo.`))return;
     await removerDemo()};
-  $("#wipe").onclick=async()=>{
+  $("#wipe").onclick=async()=>{if(PILOTO)return avisoFixo();
     if(cloudState==="ok"||(cloudConfigured()&&!localMode())){if(cloudState==="ok")await flushQueue();const n=(S.meta.fila||[]).length;if(n){await aviso(`Ainda há ${n===1?"1 alteração":n+" alterações"} deste aparelho que não foram enviadas ao banco\n\nSem elas enviadas, limpar o aparelho faria o registro se perder. Verifique a conexão e tente de novo.`);return}}
     if(!await pergunta(cloudState==="ok"?"Limpar a cópia deste aparelho e baixar de novo do banco?":"Apagar TODAS as inspeções e árvores deste aparelho?"))return;if(cloudState!=="ok"&&(await pedeTexto("Confirme que quer apagar\n\nEsta ação não pode ser desfeita. Para continuar, digite APAGAR no campo abaixo.",{rotulo:"Digite APAGAR",botao:"Apagar tudo",perigo:true}))?.trim().toUpperCase()!=="APAGAR")return;for(const v of [...S.investigacoes])await delLocal("investigacoes",v.id);for(const x of [...S.inspecoes])await delLocal("inspecoes",x.id);await setMeta("lastPull",null);if(cloudState==="ok")await pullCloud(true);toast("Dados deste aparelho limpos.");render()};
 }
@@ -2866,7 +2869,7 @@ function pgCadastros(){
   $$("[data-edp]").forEach(b=>b.onclick=()=>{pdraft=null;go("produto",b.dataset.edp)});
   $$("[data-delp]").forEach(b=>b.onclick=()=>delProduto(b.dataset.delp));
   $$("[data-edm]").forEach(b=>b.onclick=()=>{maqEdit=b.dataset.edm;pgCadastros();window.scrollTo(0,0)});
-  $$("[data-delm]").forEach(b=>b.onclick=async()=>{const q=S.maquinas.find(x=>x.id===b.dataset.delm);const np=S.produtos.filter(p=>p.maquina===q.codigo);
+  $$("[data-delm]").forEach(b=>b.onclick=async()=>{const q=S.maquinas.find(x=>x.id===b.dataset.delm);if(PILOTO&&S.inspecoes.some(x=>x.demo&&x.maquina===q.codigo))return avisoFixo();const np=S.produtos.filter(p=>p.maquina===q.codigo);
     if(!await pergunta(`Excluir a máquina ${q.codigo}?`+(np.length?`\n\n${np.length} produto(s) usam esta máquina como padrão e ficarão sem máquina padrão.`:"")+"\n\nAs inspeções já registradas mantêm a máquina informada."))return;
     for(const p of np){p.maquina="";await persist("produtos",p)}await remove("maquinas",q.id);if(maqEdit===q.id)maqEdit=null;toast("Máquina excluída.");pgCadastros()});
   if($("#mq_canc"))$("#mq_canc").onclick=()=>{maqEdit=null;pgCadastros()};
@@ -2898,7 +2901,7 @@ function pgCadastros(){
 
   }
 }
-async function delProduto(id){const p=prod(id);if(!p)return;const ni=S.inspecoes.filter(x=>x.productId===id).length;
+async function delProduto(id){const p=prod(id);if(!p)return;if(PILOTO&&S.inspecoes.some(x=>x.demo&&x.productId===id))return avisoFixo();const ni=S.inspecoes.filter(x=>x.productId===id).length;
   if(!await pergunta(`Excluir o produto ${p.id} · ${p.nome}?`+(ni?`\n\nAs ${ni} inspeção(ões) já registradas deste produto continuam guardadas no histórico.`:"")+"\n\nA FTP e as pré-definições deste produto serão apagadas."))return;
   await remove("produtos",id);toast("Produto excluído.");cadTab="produtos";go("cadastros")}
 // Quadro do funil no cadastro e na teoria: NQA e plano normal de cada etapa para um lote de exemplo
@@ -3990,6 +3993,7 @@ function orientAbrir(){
 // Cada clique acrescenta cerca de um mês de histórico, anterior ao que já existe. Fica só neste aparelho.
 // apaga tudo o que é DEMO neste aparelho (botão do aviso e de Dados e configuração)
 async function removerDemo(){
+    if(PILOTO)return avisoFixo();
     for(const r of S.pesagens.filter(r=>r.demo))await delLocal("pesagens",r.id);
     for(const v of S.investigacoes.filter(v=>v.demo))await delLocal("investigacoes",v.id);for(const x of S.inspecoes.filter(x=>x.demo))await delLocal("inspecoes",x.id);
     const f=(S.meta.fila||[]).filter(q=>S[q.store]?.some(r=>r.id===q.id)||q.del);if(f.length!==(S.meta.fila||[]).length)await setMeta("fila",f);
@@ -4451,7 +4455,7 @@ function pesagemPage(op){
   $$("[data-psbase]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psbase);if(!r)return;
     if(r.foraBase){r.foraBase=null}else{const m=await pedeTexto("Tirar este subgrupo da base dos limites?\n\nUse quando uma causa especial foi identificada. Os limites são recalculados sem ele.",{rotulo:"Causa especial identificada",dica:"Ex.: troca de matéria-prima no 2º turno",botao:"Tirar da base"});if(m==null)return;r.foraBase={motivo:m.trim(),por:colab?.nome||user?.email||"",em:new Date().toISOString()}}
     await persist("pesagens",r);toast(r.foraBase?"Subgrupo tirado da base: os limites foram recalculados sem ele.":"Subgrupo devolvido à base.");re()});
-  $$("[data-psdel]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psdel);if(!r||!await pergunta("Excluir este subgrupo? Use só para registro feito por engano."))return;
+  $$("[data-psdel]").forEach(b=>b.onclick=async()=>{const r=S.pesagens.find(x=>x.id===b.dataset.psdel);if(fixo(r))return avisoFixo();if(!r||!await pergunta("Excluir este subgrupo? Use só para registro feito por engano."))return;
     if(r.demo)await delLocal("pesagens",r.id);else await remove("pesagens",r.id,{excluidoMotivo:"Excluído na Pesagem"});toast("Subgrupo excluído.");re()});
   if($("#psRebase"))$("#psRebase").onclick=async()=>{const ops=D.comp.filter(s=>!s.r.foraBase);if(!ops.length)return;
     const v=await pedeTexto(`A partir de qual subgrupo a nova base começa?\n\nUse quando o processo mudou de forma conhecida (manutenção do molde, nova matéria-prima). Os ${CEP_KBASE} subgrupos completos a partir dele formam a nova base.`,{rotulo:"Número do subgrupo (SG)",valor:String(ops[Math.max(0,ops.length-CEP_KBASE)].seq),numero:true,botao:"Continuar"});if(v==null)return;
