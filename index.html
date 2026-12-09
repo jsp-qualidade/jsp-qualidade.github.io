@@ -1995,7 +1995,7 @@ function pgOpNova(){
         <div><label class="oplab" for="opLote">Nº do lote</label><input id="opLote" class="opin" value="${esc(o.lote)}" placeholder="Ex.: 2611-03" autocomplete="off"></div></div>
         <span class="oplab">Turno</span><div class="optiles t4">${["1º","2º","3º","ADM"].map(t=>`<button class="optile sm ${o.turno===t?"on":""}" data-opt="${t}" aria-pressed="${o.turno===t}">${t}</button>`).join("")}</div>
         <label class="oplab" for="opN">Quantas peças tem o lote?</label><input id="opN" class="opin big" inputmode="numeric" value="${esc(String(o.N))}" placeholder="Ex.: 500" autocomplete="off">
-        <details class="opdet" ${o.op||o.molde?"open":""}><summary>OP e molde (opcional)</summary><div class="opgrid2"><div><label class="oplab" for="opOp">OP</label><input id="opOp" class="opin" value="${esc(o.op||"")}" autocomplete="off"></div><div><label class="oplab" for="opMolde">Molde</label><input id="opMolde" class="opin" value="${esc(o.molde||"")}" autocomplete="off"></div></div><span class="ophint">Ajudam a achar a causa quando o defeito vem do molde.</span></details></div>
+        <div class="opgrid2"><div><label class="oplab" for="opOp">OP <span class="ophint">(opcional)</span></label><input id="opOp" class="opin" value="${esc(o.op||"")}" autocomplete="off"></div><div><label class="oplab" for="opMolde">Molde <span class="ophint">(opcional)</span></label><input id="opMolde" class="opin" value="${esc(o.molde||"")}" autocomplete="off"></div></div><span class="ophint">OP e molde ajudam a achar a causa quando o defeito vem do molde.</span></div>
       <div id="opPlanBox"></div>`;
   }
   if(o.step===2&&plan){
