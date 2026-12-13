@@ -40,7 +40,12 @@ jobs:
           chama() { curl -s -o resposta.json -w '%{http_code}' -m 60 -X POST "$URL/rest/v1/rpc/manter_ativo" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'; }
           CODE=$(chama); echo "Primeira chamada: HTTP $CODE · $(cat resposta.json)"
           if [ "$CODE" != "200" ] && [ -n "$TOKEN" ]; then
-            echo "Banco não respondeu: tentando reativar o projeto pelo Supabase."
+            # só reativa se o Supabase disser que está pausado (evita agir em erro passageiro)
+            ESTADO=$(curl -s -m 60 "https://api.supabase.com/v1/projects/$REF" -H "Authorization: Bearer $TOKEN" | grep -oE '"status":"[A-Z_]+"' | head -1)
+            echo "Estado do projeto: $ESTADO"
+          fi
+          if [ "$CODE" != "200" ] && [ -n "$TOKEN" ] && echo "$ESTADO" | grep -q INACTIVE; then
+            echo "Projeto pausado: tentando reativar pelo Supabase."
             curl -s -m 60 -X POST "https://api.supabase.com/v1/projects/$REF/restore" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{}' | cut -c1-200; echo
             for i in $(seq 1 40); do
               sleep 30; CODE=$(chama); echo "Espera $i: HTTP $CODE"
