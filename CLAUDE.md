@@ -61,7 +61,7 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 - Funções `SECURITY DEFINER` intencionais (o Security Advisor avisa e está aceito): `acessos_pendentes`, `auditoria_recente`, `excluir_usuario`, `primeiro_acesso_admin`. Cada uma confere no início se quem chama é Administrador.
 - Modo local: sem conta, "Usar modo local" grava no navegador (IndexedDB). A versão piloto entra direto nesse modo e carrega dados de demonstração.
 - Orientação de primeiro acesso: tabela `orientacao_usuario` (uma linha por usuário), com cache em `localStorage` (`jsp-orient-<uid>`).
-- Manter ativo: `public.manter_ativo()` atualiza a tabela `batimento` (uma linha, sem dados da JSP). A rotina do GitHub chama a cada 4 horas. Motivo: em 28/11/2026 o Supabase avisou que ia pausar o projeto, porque a chamada antiga (1 por dia, só lia a hora) não contava como atividade.
+- Manter ativo: `public.manter_ativo()` atualiza a tabela `batimento` (uma linha, sem dados da JSP). A rotina do GitHub tenta de hora em hora e faz 12 chamadas por execução (o GitHub cumpre só 1 a 3 execuções por dia). Em 13/12/2026 o projeto foi pausado mesmo assim: o Supabase exige atividade real de usuário no banco, e só a Pro (US$ 25 por mês) garante que nunca pause. Com o segredo `SUPABASE_ACCESS_TOKEN` (token com permissão só neste projeto) a rotina reativa o projeto sozinha. Motivo: em 28/11/2026 o Supabase avisou que ia pausar o projeto, porque a chamada antiga (1 por dia, só lia a hora) não contava como atividade.
 
 ## Bases teóricas usadas no sistema e na apresentação
 
@@ -92,3 +92,17 @@ O custo da não qualidade fica a cargo da JSP, não do grupo.
 - Ofertas que ficaram sem resposta: incluir os slides 28 a 33 no roteiro (Word); gerar o manual por perfil em PDF/Word; tabela de boas práticas e referências pedidas pelo professor.
 - Acompanhar se o Supabase volta a avisar sobre pausa (o GitHub pula parte das execuções a cada 4 horas).
 - **Só depois da apresentação à JSP:** transferir o banco e o repositório para a pessoa responsável na JSP e limpar os dados de demonstração.
+
+## Equipe, skills e Gemini (vale para todo trabalho)
+
+Estas regras valem para todo pedido que não seja só um cumprimento. Onde alguma regra mais antiga disser o contrário sobre quando delegar ou quando usar o Gemini, vale esta seção. As regras de privacidade e segurança nunca são afrouxadas por ela.
+
+- **Skills:** antes de começar, procure e carregue todas as skills que o trabalho precisar. Diga em uma linha quais vai usar.
+- **Sonnet (principal):** planeja, divide, faz as edições pequenas, confere tudo e entrega.
+- **Haiku (`haiku-simples`), ajudante:** buscas em muitos arquivos, leitura de arquivos ou páginas grandes, listagens, contagens, rodar testes e resumir a saída. Um ou dois comandos curtos o principal faz sozinho.
+- **Sonnet (`sonnet-mediano`), ajudante:** partes médias que dá para separar (implementação já definida, testes, textos, pesquisa).
+- **Opus (`opus-especialista`), consultor e ajudante:** entra nas partes difíceis (arquitetura, bug sem causa clara, segurança, banco de dados, cálculo complexo, decisão difícil de desfazer) e na conferência final delas. Diga o motivo em uma linha.
+- **Gemini, sempre:** como editor, ajudante e consultor, em todo trabalho, dentro dos limites abaixo. Editar e ajudar: skill `gemini-editor`, só em projeto autorizado. Opinar e conferir (somente leitura): skill `consultor-gemini`. Confiro tudo o que ele fizer; se estiver indisponível, aviso.
+- **Fable:** proibido. Publicar, fazer push, apagar e mudar o banco de dados continuam só com o principal, com a minha aprovação.
+- Na entrega, diga o que cada ajudante e consultor fez.
+- **Limites do Gemini neste projeto:** pasta autorizada para ele editar. Pergunte antes de ele ler `07_Seguranca`. Nunca envie senhas, chaves, tokens, o conteúdo do banco ou dados pessoais.
